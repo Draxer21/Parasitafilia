@@ -130,7 +130,7 @@ public final class Estructuras {
             level.setBlock(center.offset(-2, 0, 2), Blocks.BARREL.defaultBlockState(), 2);
             level.setBlock(center.offset(-2, 0, -2), Blocks.HAY_BLOCK.defaultBlockState(), 2);
             level.setBlock(center.offset(2, 0, -2), Parasitafilia.SENSOR.get().defaultBlockState(), 2);
-            level.setBlock(center.offset(3, 0, 0), Blocks.RED_BANNER.defaultBlockState(), 2);
+            level.setBlock(center.offset(3, 0, 0), Blocks.LANTERN.defaultBlockState(), 2);
             return true;
         }
     }
