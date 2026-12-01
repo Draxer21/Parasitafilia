@@ -38,7 +38,7 @@ public final class ContagioEffect extends MobEffect {
                 if (amplifier >= 2 && random.nextInt(8) == 0) {
                     player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 120, 0, false, false));
                     if (player instanceof ServerPlayer sp) {
-                        level.playSound(null, sp.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.AMBIENT, 0.25f, 0.5f);
+                        level.playSound(null, sp.blockPosition(), ParasiteSounds.SUSURRO.get(), SoundSource.AMBIENT, 0.6f, 1f);
                         sp.sendOverlayMessage(Component.translatable("parasitafilia.whisper." + random.nextInt(5)).withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
                     }
                 }

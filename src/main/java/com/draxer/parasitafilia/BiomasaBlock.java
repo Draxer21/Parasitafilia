@@ -23,6 +23,12 @@ import net.minecraft.world.phys.AABB;
 public final class BiomasaBlock extends Block {
     public BiomasaBlock(Properties properties) { super(properties); }
 
+    /** Biomasa o cualquier bloque que la colmena hace crecer. */
+    public static boolean isHiveBlock(BlockState state) {
+        return state.is(Parasitafilia.BIOMASA.get()) || state.is(Parasitafilia.TENDONES.get())
+            || state.is(Parasitafilia.OJO.get()) || state.is(Parasitafilia.SACO.get());
+    }
+
     public static boolean canConvert(BlockState state) {
         return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.FARMLAND);
     }
@@ -41,9 +47,12 @@ public final class BiomasaBlock extends Block {
             if (random.nextInt(phase >= 4 ? 2 : 4) != 0) continue;
             BlockPos target = pos.offset(random.nextInt(3) - 1, random.nextInt(3) - 1, random.nextInt(3) - 1);
             BlockState other = level.getBlockState(target);
-            if (canConvert(other) && !level.getBlockState(target.above()).isSolidRender()) {
-                level.setBlockAndUpdate(target, state);
-                if (level.getBlockState(target.above()).canBeReplaced() && !level.getBlockState(target.above()).isAir())
+            boolean surface = canConvert(other) && !level.getBlockState(target.above()).isSolidRender();
+            // Desde la fase 3 también cubre piedra en paredes y techos (cuevas de carne)
+            boolean wall = phase >= 3 && other.is(BlockTags.BASE_STONE_OVERWORLD) && exposed(level, target);
+            if (surface || wall) {
+                level.setBlockAndUpdate(target, decoration(random, phase));
+                if (surface && level.getBlockState(target.above()).canBeReplaced() && !level.getBlockState(target.above()).isAir())
                     level.removeBlock(target.above(), false);
             }
         }
@@ -51,6 +60,27 @@ public final class BiomasaBlock extends Block {
             && level.getEntitiesOfClass(Parasite.class, new AABB(pos).inflate(16)).size() < 4) {
             ParasiteEntities.RASTRERO.get().spawn(level, pos.above(), EntitySpawnReason.SPAWNER);
         }
+    }
+
+    private static boolean exposed(ServerLevel level, BlockPos pos) {
+        for (Direction d : Direction.values()) if (level.getBlockState(pos.relative(d)).isAir()) return true;
+        return false;
+    }
+
+    /** Casi siempre biomasa; a veces tendones, un ojo o un saco de esporas. */
+    static BlockState decoration(RandomSource random, int phase) {
+        int r = random.nextInt(40);
+        if (phase >= 3 && r == 0) return Parasitafilia.OJO.get().defaultBlockState();
+        if (phase >= 2 && r <= 2) return Parasitafilia.SACO.get().defaultBlockState();
+        if (r <= 6) return Parasitafilia.TENDONES.get().defaultBlockState();
+        return Parasitafilia.BIOMASA.get().defaultBlockState();
+    }
+
+    @Override public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, RandomSource random) {
+        if (random.nextInt(8) == 0 && level.getBlockState(pos.below()).isAir())
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.FALLING_SPORE_BLOSSOM, pos.getX() + random.nextDouble(), pos.getY() - 0.05, pos.getZ() + random.nextDouble(), 0, 0, 0);
+        if (random.nextInt(14) == 0 && level.getBlockState(pos.above()).isAir())
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR, pos.getX() + random.nextDouble(), pos.getY() + 1.1, pos.getZ() + random.nextDouble(), 0, 0.01, 0);
     }
 
     @Override public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {

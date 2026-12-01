@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "parasitafilia:peto_quitina"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.quitina.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.quitina.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "parasitafilia:peto_quitina"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "parasitafilia:primer_contacto"
+}

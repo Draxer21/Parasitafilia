@@ -22,6 +22,7 @@ public final class VacunaItem extends Item {
         var stack = player.getItemInHand(hand);
         if (!level.isClientSide()) {
             boolean had = player.removeEffect(Parasitafilia.CONTAGIO);
+            if (tier >= 3 && Simbiosis.cure(player)) had = true;
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100 * tier, tier >= 3 ? 2 : 1));
             player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 600 * tier, tier >= 3 ? 1 : 0));
             player.getPersistentData().putLong("parasitafilia_inmune", level.getGameTime() + IMMUNITY[tier - 1]);

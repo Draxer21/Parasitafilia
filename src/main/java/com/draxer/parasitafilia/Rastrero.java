@@ -23,7 +23,7 @@ public class Rastrero extends Parasite {
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.SILVERFISH_AMBIENT; }
+    @Override protected SoundEvent getAmbientSound() { return ParasiteSounds.CHIRRIDO.get(); }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.SILVERFISH_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.SILVERFISH_DEATH; }
 }

@@ -46,7 +46,7 @@ public final class PurificadorBlock extends Block {
         int cleaned = 0;
         for (int i = 0; i < 400 && cleaned < 24; i++) {
             BlockPos p = pos.offset(random.nextInt(RADIUS * 2 + 1) - RADIUS, random.nextInt(9) - 4, random.nextInt(RADIUS * 2 + 1) - RADIUS);
-            if (level.getBlockState(p).is(Parasitafilia.BIOMASA.get())) {
+            if (BiomasaBlock.isHiveBlock(level.getBlockState(p))) {
                 level.setBlockAndUpdate(p, Blocks.DIRT.defaultBlockState());
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, 3, 0.3, 0.1, 0.3, 0);
                 cleaned++;

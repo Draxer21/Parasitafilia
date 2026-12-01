@@ -33,6 +33,6 @@ public class Escupidor extends Parasite implements RangedAttackMob {
         double arc = Math.sqrt(dx * dx + dz * dz) * 0.18 / speed * 1.3;
         spit.shoot(dx, dy + arc, dz, speed, 6 - server.getDifficulty().getId() * 1.5f);
         server.addFreshEntity(spit);
-        shooter.playSound(SoundEvents.LLAMA_SPIT, 1.0f, 0.6f + shooter.getRandom().nextFloat() * 0.2f);
+        shooter.playSound(ParasiteSounds.ESCUPITAJO.get(), 1.0f, 0.6f + shooter.getRandom().nextFloat() * 0.2f);
     }
 }

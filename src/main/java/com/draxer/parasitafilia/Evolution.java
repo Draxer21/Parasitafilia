@@ -90,6 +90,7 @@ public final class Evolution extends SavedData {
             phase = newPhase;
             announce(server);
             HiveEvents.phaseEvent(server, phase);
+            if (phase >= 5) Logros.awardAll(server, "apocalipsis");
         }
         setDirty();
     }

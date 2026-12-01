@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "parasitafilia:nucleo_evolutivo"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.simbionte.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.simbionte.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "parasitafilia:raiz"
+}

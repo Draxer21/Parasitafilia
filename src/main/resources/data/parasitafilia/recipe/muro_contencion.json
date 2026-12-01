@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IOI",
+    "OQO",
+    "IOI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "O": "minecraft:obsidian",
+    "Q": "parasitafilia:quitina"
+  },
+  "result": {
+    "id": "parasitafilia:muro_contencion",
+    "count": 4
+  }
+}

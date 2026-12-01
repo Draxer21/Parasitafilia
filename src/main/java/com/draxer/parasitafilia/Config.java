@@ -13,6 +13,15 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue SPAWN_CHANCE = B
         .comment("Probabilidad (0-1) de que un intento de aparición natural de parásito se acepte.")
         .defineInRange("aparicion.probabilidad", 1.0, 0.0, 1.0);
+    public static final ModConfigSpec.IntValue MAX_NEARBY = B
+        .comment("Máximo de parásitos en 48 bloques para permitir nuevas apariciones naturales (rendimiento).")
+        .defineInRange("aparicion.max_cercanos", 30, 1, 500);
+    public static final ModConfigSpec.BooleanValue MUTATIONS = B
+        .comment("Los parásitos pueden nacer con mutaciones individuales (blindado, veloz, comandante...).")
+        .define("colmena.mutaciones", true);
+    public static final ModConfigSpec.BooleanValue STRUCTURES = B
+        .comment("Generar estructuras del mod (colmenas subterráneas, laboratorios, puestos de cuarentena) en chunks nuevos.")
+        .define("mundo.estructuras", true);
     public static final ModConfigSpec.BooleanValue BIOMASS = B
         .comment("La biomasa se extiende sola (desde la fase 2).")
         .define("biomasa.extender", true);

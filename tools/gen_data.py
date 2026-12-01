@@ -276,3 +276,180 @@ for f, extra in (('es_cl', ES3), ('es_es', ES3), ('es_mx', ES3), ('en_us', EN3))
 # Las nuevas formas aparecen también de forma natural (según fase)
 spawns('parasitos_formas', '#minecraft:is_overworld', [('emboscador', 12, 1, 2), ('alado', 8, 1, 2), ('fusionado', 3, 1, 1)])
 print('etapa 3 ok')
+
+# ===================== Etapa 4 =====================
+def simple_block(n, model=None):
+    model = model or f'{M}:block/{n}'
+    w(f'{A}/items/{n}.json', {'model': {'type': 'minecraft:model', 'model': model}})
+    w(f'{D}/loot_table/blocks/{n}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
+        'conditions': [{'condition': 'minecraft:survives_explosion'}], 'entries': [{'type': 'minecraft:item', 'name': f'{M}:{n}'}]}]})
+for n in ('tendones', 'ojo_colmena', 'saco_esporas', 'muro_contencion'):
+    w(f'{A}/blockstates/{n}.json', {'variants': {'': {'model': f'{M}:block/{n}'}}})
+    w(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{M}:block/{n}'}})
+    simple_block(n)
+w(f'{A}/blockstates/torreta.json', {'variants': {f'combustible={i}': {'model': f'{M}:block/torreta'} for i in range(16)}})
+w(f'{A}/models/block/torreta.json', {'parent': 'minecraft:block/cube_column', 'textures': {'end': f'{M}:block/torreta_top', 'side': f'{M}:block/torreta_side'}})
+simple_block('torreta')
+w(f'{A}/blockstates/trampa_acido.json', {'variants': {'': {'model': f'{M}:block/trampa_acido'}}})
+w(f'{A}/models/block/trampa_acido.json', {'parent': 'minecraft:block/thin_block', 'textures': {'particle': f'{M}:block/trampa_acido', 'texture': f'{M}:block/trampa_acido'},
+    'elements': [{'from': [0, 0, 0], 'to': [16, 2, 16], 'faces': {
+        'down': {'uv': [0, 0, 16, 16], 'texture': '#texture', 'cullface': 'down'}, 'up': {'uv': [0, 0, 16, 16], 'texture': '#texture'},
+        'north': {'uv': [0, 14, 16, 16], 'texture': '#texture'}, 'south': {'uv': [0, 14, 16, 16], 'texture': '#texture'},
+        'west': {'uv': [0, 14, 16, 16], 'texture': '#texture'}, 'east': {'uv': [0, 14, 16, 16], 'texture': '#texture'}}}]})
+simple_block('trampa_acido')
+# Biomasa y derivados: con pala (ya), tendones/ojo/saco con hacha o pala
+w(f'{D}/tags/block/mineable/shovel.json', {'values': [f'{M}:biomasa', f'{M}:tendones', f'{M}:saco_esporas', f'{M}:ojo_colmena']})
+w(f'{D}/tags/block/mineable/pickaxe.json', {'values': [f'{M}:sensor_infeccion', f'{M}:purificador', f'{M}:torreta', f'{M}:muro_contencion', f'{M}:trampa_acido']})
+w(f'{D}/tags/block/needs_iron_tool.json', {'values': [f'{M}:muro_contencion', f'{M}:torreta']})
+
+shaped('torreta', ['IBI', 'ILI', 'IRI'], {'I': 'minecraft:iron_ingot', 'B': 'minecraft:blaze_rod', 'L': f'{M}:lanzallamas', 'R': 'minecraft:redstone_block'}, f'{M}:torreta', 1, 'redstone')
+shaped('muro_contencion', ['IOI', 'OQO', 'IOI'], {'I': 'minecraft:iron_ingot', 'O': 'minecraft:obsidian', 'Q': Q}, f'{M}:muro_contencion', 4, 'building')
+shaped('trampa_acido', ['GGG', 'III'], {'G': f'{M}:glandula_acida', 'I': 'minecraft:iron_ingot'}, f'{M}:trampa_acido', 3, 'redstone')
+
+# Cofres de estructuras
+def item_entry(name, lo, hi, weight=10):
+    return {'type': 'minecraft:item', 'name': name, 'weight': weight,
+            'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}]}
+CHESTS = {
+    'colmena': [(f'{M}:carne_parasitaria', 2, 6, 20), (f'{M}:quitina', 2, 5, 15), (f'{M}:nucleo_evolutivo', 1, 2, 6), (f'{M}:muestra_parasitaria', 2, 6, 12),
+                ('minecraft:bone', 2, 6, 10), ('minecraft:iron_ingot', 1, 4, 8), ('minecraft:diamond', 1, 2, 2), (f'{M}:glandula_acida', 1, 3, 10)],
+    'laboratorio': [(f'{M}:vacuna', 1, 3, 15), (f'{M}:vacuna_ii', 1, 1, 4), (f'{M}:muestra_parasitaria', 3, 8, 15), ('minecraft:glass_bottle', 2, 5, 10),
+                    ('minecraft:paper', 2, 6, 10), (f'{M}:sensor_infeccion', 1, 1, 4), ('minecraft:redstone', 2, 8, 8), ('minecraft:writable_book', 1, 1, 5)],
+    'puesto': [(f'{M}:bomba_incendiaria', 2, 5, 12), ('minecraft:bread', 2, 6, 15), ('minecraft:cooked_beef', 1, 4, 10), ('minecraft:iron_ingot', 2, 5, 10),
+               (f'{M}:vacuna', 1, 2, 8), ('minecraft:torch', 4, 12, 10), ('minecraft:blaze_powder', 1, 4, 6), ('minecraft:arrow', 6, 16, 8)],
+}
+for name, items in CHESTS.items():
+    w(f'{D}/loot_table/chests/{name}.json', {'type': 'minecraft:chest', 'pools': [{'rolls': {'type': 'minecraft:uniform', 'min': 4, 'max': 8},
+        'entries': [item_entry(*it) for it in items]}]})
+
+# Estructuras (features)
+def feature(name, step, rarity, surface):
+    w(f'{D}/worldgen/configured_feature/{name}.json', {'type': f'{M}:{name}', 'config': {}})
+    placement = [{'type': 'minecraft:rarity_filter', 'chance': rarity}, {'type': 'minecraft:in_square'}]
+    if surface: placement.append({'type': 'minecraft:heightmap', 'heightmap': 'WORLD_SURFACE_WG'})
+    else: placement.append({'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform',
+        'min_inclusive': {'absolute': -40}, 'max_inclusive': {'absolute': 40}}})
+    placement.append({'type': 'minecraft:biome'})
+    w(f'{D}/worldgen/placed_feature/{name}.json', {'feature': f'{M}:{name}', 'placement': placement})
+    w(f'{D}/neoforge/biome_modifier/estructura_{name}.json', {'type': 'neoforge:add_features', 'biomes': '#minecraft:is_overworld',
+        'features': f'{M}:{name}', 'step': step})
+feature('colmena', 'underground_structures', 90, False)
+feature('laboratorio_abandonado', 'surface_structures', 260, True)
+feature('puesto_cuarentena', 'surface_structures', 300, True)
+
+# Comercios del cazador de parásitos
+TRADES = {
+    1: [('carne', {'id': f'{M}:carne_parasitaria', 'count': 12}, {'id': 'minecraft:emerald'}, 16, 2),
+        ('vacuna', {'id': 'minecraft:emerald', 'count': 4}, {'id': f'{M}:vacuna'}, 8, 1)],
+    2: [('quitina', {'id': f'{M}:quitina', 'count': 6}, {'id': 'minecraft:emerald'}, 12, 10),
+        ('bomba', {'id': 'minecraft:emerald', 'count': 3}, {'id': f'{M}:bomba_incendiaria', 'count': 2}, 12, 5)],
+    3: [('muestras', {'id': f'{M}:muestra_parasitaria', 'count': 4}, {'id': 'minecraft:emerald', 'count': 2}, 12, 20),
+        ('sensor', {'id': 'minecraft:emerald', 'count': 8}, {'id': f'{M}:sensor_infeccion'}, 6, 10)],
+    4: [('vacuna_ii', {'id': 'minecraft:emerald', 'count': 14}, {'id': f'{M}:vacuna_ii'}, 4, 15),
+        ('espada', {'id': 'minecraft:emerald', 'count': 16}, {'id': f'{M}:espada_quitina'}, 3, 15)],
+    5: [('nucleo', {'id': f'{M}:nucleo_evolutivo'}, {'id': 'minecraft:emerald', 'count': 12}, 6, 30),
+        ('lanzallamas', {'id': 'minecraft:emerald', 'count': 30}, {'id': f'{M}:lanzallamas'}, 2, 30)],
+}
+for lvl, trades in TRADES.items():
+    ids = []
+    for name, wants, gives, uses, xp in trades:
+        w(f'{D}/villager_trade/cazador/{lvl}/{name}.json', {'wants': wants, 'gives': gives, 'max_uses': float(uses),
+                                                            'reputation_discount': 0.05, 'xp': float(xp)})
+        ids.append(f'{M}:cazador/{lvl}/{name}')
+    w(f'{D}/tags/villager_trade/cazador/level_{lvl}.json', {'values': ids})
+    w(f'{D}/trade_set/cazador/level_{lvl}.json', {'amount': 2.0, 'random_sequence': f'{M}:trade_set/cazador/level_{lvl}',
+                                                  'trades': f'#{M}:cazador/level_{lvl}'})
+# Que los aldeanos puedan tomar el laboratorio como puesto de trabajo
+w(f'{D}/tags/point_of_interest_type/acquirable_job_site.json', {'replace': False, 'values': [f'{M}:laboratorio']})
+
+# Logros
+ADV = 'advancement'
+def adv(name, parent, icon, criteria, frame='task', hidden=False):
+    a = {'display': {'icon': {'id': icon}, 'title': {'translate': f'advancements.parasitafilia.{name}.title'},
+                     'description': {'translate': f'advancements.parasitafilia.{name}.description'}, 'frame': frame,
+                     'show_toast': True, 'announce_to_chat': True, 'hidden': hidden},
+         'criteria': criteria}
+    if parent: a['parent'] = f'{M}:{parent}'
+    else: a['display']['background'] = 'minecraft:block/black_concrete'
+    w(f'{D}/{ADV}/{name}.json', a)
+def killed(entity): return {'k': {'trigger': 'minecraft:player_killed_entity', 'conditions': {'entity': [{'condition': 'minecraft:entity_properties',
+    'entity': 'this', 'predicate': {'type': f'{M}:{entity}'}}]}}}
+def has_item(item): return {'k': {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': item}]}}}
+IMPOSSIBLE = {'trigger': {'trigger': 'minecraft:impossible'}}
+adv('raiz', None, f'{M}:carne_parasitaria', has_item(f'{M}:carne_parasitaria'))
+adv('primer_contacto', 'raiz', f'{M}:muestra_parasitaria', has_item(f'{M}:muestra_parasitaria'))
+adv('vacunado', 'primer_contacto', f'{M}:vacuna', {'k': {'trigger': 'minecraft:consume_item', 'conditions': {'item': {'items': f'{M}:vacuna'}}}})
+adv('quitina', 'primer_contacto', f'{M}:peto_quitina', has_item(f'{M}:peto_quitina'))
+adv('raices_arrancadas', 'primer_contacto', f'{M}:nucleo_evolutivo', killed('nodo'), 'goal')
+adv('investigador', 'primer_contacto', f'{M}:laboratorio', IMPOSSIBLE, 'goal')
+adv('apocalipsis', 'raiz', f'{M}:biomasa', IMPOSSIBLE, 'challenge')
+adv('regicida', 'raices_arrancadas', f'{M}:reina_spawn_egg', killed('reina'), 'challenge')
+adv('wither_infectado', 'raices_arrancadas', 'minecraft:nether_star', killed('infectado_wither'), 'challenge')
+adv('dragon_infectado', 'raices_arrancadas', 'minecraft:dragon_head', killed('infectado_ender_dragon'), 'challenge')
+adv('simbionte', 'raiz', f'{M}:nucleo_evolutivo', IMPOSSIBLE, 'challenge', True)
+
+ADV_TEXT = {
+    'raiz': ('Parasitafilia', 'Algo se mueve bajo la carne. Consigue carne parasitaria.', 'Parasitafilia', 'Something moves under the flesh. Get parasitic flesh.'),
+    'primer_contacto': ('Primer contacto', 'Consigue una muestra parasitaria.', 'First Contact', 'Obtain a parasite sample.'),
+    'vacunado': ('Vacunado', 'Usa una vacuna antiparasitaria.', 'Vaccinated', 'Use an antiparasitic vaccine.'),
+    'quitina': ('Piel de insecto', 'Fabrica un peto de quitina.', 'Insect Skin', 'Craft a chitin chestplate.'),
+    'raices_arrancadas': ('Raíces arrancadas', 'Destruye un nodo de colmena.', 'Uprooted', 'Destroy a hive node.'),
+    'investigador': ('Investigador jefe', 'Alcanza el nivel 4 de investigación.', 'Lead Researcher', 'Reach research level 4.'),
+    'apocalipsis': ('Apocalipsis', 'Sobrevive hasta que la colmena alcance la fase 5.', 'Apocalypse', 'Survive until the hive reaches phase 5.'),
+    'regicida': ('Regicida', 'Mata a la Reina.', 'Regicide', 'Kill the Queen.'),
+    'wither_infectado': ('Peste negra', 'Mata al Wither infectado.', 'Black Plague', 'Kill the Infected Wither.'),
+    'dragon_infectado': ('El fin del fin', 'Mata al Dragón del End infectado.', 'The End of the End', 'Kill the Infected Ender Dragon.'),
+    'simbionte': ('Uno de ellos', 'Fúndete con tu parásito.', 'One of Them', 'Fuse with your parasite.'),
+}
+
+ES4 = {
+    'block.parasitafilia.tendones': 'Tendones', 'block.parasitafilia.ojo_colmena': 'Ojo de la colmena', 'block.parasitafilia.saco_esporas': 'Saco de esporas',
+    'block.parasitafilia.torreta': 'Torreta lanzallamas', 'block.parasitafilia.muro_contencion': 'Muro de contención', 'block.parasitafilia.trampa_acido': 'Trampa de ácido',
+    'entity.parasitafilia.villager.cazador': 'Cazador de parásitos', 'entity.minecraft.villager.parasitafilia.cazador': 'Cazador de parásitos',
+    'parasitafilia.mutated_name': '%s (%s)',
+    'parasitafilia.mutation.blindado': 'blindado', 'parasitafilia.mutation.veloz': 'veloz', 'parasitafilia.mutation.regenerador': 'regenerador',
+    'parasitafilia.mutation.explosivo': 'explosivo', 'parasitafilia.mutation.venenoso': 'venenoso', 'parasitafilia.mutation.gigante': 'gigante',
+    'parasitafilia.mutation.comandante': 'comandante',
+    'parasitafilia.food.tainted': 'Esa comida estaba contaminada...',
+    'parasitafilia.symbiosis.start': 'El parásito deja de luchar contra ti... ahora sois uno. (Simbionte)',
+    'parasitafilia.symbiosis.cured': 'Tu cuerpo expulsa al simbionte. Te sientes débil, pero humano otra vez.',
+    'parasitafilia.symbiosis.villager': 'El aldeano retrocede asustado.',
+    'parasitafilia.guide.page1': 'PARASITAFILIA\\n\\nNotas del Dr. Draxer.\\n\\nLos parásitos evolucionan por fases (0-5). Cada víctima que matan o asimilan los hace más fuertes. Mira la fase con /parasitafilia fase.',
+    'parasitafilia.guide.page2': 'CONTAGIO\\n\\nSus mordidas contagian. Si mueres contagiado te levantas como uno de ellos, y también cualquier mob.\\n\\nCúrate con la Vacuna (glándula ácida, verrugas, botella y pepita de hierro).',
+    'parasitafilia.guide.page3': 'ETAPAS\\n\\nII: hambre.\\nIII: náuseas y susurros.\\nIV: fatiga y debilidad.\\nV: ya no te ven como presa.\\n\\nCon el contagio en etapa IV, un núcleo evolutivo te une a tu parásito para siempre...',
+    'parasitafilia.guide.page4': 'LA COLMENA\\n\\nDesde la fase 2 crece la biomasa y aparecen nodos. Destrúyelos: hacen retroceder la evolución.\\n\\nCuidado con los ojos (alertan) y los sacos de esporas (revientan).',
+    'parasitafilia.guide.page5': 'ADAPTACIÓN\\n\\nLa colmena se vuelve resistente al daño que más recibe. Alterna fuego, flechas, explosiones y espada.\\n\\n/parasitafilia adaptacion',
+    'parasitafilia.guide.page6': 'DEFENSA\\n\\nQuitina: armadura y armas.\\nFuego: lanzallamas, bombas y torretas (cárgalas con polvo de blaze).\\nPurificador: limpia la biomasa.\\nSensor: señal de redstone.',
+    'parasitafilia.guide.page7': 'INVESTIGACIÓN\\n\\nLleva muestras y núcleos al Laboratorio. Cuatro niveles de mejoras.\\n\\nUn aldeano con un Laboratorio se vuelve Cazador de parásitos y comercia vacunas y equipo.',
+    'parasitafilia.guide.page8': 'ÚLTIMA NOTA\\n\\nEn la fase 5 un nodo maduro engendra a la Reina.\\n\\nSi la ves... corre. O prepárate muy bien.',
+}
+EN4 = {
+    'block.parasitafilia.tendones': 'Tendons', 'block.parasitafilia.ojo_colmena': 'Hive Eye', 'block.parasitafilia.saco_esporas': 'Spore Sac',
+    'block.parasitafilia.torreta': 'Flame Turret', 'block.parasitafilia.muro_contencion': 'Containment Wall', 'block.parasitafilia.trampa_acido': 'Acid Trap',
+    'entity.parasitafilia.villager.cazador': 'Parasite Hunter', 'entity.minecraft.villager.parasitafilia.cazador': 'Parasite Hunter',
+    'parasitafilia.mutated_name': '%s (%s)',
+    'parasitafilia.mutation.blindado': 'armored', 'parasitafilia.mutation.veloz': 'swift', 'parasitafilia.mutation.regenerador': 'regenerating',
+    'parasitafilia.mutation.explosivo': 'explosive', 'parasitafilia.mutation.venenoso': 'venomous', 'parasitafilia.mutation.gigante': 'giant',
+    'parasitafilia.mutation.comandante': 'commander',
+    'parasitafilia.food.tainted': 'That food was tainted...',
+    'parasitafilia.symbiosis.start': 'The parasite stops fighting you... now you are one. (Symbiont)',
+    'parasitafilia.symbiosis.cured': 'Your body expels the symbiont. You feel weak, but human again.',
+    'parasitafilia.symbiosis.villager': 'The villager backs away in fear.',
+    'parasitafilia.guide.page1': 'PARASITAFILIA\\n\\nNotes of Dr. Draxer.\\n\\nParasites evolve in phases (0-5). Every victim they kill or assimilate makes them stronger. Check with /parasitafilia fase.',
+    'parasitafilia.guide.page2': 'INFECTION\\n\\nTheir bites infect. Die infected and you rise as one of them, like any mob.\\n\\nCure it with the Vaccine (acid gland, nether wart, bottle, iron nugget).',
+    'parasitafilia.guide.page3': 'STAGES\\n\\nII: hunger.\\nIII: nausea and whispers.\\nIV: fatigue and weakness.\\nV: they no longer see you as prey.\\n\\nAt stage IV, an evolution core binds you to your parasite forever...',
+    'parasitafilia.guide.page4': 'THE HIVE\\n\\nFrom phase 2 biomass grows and nodes appear. Destroy them: they set evolution back.\\n\\nBeware of eyes (they alert) and spore sacs (they burst).',
+    'parasitafilia.guide.page5': 'ADAPTATION\\n\\nThe hive grows resistant to the damage it takes most. Alternate fire, arrows, explosions and swords.\\n\\n/parasitafilia adaptacion',
+    'parasitafilia.guide.page6': 'DEFENSE\\n\\nChitin: armor and weapons.\\nFire: flamethrower, bombs and turrets (load them with blaze powder).\\nPurifier: cleans biomass.\\nSensor: redstone signal.',
+    'parasitafilia.guide.page7': 'RESEARCH\\n\\nBring samples and cores to the Lab. Four upgrade levels.\\n\\nA villager with a Lab becomes a Parasite Hunter and trades vaccines and gear.',
+    'parasitafilia.guide.page8': 'LAST NOTE\\n\\nAt phase 5 a mature node gives birth to the Queen.\\n\\nIf you see her... run. Or prepare very well.',
+}
+for k, (tes, des, ten, den) in ADV_TEXT.items():
+    ES4[f'advancements.parasitafilia.{k}.title'] = tes; ES4[f'advancements.parasitafilia.{k}.description'] = des
+    EN4[f'advancements.parasitafilia.{k}.title'] = ten; EN4[f'advancements.parasitafilia.{k}.description'] = den
+for f, extra in (('es_cl', ES4), ('es_es', ES4), ('es_mx', ES4), ('en_us', EN4)):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8'))
+    data.update({k: v.replace('\\n', '\n') for k, v in extra.items()})
+    w(path, data)
+print('etapa 4 ok')

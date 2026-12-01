@@ -29,6 +29,7 @@ public final class Research {
         int before = tier(player);
         player.getPersistentData().putInt(KEY, points(player) + amount);
         int after = tier(player);
+        if (after >= 4 && player instanceof net.minecraft.server.level.ServerPlayer sp) Logros.award(sp, "investigador");
         if (after > before)
             player.sendSystemMessage(Component.translatable("parasitafilia.research.tier", after,
                 Component.translatable("parasitafilia.research.tier." + after)).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
@@ -78,6 +79,8 @@ public final class Research {
     public static void copy(Player from, Player to) {
         to.getPersistentData().putInt(KEY, points(from));
         to.getPersistentData().put(BESTIARY, from.getPersistentData().getCompoundOrEmpty(BESTIARY).copy());
+        to.getPersistentData().putBoolean("parasitafilia_simbionte", from.getPersistentData().getBooleanOr("parasitafilia_simbionte", false));
+        to.getPersistentData().putBoolean("parasitafilia_guia", from.getPersistentData().getBooleanOr("parasitafilia_guia", false));
         to.getPersistentData().putLong("parasitafilia_inmune", from.getPersistentData().getLongOr("parasitafilia_inmune", 0L));
     }
 

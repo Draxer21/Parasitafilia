@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "parasitafilia:vacuna"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.vacunado.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.vacunado.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "parasitafilia:vacuna"
+        }
+      }
+    }
+  },
+  "parent": "parasitafilia:primer_contacto"
+}

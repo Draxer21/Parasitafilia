@@ -43,11 +43,30 @@ def put(img, x, y, c):
     if 0 <= x < img.width and 0 <= y < img.height:
         img.putpixel((x, y), c + (255,))
 
+def shade(img, x0, y0, w, h, k, border=0.78):
+    """Multiplica el brillo de una región y oscurece su borde (relieve)."""
+    px = img.load()
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            if not (0 <= x < img.width and 0 <= y < img.height): continue
+            r, g, b, a = px[x, y]
+            if a == 0: continue
+            f = k * (border if (x in (x0, x0 + w - 1) or y in (y0, y0 + h - 1)) and w > 2 and h > 2 else 1)
+            # degradado vertical suave: más claro arriba
+            f *= 1.08 - 0.16 * ((y - y0) / max(1, h - 1))
+            px[x, y] = (min(255, int(r * f)), min(255, int(g * f)), min(255, int(b * f)), a)
+
 def cube(img, u, v, w, h, d, mat, front=None, seed=0):
-    """Pinta la red UV de un cubo de Minecraft; `front` dibuja detalles en la cara frontal."""
+    """Pinta la red UV de un cubo de Minecraft con sombreado por cara; `front` dibuja detalles en la cara frontal."""
     w, h, d = int(round(w)), int(round(h)), int(round(d))
     fill(img, u + d, v, w * 2, d, mat, seed)          # arriba/abajo
     fill(img, u, v + d, 2 * (w + d), h, mat, seed + 1)  # lados
+    shade(img, u + d, v, w, d, 1.18)                   # arriba (más luz)
+    shade(img, u + d + w, v, w, d, 0.62)               # abajo (sombra)
+    shade(img, u, v + d, d, h, 0.86)                   # lado derecho
+    shade(img, u + d, v + d, w, h, 1.0)                # frente
+    shade(img, u + d + w, v + d, d, h, 0.86)           # lado izquierdo
+    shade(img, u + 2 * d + w, v + d, w, h, 0.74)       # espalda
     if front:
         front(img, u + d, v + d, w, h)
 
@@ -376,3 +395,69 @@ def lab_side(img):
     for x in range(1, 15): put(img, x, 4, (70, 48, 30))
 block('laboratorio_side', 'wood', 34, lab_side)
 print('etapa 3 ok')
+
+# --- Etapa 4: bloques de la colmena y defensas ---
+def tendones(img):
+    for x in range(16):
+        for y in range(16):
+            if (x + y // 3) % 4 == 0: put(img, x, y, (230, 200, 180))
+            elif (x + y // 3) % 4 == 1: put(img, x, y, (190, 150, 140))
+block('tendones', 'flesh', 41, tendones)
+def ojo(img):
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d < 6: put(img, x, y, (235, 214, 70) if d > 2.2 else (20, 0, 6))
+            elif d < 7: put(img, x, y, (120, 20, 40))
+    put(img, 6, 6, (255, 255, 220))
+block('ojo_colmena', 'flesh', 42, ojo)
+def saco(img):
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) / 6.5) ** 2 + ((y - 8) / 6) ** 2
+            if d < 1: put(img, x, y, noise_pick(PAL['sac'], x, y, 43))
+    for p in [(5, 5), (6, 5), (10, 9)]: put(img, *p, (240, 255, 200))
+block('saco_esporas', 'flesh', 44, saco)
+def torreta_side(img):
+    frame(img)
+    for y in range(4, 12): put(img, 7, y, (60, 60, 66)); put(img, 8, y, (60, 60, 66))
+    for x in range(5, 11): put(img, x, 12, (200, 80, 30))
+block('torreta_side', 'metal', 45, torreta_side)
+def torreta_top(img):
+    frame(img)
+    for y in range(5, 11):
+        for x in range(5, 11): put(img, x, y, (30, 30, 34) if (x - 7.5) ** 2 + (y - 7.5) ** 2 < 6 else (90, 90, 96))
+    put(img, 7, 7, (255, 140, 30)); put(img, 8, 8, (255, 200, 60))
+block('torreta_top', 'metal', 46, torreta_top)
+def muro(img):
+    frame(img, (50, 52, 56))
+    for i in range(0, 16, 5):
+        for x in range(16): put(img, x, i, (70, 72, 76))
+    for y in range(16):
+        if y % 5: put(img, 7 + (y // 5 % 2) * 4 - 2, y, (70, 72, 76))
+    for x, y in [(3, 3), (12, 8), (5, 13)]: put(img, x, y, (230, 200, 40))
+block('muro_contencion', 'metal', 47, muro)
+def trampa(img):
+    frame(img, (60, 62, 66))
+    for y in range(3, 13):
+        for x in range(3, 13): put(img, x, y, (120, 220, 70) if (x * 3 + y) % 5 else (180, 250, 110))
+block('trampa_acido', 'metal', 48, trampa)
+
+# Profesión del aldeano cazador (capa sobre el aldeano 64x64)
+for kind in ('villager', 'zombie_villager'):
+    img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    # Sombrero ancho (cabeza: u0 v0, 8x10x8) y mascarilla
+    for x in range(0, 32):
+        for y in range(0, 2): put(img, x, y + 8, (60, 44, 30))
+    for x in range(8, 16):
+        put(img, x, 14, (200, 205, 210)); put(img, x, 15, (180, 185, 190)); put(img, x, 16, (200, 205, 210))
+    # Peto de cuero con correas (torso: u16 v20) y faldón (u0 v38)
+    for y in range(20, 38):
+        for x in range(16, 40):
+            if (x - 16) % 6 in (0, 1) or y in (25, 30): put(img, x, y, noise_pick(PAL['fur'], x, y, 50))
+    for y in range(38, 56):
+        for x in range(0, 24):
+            if (x + y) % 7 == 0: put(img, x, y, (60, 44, 30))
+    put(img, 20, 27, (235, 214, 70)); put(img, 21, 27, (235, 214, 70))
+    save(img, f'{R}/entity/{kind}/profession/cazador.png')
+print('etapa 4 ok')

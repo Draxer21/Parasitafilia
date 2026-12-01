@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "parasitafilia:muestra_parasitaria"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.primer_contacto.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.primer_contacto.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "parasitafilia:muestra_parasitaria"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "parasitafilia:raiz"
+}

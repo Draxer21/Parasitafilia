@@ -96,6 +96,11 @@ public final class SelfTest {
             long own = level.getEntitiesOfClass(Parasite.class, new net.minecraft.world.phys.AABB(level.getRespawnData().pos()).inflate(200),
                 p -> !(p instanceof InfectedMob)).size();
             LOG.info("[Parasitafilia selftest] formas propias vivas: {}", own);
+            long mutated = level.getEntitiesOfClass(Parasite.class, new net.minecraft.world.phys.AABB(level.getRespawnData().pos()).inflate(200),
+                p -> p.mutations() != 0).size();
+            LOG.info("[Parasitafilia selftest] con mutaciones: {}", mutated);
+            LOG.info("[Parasitafilia selftest] profesión cazador registrada: {}", Cazador.CAZADOR.isBound());
+            LOG.info("[Parasitafilia selftest] logros cargados: {}", event.getServer().getAdvancements().get(Parasitafilia.id("regicida")) != null);
             LOG.info("[Parasitafilia selftest] tras 10 s: {} infectados vivos, vacas infectadas: {}", alive, infectedCows);
             LOG.info(infectedCows > 0 ? "[Parasitafilia selftest] CONVERSION_OK" : "[Parasitafilia selftest] CONVERSION_FALLO");
             LOG.info("[Parasitafilia selftest] FIN");

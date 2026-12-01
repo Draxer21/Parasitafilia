@@ -95,6 +95,19 @@ public final class InfectionEvents {
             if (victim instanceof Player player) {
                 mob.setCustomName(Component.translatable("entity.parasitafilia.asimilado_de", player.getName()));
                 mob.setPersistenceRequired();
+                // El Asimilado se lleva tu equipo puesto: mátalo para recuperarlo
+                if (i == 0 && !level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY)) {
+                    for (var slot : new net.minecraft.world.entity.EquipmentSlot[]{
+                            net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                            net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET,
+                            net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.entity.EquipmentSlot.OFFHAND}) {
+                        var stack = player.getItemBySlot(slot);
+                        if (stack.isEmpty()) continue;
+                        mob.setItemSlot(slot, stack.copy());
+                        mob.setDropChance(slot, 2.0f);
+                        player.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+                    }
+                }
             } else if (victim.hasCustomName()) {
                 mob.setCustomName(victim.getCustomName());
                 mob.setPersistenceRequired();
@@ -110,6 +123,10 @@ public final class InfectionEvents {
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.loadedFromDisk() || !(event.getEntity() instanceof Parasite parasite) || !(event.getLevel() instanceof ServerLevel level)) return;
+        if (parasite.mutations() == 0 && Config.get(Config.MUTATIONS, true) && !(parasite instanceof Nodo)) {
+            int mask = Mutation.roll(parasite.getRandom(), Evolution.phase(level), parasite instanceof InfectedBoss || parasite instanceof Reina);
+            if (mask != 0) parasite.mutate(mask);
+        }
         double bonus = Evolution.statBonus(Evolution.phase(level));
         if (bonus <= 0) return;
         var health = parasite.getAttribute(Attributes.MAX_HEALTH);
@@ -120,6 +137,24 @@ public final class InfectionEvents {
         }
         if (damage != null && !damage.hasModifier(BONUS_DAMAGE)) {
             damage.addPermanentModifier(new AttributeModifier(BONUS_DAMAGE, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+    }
+
+    /** Comida contaminada: la carne parasitaria y lo que se come junto a biomasa contagian. */
+    @SubscribeEvent
+    public static void onEat(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish event) {
+        if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)) return;
+        var stack = event.getItem();
+        if (!stack.has(net.minecraft.core.component.DataComponents.FOOD)) return;
+        boolean tainted = stack.is(Parasitafilia.CARNE_PARASITARIA.get());
+        if (!tainted) {
+            var origin = player.blockPosition();
+            for (var p : net.minecraft.core.BlockPos.betweenClosed(origin.offset(-2, -2, -2), origin.offset(2, 1, 2)))
+                if (level.getBlockState(p).is(Parasitafilia.BIOMASA.get())) { tainted = true; break; }
+        }
+        if (tainted && player.getRandom().nextInt(tainted && stack.is(Parasitafilia.CARNE_PARASITARIA.get()) ? 2 : 3) == 0) {
+            Parasitafilia.infect(player, null, 600, 0);
+            player.sendOverlayMessage(Component.translatable("parasitafilia.food.tainted").withStyle(net.minecraft.ChatFormatting.DARK_GREEN));
         }
     }
 

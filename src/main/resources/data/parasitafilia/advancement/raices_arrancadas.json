@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "parasitafilia:nucleo_evolutivo"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.raices_arrancadas.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.raices_arrancadas.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "parasitafilia:nodo"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "parasitafilia:primer_contacto"
+}

@@ -70,12 +70,30 @@ public final class Parasitafilia {
     public static final DeferredHolder<Block, BiomasaBlock> BIOMASA = BLOCKS.registerBlock("biomasa",
         BiomasaBlock::new, p -> p.mapColor(MapColor.COLOR_RED).strength(0.8f).sound(SoundType.SLIME_BLOCK).randomTicks());
     public static final DeferredItem<?> BIOMASA_ITEM = ITEMS.registerSimpleBlockItem(BIOMASA);
+    public static final DeferredBlock<Block> TENDONES = BLOCKS.registerSimpleBlock("tendones",
+        p -> p.mapColor(MapColor.COLOR_RED).strength(1.2f).sound(SoundType.HONEY_BLOCK));
+    public static final DeferredBlock<ColmenaBlocks.Ojo> OJO = BLOCKS.registerBlock("ojo_colmena", ColmenaBlocks.Ojo::new,
+        p -> p.mapColor(MapColor.COLOR_YELLOW).strength(1.0f).sound(SoundType.SLIME_BLOCK).lightLevel(s -> 6));
+    public static final DeferredBlock<ColmenaBlocks.Saco> SACO = BLOCKS.registerBlock("saco_esporas", ColmenaBlocks.Saco::new,
+        p -> p.mapColor(MapColor.COLOR_LIGHT_GREEN).strength(0.4f).sound(SoundType.SLIME_BLOCK));
+    public static final DeferredItem<?> TENDONES_ITEM = ITEMS.registerSimpleBlockItem(TENDONES);
+    public static final DeferredItem<?> OJO_ITEM = ITEMS.registerSimpleBlockItem(OJO);
+    public static final DeferredItem<?> SACO_ITEM = ITEMS.registerSimpleBlockItem(SACO);
     public static final DeferredBlock<SensorBlock> SENSOR = BLOCKS.registerBlock("sensor_infeccion", SensorBlock::new,
         p -> p.mapColor(MapColor.COLOR_GRAY).strength(2f).sound(SoundType.COPPER));
     public static final DeferredBlock<PurificadorBlock> PURIFICADOR = BLOCKS.registerBlock("purificador", PurificadorBlock::new,
         p -> p.mapColor(MapColor.QUARTZ).strength(3f).sound(SoundType.METAL).lightLevel(s -> 10));
     public static final DeferredBlock<LaboratorioBlock> LABORATORIO = BLOCKS.registerBlock("laboratorio", LaboratorioBlock::new,
         p -> p.mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD));
+    public static final DeferredBlock<Defensas.Torreta> TORRETA = BLOCKS.registerBlock("torreta", Defensas.Torreta::new,
+        p -> p.mapColor(MapColor.METAL).strength(4f).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Defensas.Muro> MURO = BLOCKS.registerBlock("muro_contencion", Defensas.Muro::new,
+        p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(25f, 1200f).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Defensas.Trampa> TRAMPA = BLOCKS.registerBlock("trampa_acido", Defensas.Trampa::new,
+        p -> p.mapColor(MapColor.COLOR_LIGHT_GREEN).strength(1f).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredItem<?> TORRETA_ITEM = ITEMS.registerSimpleBlockItem(TORRETA);
+    public static final DeferredItem<?> MURO_ITEM = ITEMS.registerSimpleBlockItem(MURO);
+    public static final DeferredItem<?> TRAMPA_ITEM = ITEMS.registerSimpleBlockItem(TRAMPA);
     public static final DeferredItem<?> SENSOR_ITEM = ITEMS.registerSimpleBlockItem(SENSOR);
     public static final DeferredItem<?> PURIFICADOR_ITEM = ITEMS.registerSimpleBlockItem(PURIFICADOR);
     public static final DeferredItem<?> LABORATORIO_ITEM = ITEMS.registerSimpleBlockItem(LABORATORIO);
@@ -83,12 +101,17 @@ public final class Parasitafilia {
     public Parasitafilia(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         ParasiteEntities.register(bus);
+        Estructuras.register(bus);
+        ParasiteSounds.register(bus);
+        Cazador.register(bus);
         EFFECTS.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         bus.addListener(Parasitafilia::creative);
         NeoForge.EVENT_BUS.register(InfectionEvents.class);
         NeoForge.EVENT_BUS.register(SelfTest.class);
+        NeoForge.EVENT_BUS.register(Simbiosis.class);
+        NeoForge.EVENT_BUS.register(Logros.class);
     }
 
     public static Identifier id(String path) {
@@ -99,6 +122,7 @@ public final class Parasitafilia {
     public static void infect(net.minecraft.world.entity.LivingEntity victim, net.minecraft.world.entity.Entity source, int ticks, int amplifier) {
         if (victim instanceof Parasite) return;
         if (victim instanceof net.minecraft.world.entity.player.Player player) {
+            if (Simbiosis.is(player)) return;
             if (player.getPersistentData().getLongOr("parasitafilia_inmune", 0L) > victim.level().getGameTime()) return;
             int[] adj = Research.adjustInfection(player, ticks, amplifier);
             ticks = adj[0];
@@ -128,12 +152,18 @@ public final class Parasitafilia {
             event.accept(VACUNA_III.get());
         } else if (key.equals(Identifier.withDefaultNamespace("natural_blocks"))) {
             event.accept(BIOMASA_ITEM.get());
+            event.accept(TENDONES_ITEM.get());
+            event.accept(OJO_ITEM.get());
+            event.accept(SACO_ITEM.get());
         } else if (key.equals(Identifier.withDefaultNamespace("combat"))) {
             for (var item : new DeferredItem<?>[]{ESPADA_QUITINA, HACHA_QUITINA, CASCO_QUITINA, PETO_QUITINA, GREBAS_QUITINA, BOTAS_QUITINA, LANZALLAMAS, BOMBA_INCENDIARIA})
                 event.accept(item.get());
         } else if (key.equals(Identifier.withDefaultNamespace("functional_blocks"))) {
             event.accept(LABORATORIO_ITEM.get());
             event.accept(PURIFICADOR_ITEM.get());
+            event.accept(TORRETA_ITEM.get());
+            event.accept(MURO_ITEM.get());
+            event.accept(TRAMPA_ITEM.get());
         } else if (key.equals(Identifier.withDefaultNamespace("redstone_blocks"))) {
             event.accept(SENSOR_ITEM.get());
         }

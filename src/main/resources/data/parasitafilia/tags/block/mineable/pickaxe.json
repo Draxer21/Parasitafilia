@@ -1,6 +1,9 @@
 {
   "values": [
     "parasitafilia:sensor_infeccion",
-    "parasitafilia:purificador"
+    "parasitafilia:purificador",
+    "parasitafilia:torreta",
+    "parasitafilia:muro_contencion",
+    "parasitafilia:trampa_acido"
   ]
 }

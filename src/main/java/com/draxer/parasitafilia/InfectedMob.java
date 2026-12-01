@@ -179,6 +179,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     /** Estallido del creeper infectado: explosión, nube de contagio y larvas. */
     private void burst(ServerLevel level) {
         level.explode(this, getX(), getY(), getZ(), 2.5f, Level.ExplosionInteraction.MOB);
+        playSound(ParasiteSounds.ESTALLIDO.get(), 2, 0.8f);
         var cloud = new AreaEffectCloud(level, getX(), getY(), getZ());
         cloud.setRadius(3.5f);
         cloud.setDuration(200);
@@ -200,9 +201,11 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     }
 
     // ---- Sonidos según el arquetipo ----
-    @Override public float getVoicePitch() { return super.getVoicePitch() * (has(SMALL) ? 1.1f : 0.8f); }
+    @Override public float getVoicePitch() { return super.getVoicePitch() * (has(SMALL) ? 0.8f : 0.6f); }
 
     @Override protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        var own = ParasiteSounds.vanilla(sourceId(), "ambient");
+        if (own != null) return random.nextInt(3) == 0 ? ParasiteSounds.GRUNIDO.get() : own;
         if (has(TANK)) return SoundEvents.RAVAGER_AMBIENT;
         if (has(HUMANOID)) return SoundEvents.ZOMBIE_VILLAGER_AMBIENT;
         if (has(FLY)) return SoundEvents.PHANTOM_AMBIENT;
@@ -211,6 +214,8 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         return SoundEvents.HOGLIN_AMBIENT;
     }
     @Override protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource source) {
+        var own = ParasiteSounds.vanilla(sourceId(), "hurt");
+        if (own != null) return own;
         if (has(TANK)) return SoundEvents.RAVAGER_HURT;
         if (has(HUMANOID)) return SoundEvents.ZOMBIE_VILLAGER_HURT;
         if (has(FLY)) return SoundEvents.PHANTOM_HURT;
@@ -218,6 +223,8 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         return SoundEvents.HOGLIN_HURT;
     }
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        var own = ParasiteSounds.vanilla(sourceId(), "death");
+        if (own != null) return own;
         if (has(TANK)) return SoundEvents.RAVAGER_DEATH;
         if (has(HUMANOID)) return SoundEvents.ZOMBIE_VILLAGER_DEATH;
         if (has(FLY)) return SoundEvents.PHANTOM_DEATH;

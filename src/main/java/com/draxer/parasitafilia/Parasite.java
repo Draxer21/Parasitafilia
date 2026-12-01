@@ -24,9 +24,33 @@ import net.minecraft.world.level.ServerLevelAccessor;
 
 /** Base de todos los parásitos: no se atacan entre sí, contagian al golpear y alimentan la evolución. */
 public abstract class Parasite extends Monster {
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> MUTATIONS =
+        net.minecraft.network.syncher.SynchedEntityData.defineId(Parasite.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+
     protected Parasite(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         xpReward = 8;
+    }
+
+    @Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(MUTATIONS, 0);
+    }
+
+    public int mutations() { return entityData.get(MUTATIONS); }
+    public boolean has(Mutation m) { return m.in(mutations()); }
+
+    /** Fija las mutaciones (al nacer) y aplica sus atributos. */
+    public void mutate(int mask) {
+        entityData.set(MUTATIONS, mask);
+        Mutation.apply(this, mask);
+        if (has(Mutation.COMANDANTE)) setGlowingTag(true);
+    }
+
+    @Override public net.minecraft.network.chat.Component getName() {
+        var base = super.getName();
+        if (hasCustomName() || mutations() == 0) return base;
+        return net.minecraft.network.chat.Component.translatable("parasitafilia.mutated_name", base, Mutation.describe(mutations()));
     }
 
     /** Puntos de evolución que gana la colmena cuando este parásito mata algo. */
@@ -89,14 +113,17 @@ public abstract class Parasite extends Monster {
     @Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
         super.addAdditionalSaveData(out);
         out.putInt("Devoured", devoured);
+        out.putInt("Mutations", mutations());
     }
     @Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
         super.readAdditionalSaveData(in);
         devoured = in.getIntOr("Devoured", 0);
+        entityData.set(MUTATIONS, in.getIntOr("Mutations", 0));
     }
 
     /** Un jugador en la última etapa del contagio es ignorado: "es uno de ellos". */
     public static boolean isOneOfThem(LivingEntity target) {
+        if (target instanceof Player player && Simbiosis.is(player)) return true;
         var effect = target.getEffect(Parasitafilia.CONTAGIO);
         return effect != null && effect.getAmplifier() >= 4;
     }
@@ -118,7 +145,7 @@ public abstract class Parasite extends Monster {
         }
     }
 
-    void setTargetQuietly(LivingEntity target) { super.setTarget(target); }
+    void setTargetQuietly(@org.jspecify.annotations.Nullable LivingEntity target) { super.setTarget(target); }
 
     // ---- Adaptación y bonificaciones de daño ----
     @Override public boolean hurtServer(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
@@ -146,7 +173,16 @@ public abstract class Parasite extends Monster {
     // ---- Raíces y fusión ----
     @Override public void aiStep() {
         super.aiStep();
-        if (!(level() instanceof ServerLevel level) || tickCount % 200 != 0 || !isAlive()) return;
+        if (!(level() instanceof ServerLevel level) || !isAlive()) return;
+        if (has(Mutation.REGENERADOR) && tickCount % 30 == 0) heal(1);
+        if (has(Mutation.COMANDANTE) && tickCount % 100 == 0) {
+            for (var other : level.getEntitiesOfClass(Parasite.class, getBoundingBox().inflate(16), p -> p != this)) {
+                other.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.STRENGTH, 140, 0));
+                other.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 140, 0));
+                if (other.getTarget() == null && getTarget() != null) other.setTargetQuietly(getTarget());
+            }
+        }
+        if (tickCount % 200 != 0) return;
         int phase = Evolution.phase(level);
         if (canRoot() && phase >= 2 && Config.get(Config.NODES, true) && random.nextInt(12) == 0
             && level.getBlockState(blockPosition().below()).is(Parasitafilia.BIOMASA.get())
@@ -176,6 +212,7 @@ public abstract class Parasite extends Monster {
             int phase = Evolution.phase(level);
             int amp = phase / 2 + (level.getDifficulty() == Difficulty.HARD ? 1 : 0);
             Parasitafilia.infect(victim, this, infectionTicks() + phase * 200, Math.min(amp, 3));
+            mutationBite(victim);
             onSuccessfulBite(level, victim);
         }
         return true;
@@ -183,13 +220,33 @@ public abstract class Parasite extends Monster {
 
     protected void onSuccessfulBite(ServerLevel level, LivingEntity victim) {}
 
+    /** Efectos de las mutaciones al morder. */
+    private void mutationBite(LivingEntity victim) {
+        if (has(Mutation.VENENOSO)) victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 120, 1), this);
+    }
+
+    @Override public void die(DamageSource source) {
+        super.die(source);
+        if (!(level() instanceof ServerLevel level)) return;
+        if (has(Mutation.EXPLOSIVO))
+            level.explode(this, getX(), getY(), getZ(), 2.0f, Level.ExplosionInteraction.NONE);
+        if (has(Mutation.COMANDANTE)) {
+            // Sin su comandante, la manada se desorganiza
+            for (var other : level.getEntitiesOfClass(Parasite.class, getBoundingBox().inflate(16), p -> p != this)) {
+                other.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 200, 1));
+                other.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 200, 1));
+                other.setTargetQuietly(null);
+            }
+        }
+    }
+
     @Override public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance effect) {
         return !effect.is(Parasitafilia.CONTAGIO) && super.canBeAffected(effect);
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.SILVERFISH_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.SLIME_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.SLIME_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return ParasiteSounds.GRUNIDO.get(); }
+    @Override protected SoundEvent getHurtSound(DamageSource source) { return ParasiteSounds.DOLOR.get(); }
+    @Override protected SoundEvent getDeathSound() { return ParasiteSounds.MUERTE.get(); }
     @Override public float getVoicePitch() { return super.getVoicePitch() * 0.7f; }
 
     /** Regla de aparición natural: oscuridad como un monstruo y fase suficiente (desde fase 3 también de día). */
@@ -197,6 +254,8 @@ public abstract class Parasite extends Monster {
         if (accessor.getDifficulty() == Difficulty.PEACEFUL) return false;
         if (Config.dimensionBlocked(accessor.getLevel())) return false;
         if (reason == EntitySpawnReason.NATURAL && random.nextDouble() > Config.get(Config.SPAWN_CHANCE, 1.0)) return false;
+        if (reason == EntitySpawnReason.NATURAL && accessor.getEntitiesOfClass(Parasite.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(48), p -> true).size() >= Config.get(Config.MAX_NEARBY, 30)) return false;
         int phase = Evolution.phase(accessor.getLevel());
         if (phase < ParasiteEntities.requiredPhase(type)) return false;
         if (!EntitySpawnReason.isSpawner(reason) && reason == EntitySpawnReason.NATURAL && random.nextInt(5) > phase) return false;

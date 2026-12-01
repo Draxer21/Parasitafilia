@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "parasitafilia:reina_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.regicida.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.regicida.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "parasitafilia:reina"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "parasitafilia:raices_arrancadas"
+}

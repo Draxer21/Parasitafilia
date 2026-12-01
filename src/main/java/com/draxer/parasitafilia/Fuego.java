@@ -17,7 +17,7 @@ final class Fuego {
 
     /** Quema la biomasa: vuelve a tierra. */
     static void burnBiomass(ServerLevel level, BlockPos pos) {
-        if (level.getBlockState(pos).is(Parasitafilia.BIOMASA.get())) {
+        if (BiomasaBlock.isHiveBlock(level.getBlockState(pos))) {
             level.setBlockAndUpdate(pos, Blocks.COARSE_DIRT.defaultBlockState());
             if (level.getBlockState(pos.above()).isAir()) level.setBlockAndUpdate(pos.above(), Blocks.FIRE.defaultBlockState());
         }

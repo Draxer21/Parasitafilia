@@ -1,0 +1,74 @@
+{
+  "parasito.chirrido": {
+    "sounds": [
+      "parasitafilia:parasito_chirrido_1",
+      "parasitafilia:parasito_chirrido_2",
+      "parasitafilia:parasito_chirrido_3"
+    ],
+    "subtitle": "subtitles.parasitafilia.parasito.chirrido"
+  },
+  "parasito.grunido": {
+    "sounds": [
+      "parasitafilia:parasito_grunido_1",
+      "parasitafilia:parasito_grunido_2",
+      "parasitafilia:parasito_grunido_3"
+    ],
+    "subtitle": "subtitles.parasitafilia.parasito.grunido"
+  },
+  "parasito.dolor": {
+    "sounds": [
+      "parasitafilia:parasito_dolor_1",
+      "parasitafilia:parasito_dolor_2"
+    ],
+    "subtitle": "subtitles.parasitafilia.parasito.dolor"
+  },
+  "parasito.muerte": {
+    "sounds": [
+      "parasitafilia:parasito_muerte_1",
+      "parasitafilia:parasito_muerte_2"
+    ],
+    "subtitle": "subtitles.parasitafilia.parasito.muerte"
+  },
+  "parasito.escupitajo": {
+    "sounds": [
+      "parasitafilia:parasito_escupitajo_1",
+      "parasitafilia:parasito_escupitajo_2"
+    ],
+    "subtitle": "subtitles.parasitafilia.parasito.escupitajo"
+  },
+  "parasito.estallido": {
+    "sounds": [
+      "parasitafilia:parasito_estallido_1"
+    ],
+    "subtitle": "subtitles.parasitafilia.parasito.estallido"
+  },
+  "colmena.latido": {
+    "sounds": [
+      "parasitafilia:colmena_latido_1",
+      "parasitafilia:colmena_latido_2"
+    ],
+    "subtitle": "subtitles.parasitafilia.colmena.latido"
+  },
+  "colmena.susurro": {
+    "sounds": [
+      "parasitafilia:colmena_susurro_1",
+      "parasitafilia:colmena_susurro_2",
+      "parasitafilia:colmena_susurro_3"
+    ],
+    "subtitle": "subtitles.parasitafilia.colmena.susurro"
+  },
+  "colmena.ambiente": {
+    "sounds": [
+      "parasitafilia:colmena_ambiente_1",
+      "parasitafilia:colmena_ambiente_2"
+    ],
+    "subtitle": "subtitles.parasitafilia.colmena.ambiente"
+  },
+  "reina.rugido": {
+    "sounds": [
+      "parasitafilia:reina_rugido_1",
+      "parasitafilia:reina_rugido_2"
+    ],
+    "subtitle": "subtitles.parasitafilia.reina.rugido"
+  }
+}

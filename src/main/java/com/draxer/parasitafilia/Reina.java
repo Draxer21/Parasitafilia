@@ -66,7 +66,7 @@ public class Reina extends Parasite {
         }
         if (--scream <= 0) {
             scream = enraged ? 140 : 220;
-            playSound(SoundEvents.WARDEN_ROAR, 4, 0.6f);
+            playSound(ParasiteSounds.RUGIDO_REINA.get(), 4, 1f);
             level.sendParticles(ParticleTypes.SONIC_BOOM, getX(), getY(0.7), getZ(), 1, 0, 0, 0, 0);
             for (var p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(24), e -> !e.isCreative() && !e.isSpectator())) {
                 p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0), this);
@@ -104,7 +104,7 @@ public class Reina extends Parasite {
         }
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.WARDEN_AMBIENT; }
+    @Override protected SoundEvent getAmbientSound() { return ParasiteSounds.RUGIDO_REINA.get(); }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.WARDEN_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.WARDEN_DEATH; }
     @Override public float getVoicePitch() { return 0.5f; }

@@ -132,7 +132,7 @@ public class Nodo extends Parasite {
         age = in.getIntOr("NodeAge", 0);
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.SCULK_CATALYST_BLOOM; }
+    @Override protected SoundEvent getAmbientSound() { return ParasiteSounds.LATIDO.get(); }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.SCULK_BLOCK_BREAK; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.SCULK_SHRIEKER_BREAK; }
     @Override public int getAmbientSoundInterval() { return 160; }

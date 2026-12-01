@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "parasitafilia:nucleo_evolutivo"
+  },
+  "gives": {
+    "id": "minecraft:emerald",
+    "count": 12
+  },
+  "max_uses": 6.0,
+  "reputation_discount": 0.05,
+  "xp": 30.0
+}
