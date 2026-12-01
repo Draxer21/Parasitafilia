@@ -35,7 +35,9 @@ jobs:
           echo "---- errores / avisos del mod ----"
           grep -iE "parasitafilia|exception|error|failed to (load|parse)" servidor.log | grep -viE "^\s+at " | head -60 || true
           echo "---- arranque ----"
+          grep -E "selftest" servidor.log || true
           grep -E "Done \(" servidor.log && echo "SERVIDOR_OK" || (tail -40 servidor.log; exit 1)
+          grep -q "selftest\] FIN" servidor.log || (echo "La prueba no termino"; tail -60 servidor.log; exit 1)
       - name: Diagnóstico de API
         if: always()
         run: bash tools/diag.sh || true

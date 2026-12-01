@@ -31,6 +31,10 @@ public final class SelfTest {
         if (!enabled()) return;
         ServerLevel level = event.getServer().overworld();
         BlockPos origin = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, level.getRespawnData().pos());
+        // Sin jugadores no hay chunks cargados: forzar el área de prueba.
+        for (int cx = -3; cx <= 4; cx++)
+            for (int cz = -3; cz <= 4; cz++)
+                level.setChunkForced((origin.getX() >> 4) + cx, (origin.getZ() >> 4) + cz, true);
         int i = 0;
         for (var entry : ParasiteEntities.INFECTED.entrySet()) {
             BlockPos pos = origin.offset((i % 10) * 6 - 30, 2, (i / 10) * 6 - 30);
@@ -60,12 +64,17 @@ public final class SelfTest {
         if (++ticks == 200) {
             ServerLevel level = event.getServer().overworld();
             long alive = 0, infectedCows = 0;
+            var counts = new java.util.TreeMap<String, Integer>();
             for (var e : level.getAllEntities()) {
-                if (e instanceof InfectedMob m) {
+                if (e instanceof InfectedMob m && m.isAlive()) {
                     alive++;
+                    counts.merge(m.sourceId(), 1, Integer::sum);
                     if (m.sourceId().equals("cow")) infectedCows++;
                 }
             }
+            var missing = new java.util.ArrayList<String>();
+            for (String id : ParasiteEntities.INFECTED.keySet()) if (!counts.containsKey(id)) missing.add(id);
+            LOG.info("[Parasitafilia selftest] desaparecidos o muertos: {}", missing);
             LOG.info("[Parasitafilia selftest] tras 10 s: {} infectados vivos, vacas infectadas: {}", alive, infectedCows);
             LOG.info(infectedCows > 0 ? "[Parasitafilia selftest] CONVERSION_OK" : "[Parasitafilia selftest] CONVERSION_FALLO");
             LOG.info("[Parasitafilia selftest] FIN");
