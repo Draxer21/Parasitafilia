@@ -32,6 +32,8 @@ Mod de parásitos que infectan, asimilan y evolucionan por fases. Inspirado en e
 - `/parasitafilia fase` — fase y puntos actuales
 - `/parasitafilia fase <0-5>` — fijar fase (op)
 - `/parasitafilia puntos <n>` — sumar/restar puntos (op)
+- `/parasitafilia adaptacion [reiniciar]` — ver o reiniciar las adaptaciones
+- `/parasitafilia investigacion`, `/parasitafilia bestiario`
 
 ## Compilar
 GitHub Actions compila en cada push (Java 25), arranca un servidor de prueba que hace aparecer los 90 infectados,
