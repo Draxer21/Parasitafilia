@@ -319,5 +319,6 @@
   "subtitles.parasitafilia.colmena.latido": "Latido de la colmena",
   "subtitles.parasitafilia.colmena.susurro": "Susurros de la colmena",
   "subtitles.parasitafilia.colmena.ambiente": "Zumbido de la colmena",
-  "subtitles.parasitafilia.reina.rugido": "La Reina ruge"
+  "subtitles.parasitafilia.reina.rugido": "La Reina ruge",
+  "parasitafilia.node.name": "%s nivel %s"
 }

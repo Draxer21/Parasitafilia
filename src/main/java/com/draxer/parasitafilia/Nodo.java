@@ -41,6 +41,11 @@ public class Nodo extends Parasite {
     public int nodeLevel() { return entityData.get(LEVEL); }
 
     @Override public int requiredPhase() { return 99; }
+
+    /** El nivel se ve en el nombre (útil con Jade/WTHIT). */
+    @Override public Component getName() {
+        return hasCustomName() ? super.getName() : Component.translatable("parasitafilia.node.name", super.getName(), nodeLevel());
+    }
     @Override public int killValue() { return 5; }
     @Override public boolean removeWhenFarAway(double distance) { return false; }
     @Override public boolean isPushable() { return false; }
