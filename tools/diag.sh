@@ -7,14 +7,18 @@ for j in $(find build/moddev ~/.gradle/caches/neoformruntime ~/.gradle/caches/mo
 done
 echo "JAR: $JAR"
 [ -z "$JAR" ] && exit 0
+NFJAR=$(find ~/.gradle/caches/modules-2 build/moddev -name 'neoforge-*.jar' 2>/dev/null | grep -v sources | grep -iE 'universal|neoforge-26' | head -1)
+echo "NFJAR: $NFJAR"
+CP="$JAR:$NFJAR"
 unzip -Z1 "$JAR" > /tmp/all.txt
+[ -n "$NFJAR" ] && unzip -Z1 "$NFJAR" >> /tmp/all.txt
 while IFS='|' read -r cls filter; do
   [ -z "$cls" ] && continue
   echo "=== $cls ($filter)"
   for path in $(grep -E "/${cls}\.class$" /tmp/all.txt | head -3); do
     c=${path%.class}; c=${c//\//.}
     echo "-- $c"
-    if [ -n "$filter" ]; then javap -cp "$JAR" -public "$c" | grep -iE "$filter" | head -300; fi
+    if [ -n "$filter" ]; then javap -cp "$CP" -public "$c" | grep -iE "$filter" | head -300; fi
   done
 done < tools/diag.txt
 echo "=== Huevos vanilla en el jar"
