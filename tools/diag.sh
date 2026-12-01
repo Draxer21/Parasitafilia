@@ -31,3 +31,6 @@ echo
 echo "=== Datos de comercio vanilla"
 unzip -Z1 "$JAR" | grep -E '^data/minecraft/(trade_set|villager_trade)/' | head -20
 for f in $(unzip -Z1 "$JAR" | grep -E '^data/minecraft/trade_set/cleric' | head -2) $(unzip -Z1 "$JAR" | grep -E '^data/minecraft/villager_trade/cleric' | head -3); do echo "## $f"; unzip -p "$JAR" "$f" | head -c 1500; echo; done
+
+echo "=== Ejemplo de logro vanilla"
+for f in data/minecraft/advancement/adventure/kill_a_mob.json data/minecraft/advancement/nether/uneasy_alliance.json; do unzip -p "$JAR" "$f" | head -c 1400; echo; done
