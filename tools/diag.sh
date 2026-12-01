@@ -24,13 +24,5 @@ while IFS='|' read -r cls filter; do
     if [ -n "$filter" ]; then javap -cp "$CP" -protected "$c" | grep -iE "$filter" | head -300; fi
   done
 done < tools/diag.txt
-echo "=== Huevos vanilla en el jar"
-for j in $(find build/moddev ~/.gradle/caches/neoformruntime -name '*.jar' 2>/dev/null); do unzip -Z1 "$j" 2>/dev/null | grep -E 'textures/item/[a-z_]+_spawn_egg\.png$'; done | sort -u | sed 's|.*/||' | tr '\n' ' '
-echo
-
-echo "=== Datos de comercio vanilla"
-unzip -Z1 "$JAR" | grep -E '^data/minecraft/(trade_set|villager_trade)/' | head -20
-for f in $(unzip -Z1 "$JAR" | grep -E '^data/minecraft/trade_set/cleric' | head -2) $(unzip -Z1 "$JAR" | grep -E '^data/minecraft/villager_trade/cleric' | head -3); do echo "## $f"; unzip -p "$JAR" "$f" | head -c 1500; echo; done
-
-echo "=== Ejemplo de logro vanilla"
-for f in data/minecraft/advancement/adventure/kill_a_mob.json data/minecraft/advancement/nether/uneasy_alliance.json; do unzip -p "$JAR" "$f" | head -c 1400; echo; done
+echo "=== JSON vanilla"
+for f in data/minecraft/dimension_type/overworld.json data/minecraft/worldgen/biome/crimson_forest.json data/minecraft/dimension_type/the_nether.json; do echo "## $f"; unzip -p "$JAR" "$f" | head -c 2500; echo; done
