@@ -1,6 +1,5 @@
 package com.draxer.parasitafilia;
 
-import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -38,7 +37,7 @@ public class AcidoProyectil extends ThrowableItemProjectile {
     @Override protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (level() instanceof ServerLevel server) {
-            server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, getItem()), getX(), getY(), getZ(), 10, 0.2, 0.2, 0.2, 0.08);
+            server.sendParticles(ParticleTypes.SNEEZE, getX(), getY(), getZ(), 8, 0.2, 0.2, 0.2, 0.05);
             server.sendParticles(ParticleTypes.ITEM_SLIME, getX(), getY(), getZ(), 6, 0.3, 0.2, 0.3, 0.05);
             discard();
         }

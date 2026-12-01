@@ -48,7 +48,7 @@ public class Asimilado extends Parasite {
     @Override protected void addAdditionalSaveData(ValueOutput out) { super.addAdditionalSaveData(out); out.putInt("Devoured", devoured); }
     @Override protected void readAdditionalSaveData(ValueInput in) { super.readAdditionalSaveData(in); devoured = in.getIntOr("Devoured", 0); }
 
-    @Override protected SoundEvent getAmbientSound() { return isBeast() ? SoundEvents.WOLF_GROWL : SoundEvents.ZOMBIE_VILLAGER_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return isBeast() ? SoundEvents.WOLF_HURT : SoundEvents.ZOMBIE_VILLAGER_HURT; }
-    @Override protected SoundEvent getDeathSound() { return isBeast() ? SoundEvents.WOLF_DEATH : SoundEvents.ZOMBIE_VILLAGER_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return isBeast() ? SoundEvents.HOGLIN_ANGRY : SoundEvents.ZOMBIE_VILLAGER_AMBIENT; }
+    @Override protected SoundEvent getHurtSound(DamageSource source) { return isBeast() ? SoundEvents.HOGLIN_HURT : SoundEvents.ZOMBIE_VILLAGER_HURT; }
+    @Override protected SoundEvent getDeathSound() { return isBeast() ? SoundEvents.HOGLIN_DEATH : SoundEvents.ZOMBIE_VILLAGER_DEATH; }
 }

@@ -58,8 +58,8 @@ public abstract class Parasite extends Monster {
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, false));
     }
 
-    @Override public boolean isAlliedTo(Entity other) {
-        return other instanceof Parasite || super.isAlliedTo(other);
+    @Override public boolean canAttack(LivingEntity target) {
+        return !(target instanceof Parasite) && super.canAttack(target);
     }
 
     @Override public boolean doHurtTarget(ServerLevel level, Entity target) {
