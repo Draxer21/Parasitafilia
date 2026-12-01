@@ -1,0 +1,140 @@
+package com.draxer.parasitafilia;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+
+/** Contagio → asimilación, puntos de evolución, mejoras por fase y comando /parasitafilia. */
+public final class InfectionEvents {
+    private static final Identifier BONUS_HEALTH = Parasitafilia.id("phase_health");
+    private static final Identifier BONUS_DAMAGE = Parasitafilia.id("phase_damage");
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (!(victim.level() instanceof ServerLevel level)) return;
+        var server = level.getServer();
+        var evolution = Evolution.get(server);
+        var killer = event.getSource().getEntity();
+
+        if (victim instanceof Parasite parasite) {
+            if (killer instanceof Player) evolution.add(server, -2);
+            if (evolution.phase() >= 2 && victim.getRandom().nextInt(4) == 0) BiomasaBlock.seed(level, victim.blockPosition(), 2 + evolution.phase());
+            return;
+        }
+        if (victim instanceof ArmorStand) return;
+
+        if (killer instanceof Parasite parasite) {
+            evolution.add(server, victim instanceof Player ? parasite.killValue() * 5L : parasite.killValue());
+            if (parasite instanceof Asimilado asimilado) asimilado.onDevour(level, victim);
+        }
+
+        boolean infected = victim.hasEffect(Parasitafilia.CONTAGIO) || killer instanceof Parasite;
+        if (!infected) return;
+        assimilate(level, victim);
+        evolution.add(server, 25);
+    }
+
+    /** El cuerpo de la víctima se levanta como forma parasitaria. */
+    private static void assimilate(ServerLevel level, LivingEntity victim) {
+        EntityType<? extends Parasite> form;
+        int count = 1;
+        if (victim instanceof Player || victim instanceof AbstractVillager || victim instanceof AbstractIllager
+            || victim instanceof Zombie || victim instanceof net.minecraft.world.entity.monster.Witch) {
+            form = ParasiteEntities.ASIMILADO_HUMANO.get();
+        } else if (victim instanceof Animal && victim.getBbHeight() >= 0.7f) {
+            form = ParasiteEntities.ASIMILADO_BESTIA.get();
+        } else {
+            form = ParasiteEntities.RASTRERO.get();
+            count = victim.getBbWidth() * victim.getBbHeight() > 0.8f ? 2 : 1;
+        }
+        for (int i = 0; i < count; i++) {
+            var mob = form.create(level, EntitySpawnReason.CONVERSION);
+            if (mob == null) return;
+            mob.snapTo(victim.getX() + (i * 0.4), victim.getY(), victim.getZ(), victim.getYRot(), 0);
+            if (victim instanceof Player player) {
+                mob.setCustomName(Component.translatable("entity.parasitafilia.asimilado_de", player.getName()));
+                mob.setPersistenceRequired();
+            } else if (victim.hasCustomName()) {
+                mob.setCustomName(victim.getCustomName());
+                mob.setPersistenceRequired();
+            }
+            level.addFreshEntity(mob);
+        }
+        level.sendParticles(ParticleTypes.SQUID_INK, victim.getX(), victim.getY(0.5), victim.getZ(), 20, 0.3, 0.4, 0.3, 0.02);
+        level.playSound(null, victim.blockPosition(), SoundEvents.ZOMBIE_INFECT, SoundSource.HOSTILE, 1, 0.6f);
+        if (Evolution.phase(level) >= 2) BiomasaBlock.seed(level, victim.blockPosition(), 3);
+    }
+
+    /** Los parásitos nuevos aparecen más fuertes en fases altas. */
+    @SubscribeEvent
+    public static void onJoin(EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() || !(event.getEntity() instanceof Parasite parasite) || !(event.getLevel() instanceof ServerLevel level)) return;
+        double bonus = Evolution.statBonus(Evolution.phase(level));
+        if (bonus <= 0) return;
+        var health = parasite.getAttribute(Attributes.MAX_HEALTH);
+        var damage = parasite.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (health != null && !health.hasModifier(BONUS_HEALTH)) {
+            health.addPermanentModifier(new AttributeModifier(BONUS_HEALTH, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            parasite.setHealth(parasite.getMaxHealth());
+        }
+        if (damage != null && !damage.hasModifier(BONUS_DAMAGE)) {
+            damage.addPermanentModifier(new AttributeModifier(BONUS_DAMAGE, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("parasitafilia")
+            .then(Commands.literal("fase")
+                .executes(ctx -> {
+                    var evo = Evolution.get(ctx.getSource().getServer());
+                    int next = Math.min(Evolution.MAX_PHASE, evo.phase() + 1);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("parasitafilia.command.status",
+                        evo.phase(), Component.translatable("parasitafilia.phase." + evo.phase()),
+                        evo.points(), Evolution.THRESHOLDS[next]), false);
+                    return evo.phase();
+                })
+                .then(Commands.argument("fase", IntegerArgumentType.integer(0, Evolution.MAX_PHASE))
+                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .executes(ctx -> {
+                        int phase = IntegerArgumentType.getInteger(ctx, "fase");
+                        Evolution.get(ctx.getSource().getServer()).setPhase(ctx.getSource().getServer(), phase);
+                        return phase;
+                    })))
+            .then(Commands.literal("puntos")
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.argument("cantidad", IntegerArgumentType.integer(-100000, 100000))
+                    .executes(ctx -> {
+                        int amount = IntegerArgumentType.getInteger(ctx, "cantidad");
+                        var evo = Evolution.get(ctx.getSource().getServer());
+                        evo.add(ctx.getSource().getServer(), amount);
+                        ctx.getSource().sendSuccess(() -> Component.translatable("parasitafilia.command.points", evo.points()), true);
+                        return (int) evo.points();
+                    }))));
+    }
+
+    private InfectionEvents() {}
+}

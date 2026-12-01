@@ -1,0 +1,9 @@
+package com.draxer.parasitafilia.client;
+
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+
+public final class ParasiteRenderState extends LivingEntityRenderState {
+    public boolean aggressive;
+    public float attack;
+    public long seed;
+}

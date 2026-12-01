@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+[[mods]]
+modId="parasitafilia"
+version="0.1.0"
+displayName="Parasitafilia"
+authors="Draxer"
+description='''Parásitos que infectan, asimilan y evolucionan por fases.'''
+[[dependencies.parasitafilia]]
+modId="neoforge"
+type="required"
+versionRange="[26.2.0.93,26.3)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.parasitafilia]]
+modId="minecraft"
+type="required"
+versionRange="[26.2]"
+ordering="NONE"
+side="BOTH"

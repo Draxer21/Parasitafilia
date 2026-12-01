@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "parasitafilia:item/asimilado_bestia_spawn_egg"
+  }
+}
