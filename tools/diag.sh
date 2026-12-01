@@ -14,6 +14,6 @@ while IFS='|' read -r cls filter; do
   for path in $(grep -E "/${cls}\.class$" /tmp/all.txt | head -3); do
     c=${path%.class}; c=${c//\//.}
     echo "-- $c"
-    if [ -n "$filter" ]; then javap -cp "$JAR" -public "$c" | grep -iE "$filter" | head -25; fi
+    if [ -n "$filter" ]; then javap -cp "$JAR" -public "$c" | grep -iE "$filter" | head -300; fi
   done
 done < tools/diag.txt

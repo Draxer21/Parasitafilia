@@ -1,15 +1,2 @@
 EntityType|public static final net.minecraft.world.entity.EntityType<
-EntityType\$Builder|public
-AttributeSupplier|public
-BaseRenderState|public
-ContextKey|public
-EntityRenderersEvent\$AddLayers|public
-RenderLayer|getParentModel
-LivingEntityRenderer|getOverlayCoords|static
-Entity|public double xo|xRotO|yRotO|startSeenByPlayer|noPhysics|public boolean
-LivingEntity|hurtTime|deathTime|randomTeleport|canBreatheUnderwater|causeFallDamage|public int
-Mob|setAggressive|lootTable|DeathLootTable|setPersistence
-Level|explode\(
-DefaultAttributes|public
-EntityDimensions|public
-ModelPart|public
+MobCategory|public static final
