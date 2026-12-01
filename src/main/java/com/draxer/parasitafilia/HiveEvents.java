@@ -33,8 +33,8 @@ public final class HiveEvents {
             // Oleada alrededor del jugador
             int count = 2 + phase;
             for (int i = 0; i < count; i++) {
-                double a = level.random.nextDouble() * Math.PI * 2;
-                int dist = 18 + level.random.nextInt(10);
+                double a = level.getRandom().nextDouble() * Math.PI * 2;
+                int dist = 18 + level.getRandom().nextInt(10);
                 BlockPos column = player.blockPosition().offset((int) (Math.cos(a) * dist), 0, (int) (Math.sin(a) * dist));
                 BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
                 EntityType<? extends Parasite> type = waveType(level, phase);
@@ -45,13 +45,13 @@ public final class HiveEvents {
     }
 
     static EntityType<? extends Parasite> waveType(ServerLevel level, int phase) {
-        int r = level.random.nextInt(10);
+        int r = level.getRandom().nextInt(10);
         if (phase >= 3 && r == 0) return ParasiteEntities.BRUTO.get();
         if (phase >= 3 && r == 1) return ParasiteEntities.FUSIONADO.get();
         if (phase >= 2 && r <= 3) return ParasiteEntities.ESCUPIDOR.get();
         if (phase >= 2 && r == 4) return ParasiteEntities.ALADO.get();
         if (r <= 6) return ParasiteEntities.EMBOSCADOR.get();
-        var infected = ParasiteEntities.INFECTED.get(level.random.nextBoolean() ? "zombie" : "skeleton");
+        var infected = ParasiteEntities.INFECTED.get(level.getRandom().nextBoolean() ? "zombie" : "skeleton");
         return r == 7 && infected != null ? infected.get() : ParasiteEntities.RASTRERO.get();
     }
 

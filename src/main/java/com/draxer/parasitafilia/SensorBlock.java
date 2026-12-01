@@ -31,7 +31,7 @@ public final class SensorBlock extends Block {
 
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         double best = Double.MAX_VALUE;
-        for (var p : level.getEntitiesOfClass(Parasite.class, new AABB(pos).inflate(16))) best = Math.min(best, p.distanceToSqr(pos.getCenter()));
+        for (var p : level.getEntitiesOfClass(Parasite.class, new AABB(pos).inflate(16))) best = Math.min(best, p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)));
         int power = best == Double.MAX_VALUE ? 0 : Math.max(1, 15 - (int) Math.sqrt(best));
         if (power != state.getValue(POWER)) level.setBlockAndUpdate(pos, state.setValue(POWER, power));
         level.scheduleTick(pos, this, 20);
