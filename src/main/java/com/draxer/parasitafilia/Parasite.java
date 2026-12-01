@@ -34,7 +34,7 @@ public abstract class Parasite extends Monster {
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> BIRTH =
         net.minecraft.network.syncher.SynchedEntityData.defineId(Parasite.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
     public static final int FUSE_TICKS = 60, BIRTH_TICKS = 40;
-    private @org.jspecify.annotations.Nullable java.util.UUID cocoon;
+    private java.util.@org.jspecify.annotations.Nullable UUID cocoon;
     private boolean aiLocked;
 
     protected Parasite(EntityType<? extends Monster> type, Level level) {
