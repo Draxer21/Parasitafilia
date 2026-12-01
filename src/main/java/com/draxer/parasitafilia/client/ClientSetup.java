@@ -37,6 +37,7 @@ public final class ClientSetup {
         bind(event, ParasiteEntities.EMBOSCADOR.get(), "emboscador", Meshes.emboscador(), Models.Emboscador::new, 1.0f, 0.6f);
         bind(event, ParasiteEntities.FUSIONADO.get(), "fusionado", Meshes.fusionado(), Models.Fusionado::new, 1.3f, 1.2f);
         bind(event, ParasiteEntities.REINA.get(), "reina", Meshes.reina(), Models.Reina::new, 1.6f, 2.0f);
+        bind(event, ParasiteEntities.CAPULLO.get(), "capullo_fusion", Meshes.capullo(), Models.Capullo::new, 1.0f, 0.8f);
         bind(event, ParasiteEntities.LEVIATAN.get(), "leviatan", Meshes.leviatan(), Models.Leviatan::new, 1.6f, 2.0f);
         bind(event, ParasiteEntities.CORAZON.get(), "corazon_colmena", Meshes.corazon(), Models.Corazon::new, 1.6f, 3.0f);
         event.registerEntityRenderer(ParasiteEntities.GUSANO.get(), GusanoRenderer::new);
@@ -87,8 +88,25 @@ public final class ClientSetup {
             state.seed = mob.getUUID().getLeastSignificantBits();
             state.scale *= modelScale;
             if (mob instanceof com.draxer.parasitafilia.Nodo nodo) state.scale *= 0.75f + 0.25f * nodo.nodeLevel();
+            float fuse = mob.fuseProgress(partialTick), birth = mob.birthProgress(partialTick);
+            state.shake = Math.max(fuse, birth * 0.6f);
+            state.scale *= (1 - 0.65f * fuse) * (1 - 0.6f * birth);
+            if (mob instanceof com.draxer.parasitafilia.CapulloFusion c) {
+                state.mass = c.mass();
+                state.pulse = Math.min(1f, (c.age() + partialTick) / com.draxer.parasitafilia.CapulloFusion.HATCH_TICKS);
+                state.scale *= 0.8f + Math.min(6, c.mass()) * 0.2f;
+            }
         }
         @Override public Identifier getTextureLocation(ParasiteRenderState state) { return skin; }
+
+        @Override public void submit(ParasiteRenderState state, com.mojang.blaze3d.vertex.PoseStack pose,
+                net.minecraft.client.renderer.SubmitNodeCollector collector, net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+            if (state.shake <= 0) { super.submit(state, pose, collector, camera); return; }
+            pose.pushPose();
+            Shake.apply(pose, state.ageInTicks, state.shake);
+            super.submit(state, pose, collector, camera);
+            pose.popPose();
+        }
     }
 
     private ClientSetup() {}

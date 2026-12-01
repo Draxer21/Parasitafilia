@@ -7,4 +7,5 @@ public final class InfectedRenderState extends EntityRenderState {
     /** Estado del doble vanilla, extraído por su propio renderizador. */
     public @Nullable EntityRenderState inner;
     public float bodyRot;
+    public float shake;
 }

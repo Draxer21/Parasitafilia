@@ -609,3 +609,16 @@ for f, extra in (('es_cl', ES5), ('es_es', ES5), ('es_mx', ES5), ('en_us', EN5))
     path = f'{A}/lang/{f}.json'
     data = json.load(open(path, encoding='utf-8')); data.update(extra); w(path, data)
 print('etapa 5 ok')
+
+# Capullo de fusión
+for f, name, forming in (('es_cl', 'Capullo de fusión', 'Los infectados del mar empiezan a fundirse en una sola masa...'),
+                         ('es_es', 'Capullo de fusión', 'Los infectados del mar empiezan a fundirse en una sola masa...'),
+                         ('es_mx', 'Capullo de fusión', 'Los infectados del mar empiezan a fundirse en una sola masa...'),
+                         ('en_us', 'Fusion Cocoon', 'The infected of the sea begin to merge into a single mass...')):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8'))
+    data['entity.parasitafilia.capullo_fusion'] = name
+    data['parasitafilia.leviathan.forming'] = forming
+    w(path, data)
+w(f'{D}/loot_table/entities/capullo_fusion.json', {'type': 'minecraft:entity', 'pools': [drop(f'{M}:carne_parasitaria', 2, 5), drop(f'{M}:muestra_parasitaria', 1, 2)]})
+print('capullo datos ok')

@@ -23,6 +23,7 @@ public final class SelfTest {
     private static final Logger LOG = LogUtils.getLogger();
     private static int ticks = -1;
     private static int spawned;
+    private static boolean fusionTest;
 
     static boolean enabled() { return Boolean.getBoolean("parasitafilia.selftest"); }
 
@@ -65,6 +66,16 @@ public final class SelfTest {
             }
             j++;
         }
+        // Fusión animada: tres zombis infectados juntos → capullo → Fusionado
+        var zh = ParasiteEntities.INFECTED.get("zombie");
+        var fuseParts = new java.util.ArrayList<Parasite>();
+        for (int k = 0; k < 3; k++) {
+            BlockPos col = origin.offset(-40 + k, 0, -40);
+            level.getChunkAt(col);
+            var z = zh.get().spawn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col).above(), EntitySpawnReason.COMMAND);
+            if (z != null) fuseParts.add(z);
+        }
+        fusionTest = CapulloFusion.begin(level, fuseParts, CapulloFusion.RESULT_FUSIONADO) != null;
         // Infectado de "otro mod" (simulado con una vaca)
         var ext = ParasiteEntities.INFECTADO_EXTERNO.get().create(level, EntitySpawnReason.COMMAND);
         if (ext != null) {
@@ -122,6 +133,9 @@ public final class SelfTest {
                 p -> p.mutations() != 0).size();
             LOG.info("[Parasitafilia selftest] con mutaciones: {}", mutated);
             LOG.info("[Parasitafilia selftest] profesión cazador registrada: {}", Cazador.CAZADOR.isBound());
+            var area = new net.minecraft.world.phys.AABB(level.getRespawnData().pos()).inflate(200);
+            LOG.info("[Parasitafilia selftest] fusión animada: iniciada {}, capullos restantes {}, fusionados {}", fusionTest,
+                level.getEntitiesOfClass(CapulloFusion.class, area).size(), level.getEntitiesOfClass(Fusionado.class, area).size());
             LOG.info("[Parasitafilia selftest] logros cargados: {}", event.getServer().getAdvancements().get(Parasitafilia.id("regicida")) != null);
             LOG.info("[Parasitafilia selftest] tras 10 s: {} infectados vivos, vacas infectadas: {}", alive, infectedCows);
             LOG.info(infectedCows > 0 ? "[Parasitafilia selftest] CONVERSION_OK" : "[Parasitafilia selftest] CONVERSION_FALLO");

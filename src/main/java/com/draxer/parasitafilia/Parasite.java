@@ -27,6 +27,16 @@ public abstract class Parasite extends Monster {
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> MUTATIONS =
         net.minecraft.network.syncher.SynchedEntityData.defineId(Parasite.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
 
+    /** Ticks que lleva siendo absorbido por un capullo de fusión (0 = no se está fusionando). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> FUSE =
+        net.minecraft.network.syncher.SynchedEntityData.defineId(Parasite.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    /** Ticks restantes de su animación de nacimiento (0 = ya nació). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> BIRTH =
+        net.minecraft.network.syncher.SynchedEntityData.defineId(Parasite.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    public static final int FUSE_TICKS = 60, BIRTH_TICKS = 40;
+    private @org.jspecify.annotations.Nullable java.util.UUID cocoon;
+    private boolean aiLocked;
+
     protected Parasite(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         xpReward = 8;
@@ -35,6 +45,78 @@ public abstract class Parasite extends Monster {
     @Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(MUTATIONS, 0);
+        builder.define(FUSE, 0);
+        builder.define(BIRTH, 0);
+    }
+
+    // ---- Fusión animada ----
+    public int fuseTicks() { return entityData.get(FUSE); }
+    public int birthTicks() { return entityData.get(BIRTH); }
+    public boolean isFusing() { return fuseTicks() > 0; }
+    /** 0..1: cuánto avanzó su absorción (para encoger y temblar en el cliente). */
+    public float fuseProgress(float partial) { return isFusing() ? Math.min(1f, (fuseTicks() + partial) / FUSE_TICKS) : 0f; }
+    /** 0..1: cuánto le falta para terminar de nacer (1 = recién salido). */
+    public float birthProgress(float partial) { return birthTicks() > 0 ? Math.max(0f, (birthTicks() - partial) / BIRTH_TICKS) : 0f; }
+
+    /** Empieza a ser arrastrado hacia un capullo de fusión. */
+    public void startFusing(CapulloFusion capullo) {
+        cocoon = capullo.getUUID();
+        entityData.set(FUSE, 1);
+        lockAi(true);
+        super.setTarget(null);
+        getNavigation().stop();
+    }
+
+    /** Inicia la animación de nacimiento (sale del capullo creciendo, sin atacar). */
+    public void startBirth() {
+        entityData.set(BIRTH, BIRTH_TICKS);
+        lockAi(true);
+    }
+
+    private void lockAi(boolean lock) { aiLocked = lock; setNoAi(lock); }
+
+    /** Avanza la fusión o el nacimiento; devuelve true si el parásito está "ocupado" este tick. */
+    private boolean tickFusion(ServerLevel level) {
+        if (birthTicks() > 0) {
+            int b = birthTicks() - 1;
+            entityData.set(BIRTH, b);
+            if (b % 8 == 0) level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, getX(), getY(0.5), getZ(), 12, getBbWidth() / 2, getBbHeight() / 3, getBbWidth() / 2, 0.05);
+            if (b == 0) {
+                lockAi(false);
+                playSound(ParasiteSounds.RUGIDO_REINA.get(), 2.5f, 1.2f);
+            }
+            return true;
+        }
+        if (!isFusing()) return false;
+        var target = cocoon == null ? null : level.getEntity(cocoon);
+        if (!(target instanceof CapulloFusion capullo) || !capullo.isAlive()) {
+            // El capullo murió: la fusión se interrumpe y el parásito vuelve en sí, aturdido
+            entityData.set(FUSE, 0);
+            cocoon = null;
+            lockAi(false);
+            addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 60, 2));
+            return false;
+        }
+        int t = fuseTicks() + 1;
+        entityData.set(FUSE, t);
+        var to = capullo.position().subtract(position());
+        double pull = 0.03 + 0.07 * t / FUSE_TICKS;
+        setPos(position().add(to.scale(pull)));
+        setYRot(getYRot() + (random.nextFloat() - 0.5f) * 20);
+        yBodyRot = getYRot();
+        if (t % 4 == 0) {
+            // Hilos de carne entre el parásito y el capullo
+            for (int i = 1; i < 8; i++) {
+                var at = position().add(0, getBbHeight() / 2, 0).add(to.add(0, capullo.getBbHeight() / 2 - getBbHeight() / 2, 0).scale(i / 8.0));
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0);
+            }
+        }
+        if (t % 10 == 0) playSound(net.minecraft.sounds.SoundEvents.SLIME_SQUISH, 0.8f, 0.5f + t / (float) FUSE_TICKS);
+        if (t >= FUSE_TICKS || to.lengthSqr() < 0.3) {
+            capullo.absorb(this);
+            discard();
+        }
+        return true;
     }
 
     public int mutations() { return entityData.get(MUTATIONS); }
@@ -114,11 +196,13 @@ public abstract class Parasite extends Monster {
         super.addAdditionalSaveData(out);
         out.putInt("Devoured", devoured);
         out.putInt("Mutations", mutations());
+        out.putBoolean("FusionLock", aiLocked);
     }
     @Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
         super.readAdditionalSaveData(in);
         devoured = in.getIntOr("Devoured", 0);
         entityData.set(MUTATIONS, in.getIntOr("Mutations", 0));
+        if (in.getBooleanOr("FusionLock", false)) setNoAi(false);
     }
 
     /** Un jugador en la última etapa del contagio es ignorado: "es uno de ellos". */
@@ -132,6 +216,7 @@ public abstract class Parasite extends Monster {
     private int lastAlert = -1000;
 
     @Override public void setTarget(@org.jspecify.annotations.Nullable LivingEntity target) {
+        if (target != null && (isFusing() || birthTicks() > 0)) return;
         LivingEntity previous = getTarget();
         super.setTarget(target);
         if (target instanceof Player player && previous != target && level() instanceof ServerLevel level
@@ -174,6 +259,7 @@ public abstract class Parasite extends Monster {
     @Override public void aiStep() {
         super.aiStep();
         if (!(level() instanceof ServerLevel level) || !isAlive()) return;
+        if (tickFusion(level)) return;
         if (has(Mutation.REGENERADOR) && tickCount % 30 == 0) heal(1);
         if (has(Mutation.COMANDANTE) && tickCount % 100 == 0) {
             for (var other : level.getEntitiesOfClass(Parasite.class, getBoundingBox().inflate(16), p -> p != this)) {

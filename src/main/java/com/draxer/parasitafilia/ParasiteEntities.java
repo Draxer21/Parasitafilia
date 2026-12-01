@@ -48,6 +48,9 @@ public final class ParasiteEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Fusionado>> FUSIONADO = mob("fusionado", Fusionado::new, 1.8f, 2.4f);
     public static final DeferredHolder<EntityType<?>, EntityType<Reina>> REINA = mob("reina", Reina::new, 2.6f, 4.2f);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<CapulloFusion>> CAPULLO = TYPES.register("capullo_fusion", key ->
+        EntityType.Builder.<CapulloFusion>of(CapulloFusion::new, MobCategory.MONSTER).sized(1.2f, 1.4f).clientTrackingRange(10)
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
     public static final DeferredHolder<EntityType<?>, EntityType<Gusano>> GUSANO = mob("gusano", Gusano::new, 2.2f, 2.2f);
     public static final DeferredHolder<EntityType<?>, EntityType<Leviatan>> LEVIATAN = mob("leviatan", Leviatan::new, 3.2f, 2.0f);
     public static final DeferredHolder<EntityType<?>, EntityType<CorazonColmena>> CORAZON = mob("corazon_colmena", CorazonColmena::new, 4.0f, 5.0f);
@@ -124,7 +127,7 @@ public final class ParasiteEntities {
         if (type == EMBOSCADOR.get()) return 1;
         if (type == ALADO.get()) return 2;
         if (type == NODO.get() || type == REINA.get() || type == GUSANO.get() || type == LEVIATAN.get()
-            || type == CORAZON.get() || type == INFECTADO_EXTERNO.get()) return 99;
+            || type == CORAZON.get() || type == INFECTADO_EXTERNO.get() || type == CAPULLO.get()) return 99;
         String src = sourceId(type);
         if (!src.isEmpty()) return InfectedRoster.requiredPhase(src);
         return 0;
@@ -156,6 +159,7 @@ public final class ParasiteEntities {
         event.put(FUSIONADO.get(), stats(120, 0.22, 14, 10, 40, 0.9));
         event.put(REINA.get(), stats(1000, 0.24, 20, 14, 64, 1.0));
         event.put(GUSANO.get(), stats(400, 0.3, 14, 10, 48, 1.0));
+        event.put(CAPULLO.get(), stats(40, 0, 0, 4, 16, 1.0));
         event.put(LEVIATAN.get(), stats(500, 1.2, 16, 10, 48, 1.0));
         event.put(CORAZON.get(), stats(2000, 0, 18, 16, 48, 1.0));
         event.put(INFECTADO_EXTERNO.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 30).add(Attributes.MOVEMENT_SPEED, 0.26)

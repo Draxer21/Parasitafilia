@@ -164,18 +164,11 @@ public final class Mundo {
 
     private static void formLeviathan(ServerLevel level, ServerPlayer player) {
         var swimmers = level.getEntitiesOfClass(InfectedMob.class, player.getBoundingBox().inflate(32),
-            m -> m.isInWater() && InfectedRoster.has(m.sourceId(), InfectedRoster.SWIM) && !InfectedRoster.has(m.sourceId(), InfectedRoster.BOSS));
-        if (swimmers.size() < 6 || !level.getEntitiesOfClass(Leviatan.class, player.getBoundingBox().inflate(128)).isEmpty()) return;
-        double x = 0, y = 0, z = 0;
-        for (var s : swimmers) { x += s.getX(); y += s.getY(); z += s.getZ(); s.discard(); }
-        int n = swimmers.size();
-        var lev = ParasiteEntities.LEVIATAN.get().create(level, EntitySpawnReason.CONVERSION);
-        if (lev == null) return;
-        lev.snapTo(x / n, y / n, z / n, 0, 0);
-        lev.setTarget(player);
-        level.addFreshEntity(lev);
-        for (var p : level.players()) if (p.distanceToSqr(lev) < 200 * 200)
-            p.sendSystemMessage(Component.translatable("parasitafilia.leviathan.born").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD));
+            m -> m.isInWater() && !m.isFusing() && InfectedRoster.has(m.sourceId(), InfectedRoster.SWIM) && !InfectedRoster.has(m.sourceId(), InfectedRoster.BOSS));
+        if (swimmers.size() < 6 || !level.getEntitiesOfClass(Leviatan.class, player.getBoundingBox().inflate(128)).isEmpty()
+            || !level.getEntitiesOfClass(CapulloFusion.class, player.getBoundingBox().inflate(64)).isEmpty()) return;
+        CapulloFusion.begin(level, swimmers.subList(0, Math.min(8, swimmers.size())), CapulloFusion.RESULT_LEVIATAN);
+        player.sendSystemMessage(Component.translatable("parasitafilia.leviathan.forming").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
     }
 
     // ---- Dimensión de la colmena ----

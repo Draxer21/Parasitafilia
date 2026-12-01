@@ -129,6 +129,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
             return;
         }
         if (!(level() instanceof ServerLevel server)) return;
+        if (isFusing() || birthTicks() > 0) return;
         LivingEntity target = getTarget();
         if (has(EXPLODE)) {
             boolean close = target != null && distanceToSqr(target) < 9 && hasLineOfSight(target);
@@ -160,20 +161,13 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
 
     /** Fusión: tres o más infectados juntos se funden en un Fusionado. */
     private void tryFuse(ServerLevel level) {
-        var others = level.getEntitiesOfClass(InfectedMob.class, getBoundingBox().inflate(3),
-            m -> m != this && m.isAlive() && !(m instanceof InfectedBoss) && !m.has(TANK));
+        var others = level.getEntitiesOfClass(InfectedMob.class, getBoundingBox().inflate(4),
+            m -> m != this && m.isAlive() && !(m instanceof InfectedBoss) && !m.has(TANK) && !m.isFusing() && m.birthTicks() == 0);
         if (others.size() < 2) return;
-        float total = getHealth();
-        for (int i = 0; i < 2; i++) { total += others.get(i).getHealth(); others.get(i).discard(); }
-        var fused = ParasiteEntities.FUSIONADO.get().create(level, EntitySpawnReason.CONVERSION);
-        if (fused == null) return;
-        fused.snapTo(getX(), getY(), getZ(), getYRot(), 0);
-        fused.absorb(total);
-        fused.setTarget(getTarget());
-        level.addFreshEntity(fused);
-        level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY(1), getZ(), 40, 1, 1, 1, 0.05);
-        level.playSound(null, blockPosition(), SoundEvents.SLIME_SQUISH, getSoundSource(), 2, 0.4f);
-        discard();
+        var parts = new java.util.ArrayList<Parasite>();
+        parts.add(this);
+        for (int i = 0; i < Math.min(4, others.size()); i++) parts.add(others.get(i));
+        CapulloFusion.begin(level, parts, CapulloFusion.RESULT_FUSIONADO);
     }
 
     /** Estallido del creeper infectado: explosión, nube de contagio y larvas. */

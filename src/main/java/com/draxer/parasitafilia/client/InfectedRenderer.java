@@ -33,6 +33,9 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
             inner.setRenderData(ClientSetup.INFECTED, Boolean.TRUE);
             inner.nameTag = null;
             inner.lightCoords = state.lightCoords;
+            float fuse = mob.fuseProgress(partialTick), birth = mob.birthProgress(partialTick);
+            state.shake = Math.max(fuse, birth * 0.6f);
+            if (inner instanceof LivingEntityRenderState living) living.scale *= (1 - 0.65f * fuse) * (1 - 0.6f * birth);
             state.inner = inner;
         } catch (Throwable t) {
             state.inner = null;
@@ -40,6 +43,8 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
     }
 
     @Override public void submit(InfectedRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        boolean shaking = state.shake > 0;
+        if (shaking) { pose.pushPose(); Shake.apply(pose, state.ageInTicks, state.shake); }
         if (state.inner != null) {
             try {
                 submitInner(state.inner, pose, collector, camera);
@@ -51,6 +56,7 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
             }
         }
         else Growths.submitLoose(pose, collector, state.lightCoords, state.boundingBoxWidth, state.boundingBoxHeight, state.bodyRot, state.ageInTicks);
+        if (shaking) pose.popPose();
         super.submit(state, pose, collector, camera);
     }
 

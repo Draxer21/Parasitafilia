@@ -259,5 +259,20 @@ final class Meshes {
         return LayerDefinition.create(mesh, 128, 128).bakeRoot();
     }
 
+    static ModelPart capullo() {
+        var mesh = new MeshDefinition();
+        var r = mesh.getRoot();
+        var core = r.addOrReplaceChild("core", box(0, 0, -9, -18, -9, 18, 18, 18), PartPose.offset(0, 24, 0));
+        core.addOrReplaceChild("shell", box(0, 36, -10, -19, -10, 20, 20, 20, 0.2f), PartPose.ZERO);
+        for (int i = 0; i < 6; i++) {
+            float a = i * (float) Math.PI / 3;
+            core.addOrReplaceChild("vein" + i, box(80, 0, -1, -16, -1, 2, 16, 2), PartPose.offsetAndRotation((float) Math.cos(a) * 9, -1, (float) Math.sin(a) * 9,
+                (float) Math.sin(a) * 0.35f, 0, -(float) Math.cos(a) * 0.35f));
+            core.addOrReplaceChild("limb" + i, box(88, 0, -1.5f, -1.5f, 0, 3, 3, 8), PartPose.offsetAndRotation((float) Math.cos(a) * 9, -6 - (i % 3) * 3, (float) Math.sin(a) * 9,
+                0.4f, -a + (float) Math.PI / 2, 0));
+        }
+        return LayerDefinition.create(mesh, 128, 128).bakeRoot();
+    }
+
     private Meshes() {}
 }

@@ -260,5 +260,29 @@ final class Models {
         }
     }
 
+    /** Capullo: late cada vez más rápido y fuerte a medida que se acerca la eclosión; las extremidades de dentro empujan. */
+    static final class Capullo extends ParasiteModel {
+        Capullo(ModelPart root) { super(root); }
+        @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
+            var core = root.getChild("core");
+            float rate = 0.15f + s.pulse * 0.6f;
+            float beat = Math.max(0, sin(age * rate)) * (0.05f + s.pulse * 0.12f);
+            core.xScale = core.zScale = 1 + beat;
+            core.yScale = 1 + beat * 0.6f;
+            var shell = core.getChild("shell");
+            shell.visible = s.pulse > 0.05f;
+            for (int i = 0; i < 6; i++) {
+                core.getChild("vein" + i).yScale = 1 + beat * 2;
+                var limb = core.getChild("limb" + i);
+                // Algo empuja desde dentro: las extremidades asoman y se retraen
+                float push = Math.max(0, sin(age * 0.3f + i * 1.9f)) * s.pulse;
+                limb.z = (float) Math.sin(i * Math.PI / 3) * (9 + push * 3);
+                limb.x = (float) Math.cos(i * Math.PI / 3) * (9 + push * 3);
+                limb.xRot = 0.4f + push * 0.8f;
+                limb.visible = s.mass > i % 3 || s.pulse > 0.5f;
+            }
+        }
+    }
+
     private Models() {}
 }

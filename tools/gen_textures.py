@@ -521,3 +521,9 @@ def portal(img):
             put(img, x, y, (60 + v * 12, 4, 30 + v * 6) if (x + y) % 3 else (200, 40, 120))
 block('portal_carne', 'flesh', 51, portal)
 print('etapa 5 ok')
+
+# --- Capullo de fusión ---
+entity('capullo_fusion', (128, 128), [
+    (0, 0, 18, 18, 18, 'flesh', eyes(5, (255, 90, 60))), (0, 36, 20, 20, 20, 'sac'), (80, 0, 2, 16, 2, 'flesh'), (88, 0, 3, 3, 8, 'skin'),
+])
+print('capullo ok')
