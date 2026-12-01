@@ -1,6 +1,8 @@
 """Genera los JSON de recursos (modelos, idiomas, loot, recetas, spawns) de Parasitafilia.
 Uso: python3 tools/gen_data.py  (desde la raíz del repo)"""
-import json, os
+import json, os, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from infected_names import NAMES
 M = 'parasitafilia'
 A = f'src/main/resources/assets/{M}'
 D = f'src/main/resources/data/{M}'
@@ -10,12 +12,19 @@ def w(path, obj):
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(obj, f, indent=2, ensure_ascii=False); f.write('\n')
 
+NO_VANILLA_EGG = {'giant', 'illusioner'}
 MOBS = ['rastrero', 'asimilado_humano', 'asimilado_bestia', 'escupidor', 'bruto']
 ITEMS = ['carne_parasitaria', 'glandula_acida', 'quitina', 'nucleo_evolutivo', 'vacuna'] + [m + '_spawn_egg' for m in MOBS]
 
 for it in ITEMS:
     w(f'{A}/items/{it}.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:item/{it}'}})
     w(f'{A}/models/item/{it}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/{it}'}})
+for mob in NAMES:
+    it = f'infectado_{mob}_spawn_egg'
+    w(f'{A}/items/{it}.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:item/{it}'}})
+    base = f'minecraft:item/{mob}_spawn_egg' if mob not in NO_VANILLA_EGG else f'{M}:item/huevo_infectado_base'
+    w(f'{A}/models/item/{it}.json', {'parent': 'minecraft:item/generated',
+        'textures': {'layer0': base, 'layer1': f'{M}:item/infeccion_huevo'}})
 w(f'{A}/items/biomasa.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:block/biomasa'}})
 w(f'{A}/blockstates/biomasa.json', {'variants': {'': {'model': f'{M}:block/biomasa'}}})
 w(f'{A}/models/block/biomasa.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{M}:block/biomasa'}})
@@ -42,6 +51,23 @@ LOOT = {
 }
 for mob, pools in LOOT.items():
     w(f'{D}/loot_table/entities/{mob}.json', {'type': 'minecraft:entity', 'pools': pools})
+TANKS = {'camel', 'camel_husk', 'polar_bear', 'sniffer', 'iron_golem', 'ravager', 'warden', 'hoglin', 'zoglin', 'giant', 'creaking', 'piglin_brute', 'elder_guardian'}
+for mob in NAMES:
+    pools = [{'rolls': 1, 'entries': [{'type': 'minecraft:loot_table', 'value': f'minecraft:entities/{mob}'}]},
+             drop(f'{M}:carne_parasitaria', 0, 2)]
+    if mob in ('wither', 'ender_dragon'):
+        pools.append({'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'{M}:nucleo_evolutivo',
+            'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 3, 'max': 6}}]}]})
+        pools.append({'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'{M}:quitina',
+            'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 8, 'max': 16}}]}]})
+        if mob == 'ender_dragon':
+            pools.append({'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:dragon_breath',
+                'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 2, 'max': 5}}]}]})
+    elif mob in TANKS:
+        pools += [drop(f'{M}:quitina', 1, 3), drop(f'{M}:nucleo_evolutivo', 1, 1, 0.2)]
+    else:
+        pools += [drop(f'{M}:nucleo_evolutivo', 1, 1, 0.03)]
+    w(f'{D}/loot_table/entities/infectado_{mob}.json', {'type': 'minecraft:entity', 'pools': pools})
 w(f'{D}/loot_table/blocks/biomasa.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
     'conditions': [{'condition': 'minecraft:survives_explosion'}],
     'entries': [{'type': 'minecraft:alternatives', 'children': [
@@ -60,12 +86,22 @@ w(f'{D}/recipe/carne_cocinada.json', {'type': 'minecraft:smelting', 'category': 
     'ingredient': f'{M}:carne_parasitaria', 'result': {'id': 'minecraft:rotten_flesh'}, 'experience': 0.1, 'cookingtime': 200})
 
 # --- Aparición natural (las fases controlan qué aparece en realidad) ---
-w(f'{D}/neoforge/biome_modifier/parasitos.json', {'type': 'neoforge:add_spawns', 'biomes': '#minecraft:is_overworld', 'spawners': [
-    {'type': f'{M}:rastrero', 'weight': 45, 'minCount': 1, 'maxCount': 3},
-    {'type': f'{M}:asimilado_humano', 'weight': 25, 'minCount': 1, 'maxCount': 2},
-    {'type': f'{M}:asimilado_bestia', 'weight': 20, 'minCount': 1, 'maxCount': 2},
-    {'type': f'{M}:escupidor', 'weight': 18, 'minCount': 1, 'maxCount': 1},
-    {'type': f'{M}:bruto', 'weight': 6, 'minCount': 1, 'maxCount': 1}]})
+def spawns(name, biomes, entries):
+    w(f'{D}/neoforge/biome_modifier/{name}.json', {'type': 'neoforge:add_spawns', 'biomes': biomes, 'spawners': [
+        {'type': f'{M}:{t}', 'weight': wt, 'minCount': lo, 'maxCount': hi} for t, wt, lo, hi in entries]})
+spawns('parasitos', '#minecraft:is_overworld', [
+    ('rastrero', 40, 1, 3), ('escupidor', 15, 1, 1), ('bruto', 5, 1, 1),
+    ('infectado_zombie', 20, 1, 3), ('infectado_skeleton', 10, 1, 2), ('infectado_spider', 10, 1, 2),
+    ('infectado_creeper', 8, 1, 1), ('infectado_cow', 8, 1, 2), ('infectado_pig', 6, 1, 2), ('infectado_sheep', 6, 1, 2),
+    ('infectado_chicken', 5, 1, 3), ('infectado_wolf', 5, 1, 3), ('infectado_villager', 5, 1, 2), ('infectado_horse', 3, 1, 1),
+    ('infectado_enderman', 3, 1, 1), ('infectado_witch', 3, 1, 1), ('infectado_pillager', 3, 1, 2), ('infectado_iron_golem', 2, 1, 1)])
+spawns('parasitos_oceano', '#minecraft:is_ocean', [
+    ('infectado_drowned', 15, 1, 2), ('infectado_squid', 10, 1, 3), ('infectado_cod', 10, 2, 4),
+    ('infectado_salmon', 6, 2, 3), ('infectado_dolphin', 3, 1, 2), ('infectado_guardian', 3, 1, 1)])
+spawns('parasitos_nether', '#minecraft:is_nether', [
+    ('infectado_zombified_piglin', 15, 1, 3), ('infectado_piglin', 10, 1, 2), ('infectado_hoglin', 6, 1, 2),
+    ('infectado_magma_cube', 6, 1, 2), ('infectado_wither_skeleton', 4, 1, 1), ('infectado_strider', 4, 1, 1)])
+spawns('parasitos_end', '#minecraft:is_end', [('infectado_enderman', 20, 1, 3), ('infectado_endermite', 10, 1, 3)])
 
 # --- Idiomas ---
 ES = {
@@ -100,6 +136,14 @@ EN = {
     'parasitafilia.command.status': 'Phase %s (%s) — %s / %s evolution points',
     'parasitafilia.command.points': 'Evolution points: %s',
 }
+for mob, (es, g, en) in NAMES.items():
+    adj = 'infectada' if g == 'f' else 'infectado'
+    ES[f'entity.parasitafilia.infectado_{mob}'] = f'{es} {adj}'
+    EN[f'entity.parasitafilia.infectado_{mob}'] = f'Infected {en}'
+    ES[f'item.parasitafilia.infectado_{mob}_spawn_egg'] = f'Huevo de {es[0].lower() + es[1:] if es.split()[0].lower() in ("vaca","oveja","gallina","abeja","araña","rana","cabra","llama","mula","tortuga","bruja","lepisma","champiñaca") else es} {adj}'
+    EN[f'item.parasitafilia.infectado_{mob}_spawn_egg'] = f'Infected {en} Spawn Egg'
+ES.update({'parasitafilia.boss.risen': '☣ ¡%s se levanta infectado por los parásitos!', 'parasitafilia.boss.defeated': '%s ha caído. La colmena retrocede.'})
+EN.update({'parasitafilia.boss.risen': '☣ %s rises again, infested by parasites!', 'parasitafilia.boss.defeated': '%s has fallen. The hive recoils.'})
 for mob in MOBS:
     ES[f'item.parasitafilia.{mob}_spawn_egg'] = 'Huevo de ' + ES[f'entity.parasitafilia.{mob}'].lower()
     EN[f'item.parasitafilia.{mob}_spawn_egg'] = EN[f'entity.parasitafilia.{mob}'] + ' Spawn Egg'

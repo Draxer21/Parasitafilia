@@ -21,15 +21,18 @@ public class Escupidor extends Parasite implements RangedAttackMob {
         goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 30, 50, 14f));
     }
 
-    @Override public void performRangedAttack(LivingEntity target, float power) {
-        if (!(level() instanceof ServerLevel server)) return;
-        var spit = new AcidoProyectil(this, server, new ItemStack(Parasitafilia.GLANDULA_ACIDA.get()));
-        double dx = target.getX() - getX();
+    @Override public void performRangedAttack(LivingEntity target, float power) { spit(this, target, 1.3f); }
+
+    /** Dispara ácido parasitario desde {@code shooter} hacia {@code target}. */
+    public static void spit(Parasite shooter, LivingEntity target, float speed) {
+        if (!(shooter.level() instanceof ServerLevel server)) return;
+        var spit = new AcidoProyectil(shooter, server, new ItemStack(Parasitafilia.GLANDULA_ACIDA.get()));
+        double dx = target.getX() - shooter.getX();
         double dy = target.getY(0.4) - spit.getY();
-        double dz = target.getZ() - getZ();
-        double arc = Math.sqrt(dx * dx + dz * dz) * 0.18;
-        spit.shoot(dx, dy + arc, dz, 1.3f, 6 - server.getDifficulty().getId() * 1.5f);
+        double dz = target.getZ() - shooter.getZ();
+        double arc = Math.sqrt(dx * dx + dz * dz) * 0.18 / speed * 1.3;
+        spit.shoot(dx, dy + arc, dz, speed, 6 - server.getDifficulty().getId() * 1.5f);
         server.addFreshEntity(spit);
-        playSound(SoundEvents.LLAMA_SPIT, 1.0f, 0.6f + random.nextFloat() * 0.2f);
+        shooter.playSound(SoundEvents.LLAMA_SPIT, 1.0f, 0.6f + shooter.getRandom().nextFloat() * 0.2f);
     }
 }

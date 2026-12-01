@@ -15,9 +15,16 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.context.ContextKey;
+import com.draxer.parasitafilia.InfectedRoster;
 
 @EventBusSubscriber(modid = Parasitafilia.MODID, value = Dist.CLIENT)
 public final class ClientSetup {
+    /** Marca en el estado de render del doble vanilla de un infectado. */
+    public static final ContextKey<Boolean> INFECTED = new ContextKey<>(Parasitafilia.id("infected"));
+
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         bind(event, ParasiteEntities.RASTRERO.get(), "rastrero", Meshes.rastrero(), Models.Rastrero::new, 1.0f, 0.4f);
@@ -26,6 +33,26 @@ public final class ClientSetup {
         bind(event, ParasiteEntities.ESCUPIDOR.get(), "escupidor", Meshes.escupidor(), Models.Escupidor::new, 1.0f, 0.6f);
         bind(event, ParasiteEntities.BRUTO.get(), "bruto", Meshes.bruto(), Models.Bruto::new, 1.5f, 1.1f);
         event.registerEntityRenderer(ParasiteEntities.ACIDO.get(), ThrownItemRenderer::new);
+        ParasiteEntities.INFECTED.forEach((id, holder) -> {
+            float shadow = Math.min(4f, holder.get().getDimensions().width() * 0.5f);
+            event.registerEntityRenderer(holder.get(), ctx -> new InfectedRenderer(ctx, shadow));
+        });
+    }
+
+    /** Añade la capa de infección a los renderizadores vanilla de los mobs con versión infectada. */
+    @SubscribeEvent
+    public static void layers(EntityRenderersEvent.AddLayers event) {
+        for (EntityType<?> type : event.getEntityTypes()) {
+            var key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            if (!key.getNamespace().equals("minecraft") || !InfectedRoster.MOBS.containsKey(key.getPath())) continue;
+            var renderer = event.getRenderer(type);
+            if (renderer instanceof LivingEntityRenderer<?, ?, ?> living) attach(living);
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void attach(LivingEntityRenderer renderer) {
+        renderer.addLayer(new InfectionLayer(renderer));
     }
 
     private static <T extends Parasite> void bind(EntityRenderersEvent.RegisterRenderers event, EntityType<T> type, String texture,

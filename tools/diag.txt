@@ -1,2 +1,1 @@
-EntityType| COW;| ZOMBIE;
-EntityTypes|public static final
+

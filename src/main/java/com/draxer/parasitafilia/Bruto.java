@@ -22,18 +22,23 @@ public class Bruto extends Parasite {
     @Override public int killValue() { return 25; }
 
     @Override protected void onSuccessfulBite(ServerLevel level, LivingEntity victim) {
-        Vec3 away = victim.position().subtract(position()).multiply(1, 0, 1).normalize();
+        if (slamCooldown <= 0) slamCooldown = 80;
+        smash(this, level, victim, slamCooldown == 80);
+    }
+
+    /** Golpe de Bruto: lanza a la víctima y, si {@code area}, sacude a todo lo cercano. */
+    public static void smash(Parasite self, ServerLevel level, LivingEntity victim, boolean area) {
+        Vec3 away = victim.position().subtract(self.position()).multiply(1, 0, 1).normalize();
         victim.push(away.x * 1.4, 0.55, away.z * 1.4);
         victim.hurtMarked = true;
-        if (slamCooldown <= 0) {
-            slamCooldown = 80;
-            var state = level.getBlockState(blockPosition().below());
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), getX(), getY() + 0.1, getZ(), 40, 1.5, 0.1, 1.5, 0.15);
-            playSound(SoundEvents.RAVAGER_STEP, 1.5f, 0.6f);
-            for (var near : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3.5, 1, 3.5),
+        if (area) {
+            var state = level.getBlockState(self.blockPosition().below());
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), self.getX(), self.getY() + 0.1, self.getZ(), 40, 1.5, 0.1, 1.5, 0.15);
+            self.playSound(SoundEvents.RAVAGER_STEP, 1.5f, 0.6f);
+            for (var near : level.getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(3.5, 1, 3.5),
                     e -> e != victim && !(e instanceof Parasite) && e.isAlive())) {
-                near.hurtServer(level, damageSources().mobAttack(this), 5);
-                Vec3 push = near.position().subtract(position()).multiply(1, 0, 1).normalize();
+                near.hurtServer(level, self.damageSources().mobAttack(self), 5);
+                Vec3 push = near.position().subtract(self.position()).multiply(1, 0, 1).normalize();
                 near.push(push.x * 0.8, 0.4, push.z * 0.8);
             }
         }

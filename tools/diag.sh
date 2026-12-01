@@ -17,3 +17,6 @@ while IFS='|' read -r cls filter; do
     if [ -n "$filter" ]; then javap -cp "$JAR" -public "$c" | grep -iE "$filter" | head -300; fi
   done
 done < tools/diag.txt
+echo "=== Huevos vanilla en el jar"
+for j in $(find build/moddev ~/.gradle/caches/neoformruntime -name '*.jar' 2>/dev/null); do unzip -Z1 "$j" 2>/dev/null | grep -E 'textures/item/[a-z_]+_spawn_egg\.png$'; done | sort -u | sed 's|.*/||' | tr '\n' ' '
+echo

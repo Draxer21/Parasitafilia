@@ -1,0 +1,258 @@
+package com.draxer.parasitafilia;
+
+import static com.draxer.parasitafilia.InfectedRoster.*;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.AreaEffectCloud;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Versión infectada de un mob vanilla. Usa el cuerpo del mob original (renderizado en el cliente con
+ * un "doble" vanilla) cubierto de tejido parasitario, y el comportamiento de su arquetipo.
+ */
+public class InfectedMob extends Parasite implements RangedAttackMob {
+    /** 0 = normal, 1 = cargando estallido (creeper), 2 = embestida (jefes). */
+    private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(InfectedMob.class, EntityDataSerializers.INT);
+
+    private int fuse;
+    private int teleportCooldown = 60;
+
+    public InfectedMob(EntityType<? extends Monster> type, Level level) {
+        super(type, level);
+        xpReward = has(TANK) ? 25 : has(SMALL) ? 4 : 10;
+        if (has(FLY)) {
+            moveControl = new FlyingMoveControl<>(this, 20, true);
+        }
+    }
+
+    // ---- Identidad ----
+    public String sourceId() { return ParasiteEntities.sourceId(getType()); }
+    public EntityType<?> sourceType() { return ParasiteEntities.sourceType(getType()); }
+    protected boolean has(int flag) { return InfectedRoster.has(ParasiteEntities.sourceId(getType()), flag); }
+
+    @Override public int requiredPhase() { return InfectedRoster.requiredPhase(sourceId()); }
+    @Override public int killValue() { return has(BOSS) ? 200 : has(TANK) ? 20 : has(SMALL) ? 6 : 10; }
+    @Override protected boolean canMutate() { return has(HUMANOID); }
+
+    public int action() { return entityData.get(ACTION); }
+    protected void setAction(int value) { entityData.set(ACTION, value); }
+
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ACTION, 0);
+    }
+
+    // ---- Movimiento ----
+    @Override protected PathNavigation createNavigation(Level level) {
+        String id = ParasiteEntities.sourceId(getType());
+        if (InfectedRoster.has(id, BOSS)) return super.createNavigation(level);
+        if (InfectedRoster.has(id, FLY)) {
+            var nav = new FlyingPathNavigation(this, level);
+            nav.setCanFloat(true);
+            return nav;
+        }
+        if (InfectedRoster.has(id, SWIM)) return new AmphibiousPathNavigation(this, level);
+        return super.createNavigation(level);
+    }
+
+    @Override protected boolean shouldFloat() { return !InfectedRoster.has(ParasiteEntities.sourceId(getType()), SWIM); }
+    @Override public boolean canBreatheUnderwater() { return true; }
+
+    @Override public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+        return !has(FLY) && super.causeFallDamage(distance, multiplier, source);
+    }
+
+    @Override protected void addWanderGoals() {
+        String id = ParasiteEntities.sourceId(getType());
+        if (InfectedRoster.has(id, BOSS)) return;
+        if (InfectedRoster.has(id, FLY)) goalSelector.addGoal(6, new WaterAvoidingRandomFlyingGoal(this, 1.0));
+        else if (InfectedRoster.has(id, SWIM)) {
+            goalSelector.addGoal(5, new RandomSwimmingGoal(this, 1.0, 40));
+            goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        } else goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.9));
+    }
+
+    @Override protected void addAttackGoals() {
+        String id = ParasiteEntities.sourceId(getType());
+        if (InfectedRoster.has(id, BOSS)) return;
+        if (InfectedRoster.has(id, SMALL) && !InfectedRoster.has(id, FLY) && !InfectedRoster.has(id, SWIM))
+            goalSelector.addGoal(1, new LeapAtTargetGoal(this, 0.4f));
+        if (InfectedRoster.has(id, RANGED)) {
+            goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 35, 55, InfectedRoster.has(id, FLY) ? 20f : 14f));
+        } else {
+            goalSelector.addGoal(2, new MeleeAttackGoal(this, InfectedRoster.has(id, TANK) ? 1.0 : 1.15, false));
+        }
+    }
+
+    @Override public void performRangedAttack(LivingEntity target, float power) {
+        Escupidor.spit(this, target, has(FLY) ? 1.6f : 1.3f);
+        if (has(TANK) || sourceId().equals("ghast")) Escupidor.spit(this, target, 1.1f);
+    }
+
+    @Override protected void onSuccessfulBite(ServerLevel level, LivingEntity victim) {
+        if (has(TANK)) Bruto.smash(this, level, victim, random.nextInt(3) == 0);
+    }
+
+    // ---- Comportamientos especiales ----
+    @Override public void aiStep() {
+        super.aiStep();
+        if (level().isClientSide()) {
+            tickRenderDummy();
+            return;
+        }
+        if (!(level() instanceof ServerLevel server)) return;
+        LivingEntity target = getTarget();
+        if (has(EXPLODE)) {
+            boolean close = target != null && distanceToSqr(target) < 9 && hasLineOfSight(target);
+            fuse = Math.max(0, fuse + (close ? 1 : -1));
+            setAction(fuse > 0 ? 1 : 0);
+            if (fuse == 1 && close) playSound(SoundEvents.CREEPER_PRIMED, 1, 0.5f);
+            if (fuse >= 30) burst(server);
+        }
+        if (has(TELEPORT) && target != null && --teleportCooldown <= 0) {
+            teleportCooldown = 80 + random.nextInt(80);
+            if (distanceToSqr(target) > 36 || random.nextInt(3) == 0) {
+                double a = random.nextDouble() * Math.PI * 2;
+                double tx = target.getX() + Math.cos(a) * 3, tz = target.getZ() + Math.sin(a) * 3;
+                double ox = getX(), oy = getY(), oz = getZ();
+                if (randomTeleport(tx, target.getY(), tz, true)) {
+                    server.sendParticles(ParticleTypes.PORTAL, ox, oy + 1, oz, 30, 0.3, 0.8, 0.3, 0.1);
+                    server.playSound(null, ox, oy, oz, SoundEvents.ENDERMAN_TELEPORT, getSoundSource(), 1, 0.6f);
+                }
+            }
+        }
+    }
+
+    /** Estallido del creeper infectado: explosión, nube de contagio y larvas. */
+    private void burst(ServerLevel level) {
+        level.explode(this, getX(), getY(), getZ(), 2.5f, Level.ExplosionInteraction.MOB);
+        var cloud = new AreaEffectCloud(level, getX(), getY(), getZ());
+        cloud.setRadius(3.5f);
+        cloud.setDuration(200);
+        cloud.setRadiusPerTick(-0.01f);
+        cloud.setCustomParticle(ParticleTypes.SQUID_INK);
+        cloud.addEffect(new MobEffectInstance(Parasitafilia.CONTAGIO, 600, 1));
+        level.addFreshEntity(cloud);
+        for (int i = 0; i < 3; i++) ParasiteEntities.RASTRERO.get().spawn(level, blockPosition(), EntitySpawnReason.MOB_SUMMONED);
+        Evolution.get(level).add(level.getServer(), 15);
+        discard();
+    }
+
+    @Override public void die(DamageSource source) {
+        super.die(source);
+        if (has(SPLIT) && level() instanceof ServerLevel level) {
+            int n = 2 + random.nextInt(2);
+            for (int i = 0; i < n; i++) ParasiteEntities.RASTRERO.get().spawn(level, blockPosition(), EntitySpawnReason.MOB_SUMMONED);
+        }
+    }
+
+    // ---- Sonidos según el arquetipo ----
+    @Override public float getVoicePitch() { return super.getVoicePitch() * (has(SMALL) ? 1.1f : 0.8f); }
+
+    @Override protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        if (has(TANK)) return SoundEvents.RAVAGER_AMBIENT;
+        if (has(HUMANOID)) return SoundEvents.ZOMBIE_VILLAGER_AMBIENT;
+        if (has(FLY)) return SoundEvents.PHANTOM_AMBIENT;
+        if (has(SWIM)) return SoundEvents.GUARDIAN_AMBIENT;
+        if (has(SMALL)) return SoundEvents.SILVERFISH_AMBIENT;
+        return SoundEvents.HOGLIN_AMBIENT;
+    }
+    @Override protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource source) {
+        if (has(TANK)) return SoundEvents.RAVAGER_HURT;
+        if (has(HUMANOID)) return SoundEvents.ZOMBIE_VILLAGER_HURT;
+        if (has(FLY)) return SoundEvents.PHANTOM_HURT;
+        if (has(SMALL)) return SoundEvents.SILVERFISH_HURT;
+        return SoundEvents.HOGLIN_HURT;
+    }
+    @Override protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        if (has(TANK)) return SoundEvents.RAVAGER_DEATH;
+        if (has(HUMANOID)) return SoundEvents.ZOMBIE_VILLAGER_DEATH;
+        if (has(FLY)) return SoundEvents.PHANTOM_DEATH;
+        if (has(SMALL)) return SoundEvents.SILVERFISH_DEATH;
+        return SoundEvents.HOGLIN_DEATH;
+    }
+
+    // ---- Doble vanilla para el renderizado (solo cliente) ----
+    /** Copia vanilla del mob original usada solo para dibujarlo; nunca se añade al mundo. */
+    public @Nullable Entity renderDummy;
+    private boolean dummyTickFails;
+
+    private void tickRenderDummy() {
+        if (renderDummy == null) {
+            renderDummy = sourceType().create(level(), EntitySpawnReason.LOAD);
+            if (renderDummy == null) return;
+            renderDummy.setPos(getX(), getY(), getZ());
+            renderDummy.setOldPosAndRot();
+        }
+        Entity d = renderDummy;
+        d.setOldPosAndRot();
+        syncDummy(d);
+        float walkBefore = d instanceof LivingEntity l ? l.walkAnimation.position() : 0;
+        if (!dummyTickFails) {
+            try {
+                d.tick();
+            } catch (Throwable t) {
+                dummyTickFails = true;
+            }
+        }
+        syncDummy(d);
+        if (d instanceof LivingEntity l && l.walkAnimation.position() == walkBefore) l.calculateEntityAnimation(has(FLY));
+        if (d instanceof EnderDragon dragon && dummyTickFails) {
+            dragon.oFlapTime = dragon.flapTime;
+            dragon.flapTime += action() == 2 ? 0.035f : 0.08f;
+            dragon.flightHistory.record(getY(), getYRot());
+        }
+    }
+
+    private void syncDummy(Entity d) {
+        d.setPos(getX(), getY(), getZ());
+        d.setYRot(getYRot());
+        d.setXRot(getXRot());
+        d.yRotO = yRotO;
+        d.xRotO = xRotO;
+        d.tickCount = tickCount;
+        d.setOnGround(onGround());
+        if (d instanceof LivingEntity l) {
+            l.yBodyRotO = yBodyRotO;
+            l.yBodyRot = yBodyRot;
+            l.yHeadRotO = yHeadRotO;
+            l.yHeadRot = yHeadRot;
+            l.hurtTime = hurtTime;
+            l.hurtDuration = hurtDuration;
+            l.deathTime = deathTime;
+            l.oAttackAnim = oAttackAnim;
+            l.attackAnim = attackAnim;
+            l.swinging = swinging;
+            l.swingTime = swingTime;
+        }
+        if (d instanceof Mob m) m.setAggressive(isAggressive());
+        if (d instanceof Creeper c) c.setSwellDir(action() == 1 ? 1 : -1);
+    }
+}

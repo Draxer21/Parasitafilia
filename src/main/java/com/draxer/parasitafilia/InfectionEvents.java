@@ -48,7 +48,7 @@ public final class InfectionEvents {
 
         if (killer instanceof Parasite parasite) {
             evolution.add(server, victim instanceof Player ? parasite.killValue() * 5L : parasite.killValue());
-            if (parasite instanceof Asimilado asimilado) asimilado.onDevour(level, victim);
+            parasite.onDevour(level, victim);
         }
 
         boolean infected = victim.hasEffect(Parasitafilia.CONTAGIO) || killer instanceof Parasite;
@@ -61,7 +61,10 @@ public final class InfectionEvents {
     private static void assimilate(ServerLevel level, LivingEntity victim) {
         EntityType<? extends Parasite> form;
         int count = 1;
-        if (victim instanceof Player || victim instanceof AbstractVillager || victim instanceof AbstractIllager
+        EntityType<InfectedMob> infected = ParasiteEntities.infectedFor(victim.getType());
+        if (infected != null) {
+            form = infected;
+        } else if (victim instanceof Player || victim instanceof AbstractVillager || victim instanceof AbstractIllager
             || victim instanceof Zombie || victim instanceof net.minecraft.world.entity.monster.Witch) {
             form = ParasiteEntities.ASIMILADO_HUMANO.get();
         } else if (victim instanceof Animal && victim.getBbHeight() >= 0.7f) {
@@ -74,6 +77,12 @@ public final class InfectionEvents {
             var mob = form.create(level, EntitySpawnReason.CONVERSION);
             if (mob == null) return;
             mob.snapTo(victim.getX() + (i * 0.4), victim.getY(), victim.getZ(), victim.getYRot(), 0);
+            if (mob instanceof InfectedBoss boss) {
+                boss.snapTo(victim.getX(), victim.getY() + 2, victim.getZ(), victim.getYRot(), 0);
+                for (var player : level.getServer().getPlayerList().getPlayers())
+                    player.sendSystemMessage(Component.translatable("parasitafilia.boss.risen", victim.getDisplayName())
+                        .withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.BOLD));
+            }
             if (victim instanceof Player player) {
                 mob.setCustomName(Component.translatable("entity.parasitafilia.asimilado_de", player.getName()));
                 mob.setPersistenceRequired();

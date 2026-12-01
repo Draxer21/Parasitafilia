@@ -178,3 +178,50 @@ for _ in range(5):
     put(img, x, y, (230, 210, 70)); put(img, (x + 1) % 16, y, (200, 170, 50))
 save(img, f'{R}/block/biomasa.png')
 print('ok')
+
+# --- Infección sobre mobs vanilla ---
+# Capa translúcida que se mapea sobre las UV del modelo original: manchas de carne, venas y pústulas.
+ov = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+orng = random.Random(99)
+for _ in range(26):
+    cx, cy, rad = orng.randrange(64), orng.randrange(64), orng.randint(3, 8)
+    for y in range(cy - rad, cy + rad + 1):
+        for x in range(cx - rad, cx + rad + 1):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 + orng.random() * 2
+            if d < rad:
+                c = noise_pick(PAL['flesh'], x % 64, y % 64, 5)
+                ov.putpixel((x % 64, y % 64), c + (235 if d < rad - 1.5 else 150,))
+for _ in range(40):
+    x, y = orng.randrange(64), orng.randrange(64)
+    for _ in range(orng.randint(4, 12)):
+        ov.putpixel((x % 64, y % 64), (95, 12, 42, 220))
+        x += orng.choice((-1, 0, 1)); y += orng.choice((-1, 0, 1))
+for _ in range(30):
+    x, y = orng.randrange(64), orng.randrange(64)
+    ov.putpixel((x, y), (235, 214, 70, 255)); ov.putpixel(((x + 1) % 64, y), (200, 170, 50, 255))
+save(ov, f'{R}/entity/infeccion_overlay.png')
+
+gr = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+cube(gr, 0, 0, 6, 4, 5, 'flesh')
+cube(gr, 0, 10, 3, 3, 3, 'sac')
+cube(gr, 12, 10, 5, 1, 4, 'chitin')
+cube(gr, 0, 16, 2, 6, 2, 'flesh')
+cube(gr, 8, 16, 1, 5, 1, 'flesh')
+save(gr, f'{R}/entity/crecimientos.png')
+
+# Huevos de infectados: manchas sobre el huevo vanilla (capa 1) y huevo base para mobs sin huevo vanilla.
+eg = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+for x, y in [(6, 5), (7, 5), (9, 8), (10, 8), (5, 10), (6, 11), (8, 12), (10, 5), (7, 9)]:
+    eg.putpixel((x, y), (130, 30, 55, 255))
+for x, y in [(6, 6), (9, 9), (6, 10)]:
+    eg.putpixel((x, y), (235, 214, 70, 255))
+save(eg, f'{R}/item/infeccion_huevo.png')
+def base_egg(img):
+    for y in range(16):
+        for x in range(16):
+            ry = 6.5 if y < 9 else 5.2
+            d = ((x - 7.5) / 4.8) ** 2 + ((y - 8.8) / ry) ** 2
+            if d <= 1: put(img, x, y, noise_pick(PAL['skin'], x, y, 4))
+            elif d <= 1.3: put(img, x, y, (25, 8, 14))
+item('huevo_infectado_base', base_egg)
+print('infección ok')

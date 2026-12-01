@@ -66,6 +66,7 @@ public final class Parasitafilia {
         var key = event.getTabKey().identifier();
         if (key.equals(Identifier.withDefaultNamespace("spawn_eggs"))) {
             ParasiteEntities.EGGS.forEach(egg -> event.accept(egg.get()));
+            ParasiteEntities.INFECTED_EGGS.forEach(egg -> event.accept(egg.get()));
         } else if (key.equals(Identifier.withDefaultNamespace("ingredients"))) {
             event.accept(CARNE_PARASITARIA.get());
             event.accept(GLANDULA_ACIDA.get());

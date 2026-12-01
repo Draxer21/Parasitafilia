@@ -41,9 +41,9 @@ public abstract class Parasite extends Monster {
     }
 
     @Override protected void registerGoals() {
-        goalSelector.addGoal(0, new FloatGoal(this));
+        if (shouldFloat()) goalSelector.addGoal(0, new FloatGoal(this));
         addAttackGoals();
-        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.9));
+        addWanderGoals();
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, Parasite.class).setAlertOthers());
@@ -52,6 +52,46 @@ public abstract class Parasite extends Monster {
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Animal.class, 20, true, false,
             (target, level) -> Evolution.phase(level) >= 1));
+    }
+
+    protected boolean shouldFloat() { return true; }
+
+    protected void addWanderGoals() {
+        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.9));
+    }
+
+    // ---- Devorar y mutar ----
+    private int devoured;
+
+    /** Si este parásito puede mutar en Bruto tras devorar víctimas (fase 3+). */
+    protected boolean canMutate() { return false; }
+
+    /** Llamado cuando este parásito mata a algo. */
+    public void onDevour(ServerLevel level, LivingEntity victim) {
+        devoured++;
+        heal(4);
+        if (canMutate() && devoured >= 3 && Evolution.phase(level) >= 3 && random.nextInt(3) == 0) mutateIntoBrute(level);
+    }
+
+    protected void mutateIntoBrute(ServerLevel level) {
+        var bruto = ParasiteEntities.BRUTO.get().create(level, EntitySpawnReason.CONVERSION);
+        if (bruto == null) return;
+        bruto.snapTo(getX(), getY(), getZ(), getYRot(), getXRot());
+        if (hasCustomName()) bruto.setCustomName(getCustomName());
+        bruto.setTarget(getTarget());
+        level.addFreshEntity(bruto);
+        level.playSound(null, blockPosition(), SoundEvents.ZOMBIE_VILLAGER_CONVERTED, getSoundSource(), 1.2f, 0.5f);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION, getX(), getY(1), getZ(), 1, 0, 0, 0, 0);
+        discard();
+    }
+
+    @Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        out.putInt("Devoured", devoured);
+    }
+    @Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
+        super.readAdditionalSaveData(in);
+        devoured = in.getIntOr("Devoured", 0);
     }
 
     protected void addAttackGoals() {

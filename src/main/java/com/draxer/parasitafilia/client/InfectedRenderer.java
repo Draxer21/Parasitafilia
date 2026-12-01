@@ -1,0 +1,59 @@
+package com.draxer.parasitafilia.client;
+
+import com.draxer.parasitafilia.InfectedMob;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+
+/**
+ * Dibuja un infectado delegando en el renderizador vanilla del mob original (a través de su doble),
+ * de modo que conserva cuerpo y animaciones; la {@link InfectionLayer} añade la infección encima.
+ */
+public final class InfectedRenderer extends EntityRenderer<InfectedMob, InfectedRenderState> {
+    InfectedRenderer(EntityRendererProvider.Context ctx, float shadow) {
+        super(ctx);
+        this.shadowRadius = shadow;
+    }
+
+    @Override public InfectedRenderState createRenderState() { return new InfectedRenderState(); }
+
+    @Override public void extractRenderState(InfectedMob mob, InfectedRenderState state, float partialTick) {
+        super.extractRenderState(mob, state, partialTick);
+        state.inner = null;
+        state.bodyRot = mob.yBodyRot;
+        var dummy = mob.renderDummy;
+        if (dummy == null) return;
+        try {
+            EntityRenderState inner = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(dummy, partialTick);
+            inner.setRenderData(ClientSetup.INFECTED, Boolean.TRUE);
+            inner.nameTag = null;
+            inner.lightCoords = state.lightCoords;
+            state.inner = inner;
+        } catch (Throwable t) {
+            state.inner = null;
+        }
+    }
+
+    @Override public void submit(InfectedRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.inner != null) {
+            try {
+                submitInner(state.inner, pose, collector, camera);
+                if (!(state.inner instanceof LivingEntityRenderState))
+                    Growths.submitLoose(pose, collector, state.lightCoords, state.boundingBoxWidth, state.boundingBoxHeight, state.bodyRot, state.ageInTicks);
+            } catch (Throwable ignored) {
+                // Si el renderizador vanilla no acepta el doble, al menos se ven los crecimientos.
+                Growths.submitLoose(pose, collector, state.lightCoords, state.boundingBoxWidth, state.boundingBoxHeight, state.bodyRot, state.ageInTicks);
+            }
+        }
+        super.submit(state, pose, collector, camera);
+    }
+
+    private static <S extends EntityRenderState> void submitInner(S inner, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(inner).submit(inner, pose, collector, camera);
+    }
+}
