@@ -1,8 +1,11 @@
 #!/bin/bash
 # Imprime en el log de CI rutas de clases y firmas de métodos de Minecraft para ajustar el código a 26.2.
-JAR=$(find build/moddev ~/.gradle/caches -name '*.jar' 2>/dev/null | grep -iE 'minecraft|neoforge' | xargs -r ls -S 2>/dev/null | head -1)
+JAR=""
+for j in $(find build/moddev ~/.gradle/caches/neoformruntime ~/.gradle/caches/modules-2 -name '*.jar' 2>/dev/null | grep -iE 'minecraft|neoforge|neoform'); do
+  echo "candidato: $j"
+  if unzip -Z1 "$j" 2>/dev/null | grep -q '^net/minecraft/world/entity/Entity.class$'; then JAR="$j"; break; fi
+done
 echo "JAR: $JAR"
-find build/moddev -name '*.jar' 2>/dev/null | head
 [ -z "$JAR" ] && exit 0
 unzip -Z1 "$JAR" > /tmp/all.txt
 while IFS='|' read -r cls filter; do
