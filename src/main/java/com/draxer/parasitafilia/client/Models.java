@@ -221,5 +221,44 @@ final class Models {
         }
     }
 
+    static final class GusanoCabeza extends ParasiteModel {
+        GusanoCabeza(ModelPart root) { super(root); }
+        @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
+            var head = root.getChild("head");
+            head.xRot = rad(s.xRot);
+            for (int i = 0; i < 4; i++) head.getChild("fang" + i).xRot = (s.aggressive ? 0.5f : 0.2f) + sin(age * 0.4f + i) * 0.2f;
+        }
+    }
+
+    static final class Leviatan extends ParasiteModel {
+        Leviatan(ModelPart root) { super(root); }
+        @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
+            var body = root.getChild("body");
+            body.xRot = rad(s.xRot) * 0.6f;
+            var head = body.getChild("head");
+            head.getChild("jaw").xRot = s.aggressive ? 0.3f + 0.3f * Math.abs(sin(age * 0.3f)) : 0.1f;
+            float wave = sin(age * 0.15f) * 0.25f;
+            var t1 = body.getChild("tail1");
+            t1.yRot = wave;
+            t1.getChild("tail2").yRot = wave * 1.4f;
+            body.getChild("fin_l").zRot = 0.3f + sin(age * 0.2f) * 0.2f;
+            body.getChild("fin_r").zRot = -0.3f - sin(age * 0.2f) * 0.2f;
+        }
+    }
+
+    static final class Corazon extends ParasiteModel {
+        Corazon(ModelPart root) { super(root); }
+        @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
+            var heart = root.getChild("heart");
+            float beat = 1 + Math.max(0, sin(age * 0.2f)) * 0.08f + Math.max(0, sin(age * 0.2f - 0.6f)) * 0.05f;
+            heart.xScale = heart.yScale = heart.zScale = beat;
+            for (int i = 0; i < 8; i++) {
+                var t = root.getChild("tentacle" + i);
+                t.xRot = -0.3f + sin(age * 0.07f + i) * 0.35f;
+                t.getChild("tip").xRot = 0.4f + sin(age * 0.1f + i * 1.7f) * 0.6f;
+            }
+        }
+    }
+
     private Models() {}
 }

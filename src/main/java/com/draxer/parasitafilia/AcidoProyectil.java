@@ -30,7 +30,7 @@ public class AcidoProyectil extends ThrowableItemProjectile {
         target.hurtServer(server, damageSources().mobProjectile(this, getOwner() instanceof LivingEntity l ? l : null), 4);
         if (target instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0), this);
-            Parasitafilia.infect(living, getOwner(), 500, Evolution.phase(server) >= 4 ? 1 : 0);
+            Parasitafilia.infect(living, getOwner(), 500, Evolution.phaseAt(server, blockPosition()) >= 4 ? 1 : 0);
         }
     }
 

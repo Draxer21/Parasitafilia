@@ -50,6 +50,10 @@ public final class Parasitafilia {
     public static final DeferredItem<Item> VACUNA_II = ITEMS.registerItem("vacuna_ii", p -> new VacunaItem(p, 2), p -> p.stacksTo(16));
     public static final DeferredItem<Item> VACUNA_III = ITEMS.registerItem("vacuna_iii", p -> new VacunaItem(p, 3), p -> p.stacksTo(16));
     public static final DeferredItem<Item> MUESTRA = ITEMS.registerSimpleItem("muestra_parasitaria");
+    public static final DeferredItem<Item> CORAZON_REINA = ITEMS.registerItem("corazon_reina", Colmena.CorazonReinaItem::new, p -> p.stacksTo(1).fireResistant());
+    public static final DeferredItem<Item> BESTIARIO = ITEMS.registerItem("bestiario", HerramientasItems.Bestiario::new, p -> p.stacksTo(1));
+    public static final DeferredItem<Item> MAPA_INFECCION = ITEMS.registerItem("mapa_infeccion", HerramientasItems.Mapa::new, p -> p.stacksTo(1));
+    public static final DeferredItem<Item> ORGANO = ITEMS.registerItem("organo_simbionte", SimbionteHabilidades.Organo::new, p -> p.stacksTo(1));
     public static final DeferredItem<Item> LANZALLAMAS = ITEMS.registerItem("lanzallamas", LanzallamasItem::new,
         p -> p.durability(320).repairable(Items.BLAZE_POWDER));
     public static final DeferredItem<Item> BOMBA_INCENDIARIA = ITEMS.registerItem("bomba_incendiaria", BombaItem::new, p -> p.stacksTo(16));
@@ -79,6 +83,8 @@ public final class Parasitafilia {
     public static final DeferredItem<?> TENDONES_ITEM = ITEMS.registerSimpleBlockItem(TENDONES);
     public static final DeferredItem<?> OJO_ITEM = ITEMS.registerSimpleBlockItem(OJO);
     public static final DeferredItem<?> SACO_ITEM = ITEMS.registerSimpleBlockItem(SACO);
+    public static final DeferredBlock<Colmena.Portal> PORTAL = BLOCKS.registerBlock("portal_carne", Colmena.Portal::new,
+        p -> p.mapColor(MapColor.COLOR_RED).strength(-1f, 3600000f).sound(SoundType.SLIME_BLOCK).lightLevel(s -> 11).noLootTable());
     public static final DeferredBlock<SensorBlock> SENSOR = BLOCKS.registerBlock("sensor_infeccion", SensorBlock::new,
         p -> p.mapColor(MapColor.COLOR_GRAY).strength(2f).sound(SoundType.COPPER));
     public static final DeferredBlock<PurificadorBlock> PURIFICADOR = BLOCKS.registerBlock("purificador", PurificadorBlock::new,
@@ -112,6 +118,9 @@ public final class Parasitafilia {
         NeoForge.EVENT_BUS.register(SelfTest.class);
         NeoForge.EVENT_BUS.register(Simbiosis.class);
         NeoForge.EVENT_BUS.register(Logros.class);
+        NeoForge.EVENT_BUS.register(Comandos.class);
+        NeoForge.EVENT_BUS.register(Mundo.class);
+        NeoForge.EVENT_BUS.register(SimbionteHabilidades.class);
     }
 
     public static Identifier id(String path) {
@@ -146,10 +155,13 @@ public final class Parasitafilia {
             event.accept(QUITINA.get());
             event.accept(NUCLEO_EVOLUTIVO.get());
             event.accept(MUESTRA.get());
+            event.accept(CORAZON_REINA.get());
         } else if (key.equals(Identifier.withDefaultNamespace("food_and_drinks"))) {
             event.accept(VACUNA.get());
             event.accept(VACUNA_II.get());
             event.accept(VACUNA_III.get());
+            event.accept(BESTIARIO.get());
+            event.accept(MAPA_INFECCION.get());
         } else if (key.equals(Identifier.withDefaultNamespace("natural_blocks"))) {
             event.accept(BIOMASA_ITEM.get());
             event.accept(TENDONES_ITEM.get());

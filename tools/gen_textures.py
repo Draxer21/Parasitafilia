@@ -461,3 +461,63 @@ for kind in ('villager', 'zombie_villager'):
     put(img, 20, 27, (235, 214, 70)); put(img, 21, 27, (235, 214, 70))
     save(img, f'{R}/entity/{kind}/profession/cazador.png')
 print('etapa 4 ok')
+
+# --- Etapa 5: jefes, objetos y portal ---
+# Cabeza y segmentos del gusano comparten textura (cubos de 32/28: misma red UV a grandes rasgos)
+entity('gusano', (128, 128), [
+    (0, 0, 32, 32, 28, 'chitin', head_face), (0, 60, 30, 30, 6, 'flesh'), (40, 60, 20, 20, 1, 'flesh'),
+])
+entity('leviatan', (128, 128), [
+    (0, 0, 20, 18, 24, 'chitin'), (0, 44, 16, 14, 16, 'chitin', eyes(2, (120, 255, 200))), (64, 44, 14, 4, 15, 'flesh'),
+    (64, 64, 17, 2, 2, 'sac'), (88, 0, 14, 13, 18, 'chitin'), (0, 76, 8, 8, 16, 'flesh'), (48, 76, 24, 2, 10, 'flesh'),
+    (0, 100, 16, 2, 12, 'flesh'), (48, 100, 2, 10, 16, 'bone'),
+])
+entity('corazon_colmena', (128, 128), [
+    (0, 0, 32, 36, 28, 'flesh'), (0, 64, 20, 14, 20, 'flesh'), (80, 64, 6, 16, 6, 'sac'),
+    (104, 64, 4, 4, 18, 'flesh'), (104, 90, 3, 3, 14, 'flesh'),
+])
+EGG.update({'gusano': ('chitin', (230, 200, 120)), 'leviatan': ('chitin', (120, 255, 200)), 'corazon_colmena': ('flesh', (255, 230, 120))})
+for name in ('gusano', 'leviatan', 'corazon_colmena'):
+    mat, spot = EGG[name]
+    def egg3(img, mat=mat, spot=spot, name=name):
+        for y in range(16):
+            for x in range(16):
+                ry = 6.5 if y < 9 else 5.2
+                d = ((x - 7.5) / 4.8) ** 2 + ((y - 8.8) / ry) ** 2
+                if d <= 1: put(img, x, y, noise_pick(PAL[mat], x, y, 3))
+                elif d <= 1.3: put(img, x, y, (25, 8, 14))
+        r = random.Random(name)
+        for _ in range(6): put(img, r.randint(5, 10), r.randint(5, 12), spot)
+    item(name + '_spawn_egg', egg3)
+
+def corazon_reina(img):
+    blob(img, 8, 8.5, 5.5, 5.5, 'flesh')
+    for p in [(5, 3), (6, 2), (10, 3), (11, 2)]: put(img, *p, (112, 28, 46))
+    for p in [(7, 7), (8, 8), (9, 7)]: put(img, *p, (255, 80, 200))
+    put(img, 6, 6, (255, 220, 240))
+def bestiario(img):
+    for y in range(2, 15):
+        for x in range(3, 13): put(img, x, y, (90, 30, 40) if x > 3 else (60, 20, 28))
+    for y in range(3, 14): put(img, 12, y, (230, 220, 200))
+    for p in [(7, 6), (8, 6), (7, 7), (8, 7), (6, 9), (9, 9)]: put(img, *p, (235, 214, 70))
+def mapa(img):
+    for y in range(2, 14):
+        for x in range(2, 14): put(img, x, y, (210, 195, 150))
+    for x, y, c in [(5, 5, (200, 40, 50)), (6, 5, (200, 40, 50)), (9, 9, (140, 20, 30)), (10, 9, (140, 20, 30)), (10, 10, (140, 20, 30)), (4, 10, (230, 200, 60))]:
+        put(img, x, y, c)
+    for i in range(2, 14): put(img, i, 2, (150, 130, 90)); put(img, i, 13, (150, 130, 90))
+def organo(img):
+    blob(img, 8, 8, 5, 4, 'sac')
+    for x in range(3, 13): put(img, x, 8 + (x % 2), (112, 28, 46))
+    put(img, 6, 6, (240, 255, 200)); put(img, 10, 7, (255, 80, 200))
+item('corazon_reina', corazon_reina)
+item('bestiario', bestiario)
+item('mapa_infeccion', mapa)
+item('organo_simbionte', organo)
+def portal(img):
+    for y in range(16):
+        for x in range(16):
+            v = (x * 7 + y * 13) % 9
+            put(img, x, y, (60 + v * 12, 4, 30 + v * 6) if (x + y) % 3 else (200, 40, 120))
+block('portal_carne', 'flesh', 51, portal)
+print('etapa 5 ok')

@@ -34,7 +34,7 @@ public final class BiomasaBlock extends Block {
     }
 
     @Override protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        int phase = Evolution.phase(level);
+        int phase = Evolution.phaseAt(level, pos);
         if (phase < 2 || !Config.get(Config.BIOMASS, true) || Config.dimensionBlocked(level)) return;
         if (random.nextDouble() > Config.get(Config.BIOMASS_SPEED, 1.0)) return;
         if (PurificadorBlock.isProtected(level, pos)) return;

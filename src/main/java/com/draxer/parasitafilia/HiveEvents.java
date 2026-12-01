@@ -16,10 +16,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Eventos de la colmena: lluvia de esporas y oleadas al subir de fase. */
 public final class HiveEvents {
-    public static void phaseEvent(MinecraftServer server, int phase) {
-        if (!Config.get(Config.SPORE_EVENTS, true) || phase < 1) return;
-        for (var player : server.getPlayerList().getPlayers()) {
-            if (!(player.level() instanceof ServerLevel level) || Config.dimensionBlocked(level)) continue;
+    public static void phaseEvent(ServerLevel level, java.util.List<? extends net.minecraft.server.level.ServerPlayer> players, int phase) {
+        if (!Config.get(Config.SPORE_EVENTS, true) || phase < 1 || Config.dimensionBlocked(level)) return;
+        for (var player : java.util.List.copyOf(players)) {
             player.sendSystemMessage(Component.translatable("parasitafilia.event.spores").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.ITALIC));
             level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 2, 0.5f);
             level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, player.getX(), player.getY() + 10, player.getZ(), 400, 24, 6, 24, 0);

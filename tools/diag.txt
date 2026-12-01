@@ -1,11 +1,1 @@
-TeleportTransition|public
-ServerPlayer|openItemGui|teleport
-Entity|teleport|startRiding|getVehicle
-PlayerEvent\$PlayerChangedDimensionEvent|public
-Scoreboard|addPlayerTeam|addPlayerToTeam|getPlayerTeam|getPlayersTeam
-PlayerTeam|setColor|setDisplayName|setNameTagVisibility
-WaterBoundPathNavigation|public
-SmoothSwimmingMoveControl|public
-Item|interactLivingEntity
-FallingBlockEntity|fall
-MinecraftServer|getLevel|levelKeys|getAllLevels
+

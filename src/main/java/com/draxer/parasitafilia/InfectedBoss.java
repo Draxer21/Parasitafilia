@@ -65,7 +65,7 @@ public class InfectedBoss extends InfectedMob {
         if (isDragon()) dragonTick(level, target); else witherTick(level, target);
         if (--summonTimer <= 0) {
             summonTimer = 260 + random.nextInt(140);
-            int n = 2 + Evolution.phase(level) / 2;
+            int n = 2 + Evolution.phaseAt(level, blockPosition()) / 2;
             for (int i = 0; i < n; i++) {
                 var larva = ParasiteEntities.RASTRERO.get().spawn(level, target.blockPosition().offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3), EntitySpawnReason.MOB_SUMMONED);
                 if (larva != null) larva.setTarget(target);
@@ -175,7 +175,7 @@ public class InfectedBoss extends InfectedMob {
         super.die(source);
         if (level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(0.5), getZ(), 3, 2, 2, 2, 0);
-            Evolution.get(level).add(level.getServer(), -500);
+            Evolution.addAt(level, blockPosition(), -500);
             for (var player : level.getServer().getPlayerList().getPlayers())
                 player.sendSystemMessage(Component.translatable("parasitafilia.boss.defeated", getDisplayName()).withStyle(ChatFormatting.GOLD));
         }

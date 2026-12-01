@@ -61,7 +61,7 @@ public abstract class Parasite extends Monster {
     public abstract int requiredPhase();
 
     protected int phase() {
-        return level() instanceof ServerLevel server ? Evolution.phase(server) : 0;
+        return level() instanceof ServerLevel server ? Evolution.phaseAt(server, blockPosition()) : 0;
     }
 
     @Override protected void registerGoals() {
@@ -76,7 +76,7 @@ public abstract class Parasite extends Monster {
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Animal.class, 20, true, false,
-            (target, level) -> Evolution.phase(level) >= 1));
+            (target, level) -> Evolution.phaseAt(level, target.blockPosition()) >= 1));
     }
 
     protected boolean shouldFloat() { return true; }
@@ -95,7 +95,7 @@ public abstract class Parasite extends Monster {
     public void onDevour(ServerLevel level, LivingEntity victim) {
         devoured++;
         heal(4);
-        if (canMutate() && devoured >= 3 && Evolution.phase(level) >= 3 && random.nextInt(3) == 0) mutateIntoBrute(level);
+        if (canMutate() && devoured >= 3 && Evolution.phaseAt(level, blockPosition()) >= 3 && random.nextInt(3) == 0) mutateIntoBrute(level);
     }
 
     protected void mutateIntoBrute(ServerLevel level) {
@@ -135,7 +135,7 @@ public abstract class Parasite extends Monster {
         LivingEntity previous = getTarget();
         super.setTarget(target);
         if (target instanceof Player player && previous != target && level() instanceof ServerLevel level
-            && tickCount - lastAlert > 100 && Evolution.phase(level) >= 4) {
+            && tickCount - lastAlert > 100 && Evolution.phaseAt(level, blockPosition()) >= 4) {
             lastAlert = tickCount;
             for (var other : level.getEntitiesOfClass(Parasite.class, getBoundingBox().inflate(24), p -> p != this && p.getTarget() == null)) {
                 other.lastAlert = other.tickCount;
@@ -183,7 +183,7 @@ public abstract class Parasite extends Monster {
             }
         }
         if (tickCount % 200 != 0) return;
-        int phase = Evolution.phase(level);
+        int phase = Evolution.phaseAt(level, blockPosition());
         if (canRoot() && phase >= 2 && Config.get(Config.NODES, true) && random.nextInt(12) == 0
             && level.getBlockState(blockPosition().below()).is(Parasitafilia.BIOMASA.get())
             && level.getEntitiesOfClass(Nodo.class, getBoundingBox().inflate(48)).isEmpty()) {
@@ -209,7 +209,7 @@ public abstract class Parasite extends Monster {
     @Override public boolean doHurtTarget(ServerLevel level, Entity target) {
         if (!super.doHurtTarget(level, target)) return false;
         if (target instanceof LivingEntity victim && !(victim instanceof Parasite)) {
-            int phase = Evolution.phase(level);
+            int phase = Evolution.phaseAt(level, blockPosition());
             int amp = phase / 2 + (level.getDifficulty() == Difficulty.HARD ? 1 : 0);
             Parasitafilia.infect(victim, this, infectionTicks() + phase * 200, Math.min(amp, 3));
             mutationBite(victim);
@@ -256,7 +256,7 @@ public abstract class Parasite extends Monster {
         if (reason == EntitySpawnReason.NATURAL && random.nextDouble() > Config.get(Config.SPAWN_CHANCE, 1.0)) return false;
         if (reason == EntitySpawnReason.NATURAL && accessor.getEntitiesOfClass(Parasite.class,
                 new net.minecraft.world.phys.AABB(pos).inflate(48), p -> true).size() >= Config.get(Config.MAX_NEARBY, 30)) return false;
-        int phase = Evolution.phase(accessor.getLevel());
+        int phase = Evolution.phaseAt(accessor.getLevel(), pos);
         if (phase < ParasiteEntities.requiredPhase(type)) return false;
         if (!EntitySpawnReason.isSpawner(reason) && reason == EntitySpawnReason.NATURAL && random.nextInt(5) > phase) return false;
         return phase >= 3

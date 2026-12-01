@@ -48,6 +48,13 @@ public final class ParasiteEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Fusionado>> FUSIONADO = mob("fusionado", Fusionado::new, 1.8f, 2.4f);
     public static final DeferredHolder<EntityType<?>, EntityType<Reina>> REINA = mob("reina", Reina::new, 2.6f, 4.2f);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Gusano>> GUSANO = mob("gusano", Gusano::new, 2.2f, 2.2f);
+    public static final DeferredHolder<EntityType<?>, EntityType<Leviatan>> LEVIATAN = mob("leviatan", Leviatan::new, 3.2f, 2.0f);
+    public static final DeferredHolder<EntityType<?>, EntityType<CorazonColmena>> CORAZON = mob("corazon_colmena", CorazonColmena::new, 4.0f, 5.0f);
+    public static final DeferredHolder<EntityType<?>, EntityType<InfectadoExterno>> INFECTADO_EXTERNO = TYPES.register("infectado_externo", key ->
+        EntityType.Builder.<InfectadoExterno>of(InfectadoExterno::new, MobCategory.MONSTER).sized(0.8f, 1.8f).clientTrackingRange(10)
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+
     public static final DeferredHolder<EntityType<?>, EntityType<BombaProyectil>> BOMBA = TYPES.register("bomba", key ->
         EntityType.Builder.<BombaProyectil>of(BombaProyectil::new, MobCategory.MISC).sized(0.3f, 0.3f)
             .clientTrackingRange(6).updateInterval(10).build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
@@ -116,7 +123,8 @@ public final class ParasiteEntities {
         if (type == BRUTO.get() || type == FUSIONADO.get()) return 3;
         if (type == EMBOSCADOR.get()) return 1;
         if (type == ALADO.get()) return 2;
-        if (type == NODO.get() || type == REINA.get()) return 99;
+        if (type == NODO.get() || type == REINA.get() || type == GUSANO.get() || type == LEVIATAN.get()
+            || type == CORAZON.get() || type == INFECTADO_EXTERNO.get()) return 99;
         String src = sourceId(type);
         if (!src.isEmpty()) return InfectedRoster.requiredPhase(src);
         return 0;
@@ -147,6 +155,12 @@ public final class ParasiteEntities {
         event.put(EMBOSCADOR.get(), stats(22, 0.3, 7, 4, 24, 0.3));
         event.put(FUSIONADO.get(), stats(120, 0.22, 14, 10, 40, 0.9));
         event.put(REINA.get(), stats(1000, 0.24, 20, 14, 64, 1.0));
+        event.put(GUSANO.get(), stats(400, 0.3, 14, 10, 48, 1.0));
+        event.put(LEVIATAN.get(), stats(500, 1.2, 16, 10, 48, 1.0));
+        event.put(CORAZON.get(), stats(2000, 0, 18, 16, 48, 1.0));
+        event.put(INFECTADO_EXTERNO.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 30).add(Attributes.MOVEMENT_SPEED, 0.26)
+            .add(Attributes.FLYING_SPEED, 0.5).add(Attributes.ATTACK_DAMAGE, 5).add(Attributes.ARMOR, 3)
+            .add(Attributes.FOLLOW_RANGE, 32).add(Attributes.KNOCKBACK_RESISTANCE, 0.2).build());
         INFECTED.forEach((id, holder) -> event.put(holder.get(), infectedStats(id)));
     }
 

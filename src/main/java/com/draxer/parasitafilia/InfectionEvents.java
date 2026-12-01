@@ -35,26 +35,26 @@ public final class InfectionEvents {
     public static void onDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level)) return;
-        var server = level.getServer();
-        var evolution = Evolution.get(server);
+        var where = victim.blockPosition();
+        int phase = Evolution.phaseAt(level, where);
         var killer = event.getSource().getEntity();
 
         if (victim instanceof Parasite parasite) {
             if (killer instanceof Player player) {
-                evolution.add(server, -2);
+                Evolution.addAt(level, where, -2);
                 Research.recordKill(player, parasite);
                 int chance = parasite instanceof InfectedBoss || parasite instanceof Reina ? 1 : parasite instanceof Nodo ? 1 : 4;
                 if (victim.getRandom().nextInt(chance) == 0)
                     victim.spawnAtLocation(level, new net.minecraft.world.item.ItemStack(Parasitafilia.MUESTRA.get(),
                         parasite instanceof InfectedBoss || parasite instanceof Reina ? 16 : parasite instanceof Nodo ? 4 : 1));
             }
-            if (evolution.phase() >= 2 && victim.getRandom().nextInt(4) == 0) BiomasaBlock.seed(level, victim.blockPosition(), 2 + evolution.phase());
+            if (phase >= 2 && victim.getRandom().nextInt(4) == 0) BiomasaBlock.seed(level, where, 2 + phase);
             return;
         }
         if (victim instanceof ArmorStand) return;
 
         if (killer instanceof Parasite parasite) {
-            evolution.add(server, victim instanceof Player ? parasite.killValue() * 5L : parasite.killValue());
+            Evolution.addAt(level, where, victim instanceof Player ? parasite.killValue() * 5L : parasite.killValue());
             parasite.onDevour(level, victim);
         }
 
@@ -63,7 +63,7 @@ public final class InfectionEvents {
         var victimId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
         if (Config.get(Config.NO_INFECT, java.util.List.<String>of()).contains(victimId)) return;
         assimilate(level, victim);
-        evolution.add(server, 25);
+        Evolution.addAt(level, where, 25);
     }
 
     /** El cuerpo de la víctima se levanta como forma parasitaria. */
@@ -73,6 +73,18 @@ public final class InfectionEvents {
         EntityType<InfectedMob> infected = ParasiteEntities.infectedFor(victim.getType());
         if (infected != null) {
             form = infected;
+        } else if (victim instanceof net.minecraft.world.entity.Mob && !(victim instanceof Player)) {
+            // Mob de otro mod: su propio cuerpo, infectado
+            var ext = ParasiteEntities.INFECTADO_EXTERNO.get().create(level, EntitySpawnReason.CONVERSION);
+            if (ext != null) {
+                ext.setSource(victim.getType());
+                ext.snapTo(victim.getX(), victim.getY(), victim.getZ(), victim.getYRot(), 0);
+                if (victim.hasCustomName()) ext.setCustomName(victim.getCustomName());
+                level.addFreshEntity(ext);
+                level.playSound(null, victim.blockPosition(), SoundEvents.ZOMBIE_INFECT, SoundSource.HOSTILE, 1, 0.6f);
+                return;
+            }
+            form = ParasiteEntities.RASTRERO.get();
         } else if (victim instanceof Player || victim instanceof AbstractVillager || victim instanceof AbstractIllager
             || victim instanceof Zombie || victim instanceof net.minecraft.world.entity.monster.Witch) {
             form = ParasiteEntities.ASIMILADO_HUMANO.get();
@@ -116,7 +128,7 @@ public final class InfectionEvents {
         }
         level.sendParticles(ParticleTypes.SQUID_INK, victim.getX(), victim.getY(0.5), victim.getZ(), 20, 0.3, 0.4, 0.3, 0.02);
         level.playSound(null, victim.blockPosition(), SoundEvents.ZOMBIE_INFECT, SoundSource.HOSTILE, 1, 0.6f);
-        if (Evolution.phase(level) >= 2) BiomasaBlock.seed(level, victim.blockPosition(), 3);
+        if (Evolution.phaseAt(level, victim.blockPosition()) >= 2) BiomasaBlock.seed(level, victim.blockPosition(), 3);
     }
 
     /** Los parásitos nuevos aparecen más fuertes en fases altas. */
@@ -124,10 +136,10 @@ public final class InfectionEvents {
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.loadedFromDisk() || !(event.getEntity() instanceof Parasite parasite) || !(event.getLevel() instanceof ServerLevel level)) return;
         if (parasite.mutations() == 0 && Config.get(Config.MUTATIONS, true) && !(parasite instanceof Nodo)) {
-            int mask = Mutation.roll(parasite.getRandom(), Evolution.phase(level), parasite instanceof InfectedBoss || parasite instanceof Reina);
+            int mask = Mutation.roll(parasite.getRandom(), Evolution.phaseAt(level, parasite.blockPosition()), parasite instanceof InfectedBoss || parasite instanceof Reina);
             if (mask != 0) parasite.mutate(mask);
         }
-        double bonus = Evolution.statBonus(Evolution.phase(level));
+        double bonus = Evolution.statBonus(Evolution.phaseAt(level, parasite.blockPosition()));
         if (bonus <= 0) return;
         var health = parasite.getAttribute(Attributes.MAX_HEALTH);
         var damage = parasite.getAttribute(Attributes.ATTACK_DAMAGE);
@@ -161,61 +173,6 @@ public final class InfectionEvents {
     @SubscribeEvent
     public static void onClone(net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event) {
         Research.copy(event.getOriginal(), event.getEntity());
-    }
-
-    @SubscribeEvent
-    public static void onCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("parasitafilia")
-            .then(Commands.literal("fase")
-                .executes(ctx -> {
-                    var evo = Evolution.get(ctx.getSource().getServer());
-                    int next = Math.min(Evolution.MAX_PHASE, evo.phase() + 1);
-                    ctx.getSource().sendSuccess(() -> Component.translatable("parasitafilia.command.status",
-                        evo.phase(), Component.translatable("parasitafilia.phase." + evo.phase()),
-                        evo.points(), Evolution.THRESHOLDS[next]), false);
-                    return evo.phase();
-                })
-                .then(Commands.argument("fase", IntegerArgumentType.integer(0, Evolution.MAX_PHASE))
-                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                    .executes(ctx -> {
-                        int phase = IntegerArgumentType.getInteger(ctx, "fase");
-                        Evolution.get(ctx.getSource().getServer()).setPhase(ctx.getSource().getServer(), phase);
-                        return phase;
-                    })))
-            .then(Commands.literal("bestiario").executes(ctx -> {
-                var player = ctx.getSource().getPlayerOrException();
-                ctx.getSource().sendSuccess(() -> Research.bestiary(player), false);
-                return 1;
-            }))
-            .then(Commands.literal("investigacion").executes(ctx -> {
-                var player = ctx.getSource().getPlayerOrException();
-                ctx.getSource().sendSuccess(() -> Research.status(player), false);
-                return Research.tier(player);
-            }))
-            .then(Commands.literal("adaptacion")
-                .executes(ctx -> {
-                    var evo = Evolution.get(ctx.getSource().getServer());
-                    var msg = Component.translatable("parasitafilia.adapt.title").copy();
-                    for (var type : Evolution.Adapt.values())
-                        msg.append(Component.literal("\n - ")).append(Component.translatable("parasitafilia.adapt." + type.name().toLowerCase(java.util.Locale.ROOT)))
-                            .append(Component.literal(": " + evo.adaptation(type) + " (" + Math.round(evo.adaptDamage().getOrDefault(type.name(), 0.0)) + ")"));
-                    ctx.getSource().sendSuccess(() -> msg, false);
-                    return 1;
-                })
-                .then(Commands.literal("reiniciar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
-                    Evolution.get(ctx.getSource().getServer()).resetAdaptation();
-                    return 1;
-                })))
-            .then(Commands.literal("puntos")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.argument("cantidad", IntegerArgumentType.integer(-100000, 100000))
-                    .executes(ctx -> {
-                        int amount = IntegerArgumentType.getInteger(ctx, "cantidad");
-                        var evo = Evolution.get(ctx.getSource().getServer());
-                        evo.add(ctx.getSource().getServer(), amount);
-                        ctx.getSource().sendSuccess(() -> Component.translatable("parasitafilia.command.points", evo.points()), true);
-                        return (int) evo.points();
-                    }))));
     }
 
     private InfectionEvents() {}

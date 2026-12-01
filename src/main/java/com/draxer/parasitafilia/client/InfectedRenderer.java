@@ -50,6 +50,7 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
                 Growths.submitLoose(pose, collector, state.lightCoords, state.boundingBoxWidth, state.boundingBoxHeight, state.bodyRot, state.ageInTicks);
             }
         }
+        else Growths.submitLoose(pose, collector, state.lightCoords, state.boundingBoxWidth, state.boundingBoxHeight, state.bodyRot, state.ageInTicks);
         super.submit(state, pose, collector, camera);
     }
 

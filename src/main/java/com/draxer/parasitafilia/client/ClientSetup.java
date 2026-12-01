@@ -37,6 +37,10 @@ public final class ClientSetup {
         bind(event, ParasiteEntities.EMBOSCADOR.get(), "emboscador", Meshes.emboscador(), Models.Emboscador::new, 1.0f, 0.6f);
         bind(event, ParasiteEntities.FUSIONADO.get(), "fusionado", Meshes.fusionado(), Models.Fusionado::new, 1.3f, 1.2f);
         bind(event, ParasiteEntities.REINA.get(), "reina", Meshes.reina(), Models.Reina::new, 1.6f, 2.0f);
+        bind(event, ParasiteEntities.LEVIATAN.get(), "leviatan", Meshes.leviatan(), Models.Leviatan::new, 1.6f, 2.0f);
+        bind(event, ParasiteEntities.CORAZON.get(), "corazon_colmena", Meshes.corazon(), Models.Corazon::new, 1.6f, 3.0f);
+        event.registerEntityRenderer(ParasiteEntities.GUSANO.get(), GusanoRenderer::new);
+        event.registerEntityRenderer(ParasiteEntities.INFECTADO_EXTERNO.get(), ctx -> new InfectedRenderer(ctx, 0.5f));
         event.registerEntityRenderer(ParasiteEntities.ACIDO.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ParasiteEntities.BOMBA.get(), ThrownItemRenderer::new);
         ParasiteEntities.INFECTED.forEach((id, holder) -> {
@@ -67,7 +71,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(type, ctx -> new Renderer<>(ctx, model.apply(mesh), skin, scale, shadow));
     }
 
-    static final class Renderer<T extends Parasite> extends MobRenderer<T, ParasiteRenderState, EntityModel<ParasiteRenderState>> {
+    static class Renderer<T extends Parasite> extends MobRenderer<T, ParasiteRenderState, EntityModel<ParasiteRenderState>> {
         private final Identifier skin;
         private final float modelScale;
         Renderer(EntityRendererProvider.Context ctx, EntityModel<ParasiteRenderState> model, Identifier skin, float scale, float shadow) {

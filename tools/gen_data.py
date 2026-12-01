@@ -453,3 +453,159 @@ for f, extra in (('es_cl', ES4), ('es_es', ES4), ('es_mx', ES4), ('en_us', EN4))
     data.update({k: v.replace('\\n', '\n') for k, v in extra.items()})
     w(path, data)
 print('etapa 4 ok')
+
+# ===================== Etapa 5 =====================
+for it in ['corazon_reina', 'bestiario', 'mapa_infeccion', 'organo_simbionte', 'gusano_spawn_egg', 'leviatan_spawn_egg', 'corazon_colmena_spawn_egg']:
+    w(f'{A}/items/{it}.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:item/{it}'}})
+    w(f'{A}/models/item/{it}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/{it}'}})
+w(f'{A}/blockstates/portal_carne.json', {'variants': {'': {'model': f'{M}:block/portal_carne'}}})
+w(f'{A}/models/block/portal_carne.json', {'parent': 'minecraft:block/block', 'textures': {'particle': f'{M}:block/portal_carne', 't': f'{M}:block/portal_carne'},
+    'elements': [{'from': [0, 0, 0], 'to': [16, 12, 16], 'faces': {f: {'texture': '#t', **({'cullface': f} if f != 'up' else {})}
+        for f in ('down', 'up', 'north', 'south', 'west', 'east')}}]})
+w(f'{A}/items/portal_carne.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:block/portal_carne'}})
+
+LOOT5 = {
+    'gusano': [drop(f'{M}:quitina', 10, 20), drop(f'{M}:nucleo_evolutivo', 3, 6), drop('minecraft:diamond', 1, 3)],
+    'leviatan': [drop(f'{M}:nucleo_evolutivo', 3, 6), drop('minecraft:heart_of_the_sea', 1, 1), drop('minecraft:prismarine_shard', 6, 14)],
+    'corazon_colmena': [drop(f'{M}:nucleo_evolutivo', 10, 16), drop('minecraft:nether_star', 2, 2), drop(f'{M}:vacuna_iii', 2, 4)],
+    'infectado_externo': [drop(f'{M}:carne_parasitaria', 1, 3), drop(f'{M}:nucleo_evolutivo', 1, 1, 0.05)],
+    'reina': [drop(f'{M}:nucleo_evolutivo', 6, 10), drop(f'{M}:quitina', 12, 20), drop('minecraft:nether_star', 1, 1),
+              {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'{M}:corazon_reina'}]}],
+}
+for mob, pools in LOOT5.items():
+    w(f'{D}/loot_table/entities/{mob}.json', {'type': 'minecraft:entity', 'pools': pools})
+
+shaped('bestiario', ['MBM'], {'M': f'{M}:muestra_parasitaria', 'B': 'minecraft:book'}, f'{M}:bestiario', 1, 'misc')
+shaped('mapa_infeccion', ['CMC'], {'C': f'{M}:carne_parasitaria', 'M': 'minecraft:map'}, f'{M}:mapa_infeccion', 1, 'misc')
+
+# Dimensión de la colmena
+w(f'{D}/dimension_type/colmena.json', {
+    'ambient_light': 0.15,
+    'attributes': {
+        'minecraft:gameplay/bed_rule': {'can_set_spawn': 'never', 'can_sleep': 'never', 'explodes': True},
+        'minecraft:gameplay/respawn_anchor_works': False,
+        'minecraft:gameplay/sky_light_level': 2.0,
+        'minecraft:visual/ambient_light_color': '#3a0a14',
+        'minecraft:visual/fog_end_distance': 72.0,
+        'minecraft:visual/fog_start_distance': 6.0,
+        'minecraft:visual/sky_light_color': '#a01030',
+        'minecraft:visual/sky_light_factor': 0.0},
+    'cardinal_light': 'nether', 'coordinate_scale': 1.0, 'has_ceiling': False, 'has_ender_dragon_fight': False,
+    'has_fixed_time': True, 'has_skylight': False, 'height': 256, 'infiniburn': '#minecraft:infiniburn_overworld',
+    'logical_height': 256, 'min_y': 0, 'monster_spawn_block_light_limit': 15, 'monster_spawn_light_level': 15,
+    'skybox': 'none', 'timelines': '#minecraft:in_nether'})
+w(f'{D}/worldgen/biome/colmena.json', {
+    'attributes': {
+        'minecraft:audio/ambient_sounds': {'loop': f'{M}:colmena.ambiente',
+            'additions': {'sound': f'{M}:colmena.susurro', 'tick_chance': 0.004}},
+        'minecraft:visual/ambient_particles': [{'particle': {'type': 'minecraft:spore_blossom_air'}, 'probability': 0.02},
+                                                {'particle': {'type': 'minecraft:crimson_spore'}, 'probability': 0.02}],
+        'minecraft:visual/fog_color': '#4a0a18'},
+    'carvers': [], 'downfall': 0.0, 'effects': {'water_color': '#7a1f3d'},
+    'features': [[] for _ in range(11)], 'has_precipitation': False, 'spawn_costs': {},
+    'spawners': {'ambient': [], 'axolotls': [], 'creature': [], 'misc': [], 'underground_water_creature': [], 'water_ambient': [], 'water_creature': [],
+        'monster': [{'type': f'{M}:rastrero', 'weight': 40, 'minCount': 2, 'maxCount': 4},
+                    {'type': f'{M}:emboscador', 'weight': 20, 'minCount': 1, 'maxCount': 2},
+                    {'type': f'{M}:escupidor', 'weight': 20, 'minCount': 1, 'maxCount': 2},
+                    {'type': f'{M}:alado', 'weight': 12, 'minCount': 1, 'maxCount': 2},
+                    {'type': f'{M}:fusionado', 'weight': 6, 'minCount': 1, 'maxCount': 1},
+                    {'type': f'{M}:bruto', 'weight': 6, 'minCount': 1, 'maxCount': 1}]},
+    'temperature': 1.5})
+w(f'{D}/dimension/colmena.json', {'type': f'{M}:colmena', 'generator': {'type': 'minecraft:flat', 'settings': {
+    'biome': f'{M}:colmena', 'features': False, 'lakes': False, 'structure_overrides': [],
+    'layers': [{'block': 'minecraft:bedrock', 'height': 1}, {'block': f'{M}:tendones', 'height': 19}, {'block': f'{M}:biomasa', 'height': 4}]}}})
+
+adv('corazon', 'regicida', f'{M}:corazon_reina', IMPOSSIBLE, 'challenge')
+adv('leviatan', 'raices_arrancadas', 'minecraft:heart_of_the_sea', killed('leviatan'), 'goal')
+adv('gusano', 'raices_arrancadas', 'minecraft:rooted_dirt', killed('gusano'), 'goal')
+ADV5 = {
+    'corazon': ('Cirugía mayor', 'Destruye el Corazón de la colmena.', 'Major Surgery', 'Destroy the Heart of the Hive.'),
+    'leviatan': ('Cazador de leviatanes', 'Mata al Leviatán.', 'Leviathan Hunter', 'Kill the Leviathan.'),
+    'gusano': ('Tierra firme', 'Mata al Gusano gigante.', 'Solid Ground', 'Kill the Giant Worm.'),
+}
+WEAK = {
+    'rastrero': ('Frágil: cualquier arma lo mata rápido. Ojo con las monturas que controla.', 'Fragile: any weapon kills it fast. Watch for the mounts it controls.'),
+    'escupidor': ('Lento de cerca. Acércate rápido y no le des distancia.', 'Slow up close. Rush it and deny distance.'),
+    'bruto': ('Lento y pesado. Ataca a distancia o con fuego.', 'Slow and heavy. Use ranged attacks or fire.'),
+    'nodo': ('No se mueve. Destrúyelo y la zona retrocede.', 'Cannot move. Destroy it and the zone recedes.'),
+    'alado': ('Poca vida: flechas o tridente.', 'Low health: arrows or trident.'),
+    'emboscador': ('Fuera de la tierra es vulnerable. Usa un sensor para descubrirlo.', 'Vulnerable once unearthed. Use a sensor to find it.'),
+    'fusionado': ('Muy lento. Fuego y distancia.', 'Very slow. Fire and distance.'),
+    'reina': ('Destruye los nodos y la biomasa cercana: se regenera sobre ella.', 'Destroy nearby nodes and biomass: she regenerates on it.'),
+    'gusano': ('Solo es vulnerable cuando sale a la superficie.', 'Only vulnerable when it surfaces.'),
+    'leviatan': ('Sácalo del agua: en tierra se vuelve lento.', 'Get it out of the water: on land it slows down.'),
+    'corazon_colmena': ('Inmóvil. Mantén distancia de sus tentáculos y limpia las crías.', 'Immobile. Stay away from its tentacles and clear the brood.'),
+    'infectado': ('Conserva el cuerpo y debilidades de su huésped original.', 'Keeps the body and weaknesses of its original host.'),
+    'generic': ('Sin datos suficientes.', 'Not enough data.'),
+}
+ES5 = {
+    'entity.parasitafilia.gusano': 'Gusano gigante', 'entity.parasitafilia.leviatan': 'Leviatán', 'entity.parasitafilia.corazon_colmena': 'Corazón de la colmena',
+    'entity.parasitafilia.infectado_externo': 'Infectado', 'parasitafilia.infected_external': '%s infectado',
+    'item.parasitafilia.gusano_spawn_egg': 'Huevo de gusano gigante', 'item.parasitafilia.leviatan_spawn_egg': 'Huevo de leviatán',
+    'item.parasitafilia.corazon_colmena_spawn_egg': 'Huevo del corazón de la colmena',
+    'item.parasitafilia.corazon_reina': 'Corazón de la Reina', 'item.parasitafilia.bestiario': 'Bestiario',
+    'item.parasitafilia.mapa_infeccion': 'Mapa de infección', 'item.parasitafilia.organo_simbionte': 'Órgano simbionte',
+    'block.parasitafilia.portal_carne': 'Portal de carne',
+    'item.parasitafilia.vacuna.donated': '%s te inyectó una vacuna.', 'parasitafilia.event.refugee_saved': 'El refugiado te agradece con esmeraldas.',
+    'parasitafilia.phase.reached_zone': '☣ Esta zona alcanzó la fase %s: %s (colmena de %s regiones)',
+    'parasitafilia.zone.absorbed': '☣ La colmena absorbió una zona vecina. Ahora abarca %s regiones.',
+    'parasitafilia.command.zone': 'Zona [%s, %s] · colmena de %s regiones %s',
+    'parasitafilia.map.title': 'Mapa de infección (cada celda = %s bloques; ◉ = tú)', 'parasitafilia.map.nodes': 'Nodos cercanos:',
+    'parasitafilia.zones.title': 'Colmenas en esta dimensión: %s', 'parasitafilia.zones.entry': 'Fase %s (%s) · %s regiones · centro ~%s, %s',
+    'parasitafilia.admin.biomass': 'Biomasa eliminada: %s bloques', 'parasitafilia.admin.parasites': 'Parásitos eliminados: %s',
+    'parasitafilia.admin.frozen': 'La colmena de esta zona quedó desactivada.', 'parasitafilia.admin.unfrozen': 'La colmena de esta zona vuelve a evolucionar.',
+    'parasitafilia.team.humans': 'Humanos', 'parasitafilia.team.symbionts': 'Simbiontes',
+    'parasitafilia.event.village': '¡Una aldea pide ayuda! La atacan cerca de %s, %s.',
+    'parasitafilia.event.refugees': 'Una caravana de refugiados contagiados llegó cerca de %s, %s. Vacúnalos antes de que se transformen.',
+    'parasitafilia.event.meteor': '¡Un meteorito de esporas cayó cerca de %s, %s!',
+    'parasitafilia.worm.coming': 'La tierra tiembla bajo tus pies...', 'parasitafilia.worm.defeated': '%s ha sido abatido.',
+    'parasitafilia.leviathan.born': 'Los infectados del océano se funden en algo enorme... ¡el Leviatán!', 'parasitafilia.leviathan.defeated': '%s se hunde para siempre.',
+    'parasitafilia.heart.defeated': '¡El Corazón de la colmena dejó de latir! Toda la evolución parasitaria se reinicia.',
+    'parasitafilia.hive.enter': 'Entras en la colmena. El suelo late.', 'parasitafilia.portal.need': 'Debe usarse sobre tejido de la colmena en una zona de fase 5.',
+    'parasitafilia.symbiont.unlock': 'Nueva habilidad de simbionte: %s', 'parasitafilia.symbiont.not': 'No eres un simbionte.',
+    'parasitafilia.symbiont.status': 'Simbionte nivel %s (%s puntos):', 'parasitafilia.symbiont.locked': 'Aún no dominas esa habilidad.',
+    'parasitafilia.symbiont.skill.1': 'Salto potenciado', 'parasitafilia.symbiont.skill.2': 'Escupir ácido (Órgano simbionte)',
+    'parasitafilia.symbiont.skill.3': 'Camuflaje (agachado sobre la colmena)', 'parasitafilia.symbiont.skill.4': 'Llamada (Órgano + agacharse: aliados)',
+    'parasitafilia.bestiary.book.title': 'BESTIARIO', 'parasitafilia.bestiary.book.intro': 'Cada página es una especie que has abatido.',
+    'parasitafilia.bestiary.book.kills': 'Abatidos: %s', 'parasitafilia.bestiary.book.empty': 'Aún no has abatido ningún parásito.',
+}
+EN5 = {
+    'entity.parasitafilia.gusano': 'Giant Worm', 'entity.parasitafilia.leviatan': 'Leviathan', 'entity.parasitafilia.corazon_colmena': 'Heart of the Hive',
+    'entity.parasitafilia.infectado_externo': 'Infected', 'parasitafilia.infected_external': 'Infected %s',
+    'item.parasitafilia.gusano_spawn_egg': 'Giant Worm Spawn Egg', 'item.parasitafilia.leviatan_spawn_egg': 'Leviathan Spawn Egg',
+    'item.parasitafilia.corazon_colmena_spawn_egg': 'Heart of the Hive Spawn Egg',
+    'item.parasitafilia.corazon_reina': "Queen's Heart", 'item.parasitafilia.bestiario': 'Bestiary',
+    'item.parasitafilia.mapa_infeccion': 'Infection Map', 'item.parasitafilia.organo_simbionte': 'Symbiont Organ',
+    'block.parasitafilia.portal_carne': 'Flesh Portal',
+    'item.parasitafilia.vacuna.donated': '%s injected you with a vaccine.', 'parasitafilia.event.refugee_saved': 'The refugee thanks you with emeralds.',
+    'parasitafilia.phase.reached_zone': '☣ This zone reached phase %s: %s (hive of %s regions)',
+    'parasitafilia.zone.absorbed': '☣ The hive absorbed a neighboring zone. It now spans %s regions.',
+    'parasitafilia.command.zone': 'Zone [%s, %s] · hive of %s regions %s',
+    'parasitafilia.map.title': 'Infection map (each cell = %s blocks; ◉ = you)', 'parasitafilia.map.nodes': 'Nearby nodes:',
+    'parasitafilia.zones.title': 'Hives in this dimension: %s', 'parasitafilia.zones.entry': 'Phase %s (%s) · %s regions · center ~%s, %s',
+    'parasitafilia.admin.biomass': 'Biomass removed: %s blocks', 'parasitafilia.admin.parasites': 'Parasites removed: %s',
+    'parasitafilia.admin.frozen': "This zone's hive is now disabled.", 'parasitafilia.admin.unfrozen': "This zone's hive evolves again.",
+    'parasitafilia.team.humans': 'Humans', 'parasitafilia.team.symbionts': 'Symbionts',
+    'parasitafilia.event.village': 'A village calls for help! It is under attack near %s, %s.',
+    'parasitafilia.event.refugees': 'A caravan of infected refugees arrived near %s, %s. Vaccinate them before they turn.',
+    'parasitafilia.event.meteor': 'A spore meteor fell near %s, %s!',
+    'parasitafilia.worm.coming': 'The ground trembles beneath your feet...', 'parasitafilia.worm.defeated': '%s has been slain.',
+    'parasitafilia.leviathan.born': 'The infected of the ocean merge into something huge... the Leviathan!', 'parasitafilia.leviathan.defeated': '%s sinks forever.',
+    'parasitafilia.heart.defeated': 'The Heart of the Hive stopped beating! All parasitic evolution resets.',
+    'parasitafilia.hive.enter': 'You enter the hive. The ground pulses.', 'parasitafilia.portal.need': 'Must be used on hive tissue in a phase 5 zone.',
+    'parasitafilia.symbiont.unlock': 'New symbiont ability: %s', 'parasitafilia.symbiont.not': 'You are not a symbiont.',
+    'parasitafilia.symbiont.status': 'Symbiont level %s (%s points):', 'parasitafilia.symbiont.locked': 'You have not mastered that ability yet.',
+    'parasitafilia.symbiont.skill.1': 'Empowered jump', 'parasitafilia.symbiont.skill.2': 'Acid spit (Symbiont Organ)',
+    'parasitafilia.symbiont.skill.3': 'Camouflage (sneak on hive tissue)', 'parasitafilia.symbiont.skill.4': 'Call (Organ + sneak: allies)',
+    'parasitafilia.bestiary.book.title': 'BESTIARY', 'parasitafilia.bestiary.book.intro': 'Each page is a species you have slain.',
+    'parasitafilia.bestiary.book.kills': 'Slain: %s', 'parasitafilia.bestiary.book.empty': 'You have not slain any parasite yet.',
+}
+for k, (tes, des, ten, den) in ADV5.items():
+    ES5[f'advancements.parasitafilia.{k}.title'] = tes; ES5[f'advancements.parasitafilia.{k}.description'] = des
+    EN5[f'advancements.parasitafilia.{k}.title'] = ten; EN5[f'advancements.parasitafilia.{k}.description'] = den
+for k, (es, en) in WEAK.items():
+    ES5[f'parasitafilia.weakness.{k}'] = 'Debilidad: ' + es; EN5[f'parasitafilia.weakness.{k}'] = 'Weakness: ' + en
+for f, extra in (('es_cl', ES5), ('es_es', ES5), ('es_mx', ES5), ('en_us', EN5)):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data.update(extra); w(path, data)
+print('etapa 5 ok')

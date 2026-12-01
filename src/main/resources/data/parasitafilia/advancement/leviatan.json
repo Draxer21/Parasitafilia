@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:heart_of_the_sea"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.leviatan.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.leviatan.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:entity_type": "parasitafilia:leviatan"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "parasitafilia:raices_arrancadas"
+}

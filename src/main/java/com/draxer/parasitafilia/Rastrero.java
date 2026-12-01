@@ -18,6 +18,26 @@ public class Rastrero extends Parasite {
     @Override public int killValue() { return 8; }
     @Override protected int infectionTicks() { return 400; }
 
+    /** Desde la fase 2 se sube a monturas (caballos, arañas, cerdos, camellos...) y las controla. */
+    @Override public void aiStep() {
+        super.aiStep();
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        var vehicle = getVehicle();
+        if (vehicle instanceof net.minecraft.world.entity.Mob mount && !(mount instanceof Parasite)) {
+            if (tickCount % 10 == 0 && getTarget() != null) mount.getNavigation().moveTo(getTarget(), 1.3);
+            if (tickCount % 200 == 0 && mount.isAlive()) Parasitafilia.infect(mount, this, 400, 0);
+            return;
+        }
+        if (vehicle == null && tickCount % 40 == 0 && Evolution.phaseAt(level, blockPosition()) >= 2) {
+            for (var m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, getBoundingBox().inflate(2.5),
+                    m -> !(m instanceof Parasite) && !m.isVehicle() && (m instanceof net.minecraft.world.entity.animal.equine.AbstractHorse
+                        || m instanceof net.minecraft.world.entity.monster.spider.Spider || m instanceof net.minecraft.world.entity.animal.pig.Pig
+                        || m instanceof net.minecraft.world.entity.animal.camel.Camel || m instanceof net.minecraft.world.entity.monster.Strider))) {
+                if (startRiding(m, true, false)) break;
+            }
+        }
+    }
+
     @Override protected void addAttackGoals() {
         goalSelector.addGoal(1, new LeapAtTargetGoal(this, 0.4f));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));

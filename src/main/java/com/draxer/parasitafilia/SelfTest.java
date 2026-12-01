@@ -51,7 +51,8 @@ public final class SelfTest {
         }
         // Formas propias del mod
         var own = java.util.List.of(ParasiteEntities.RASTRERO, ParasiteEntities.ESCUPIDOR, ParasiteEntities.BRUTO, ParasiteEntities.NODO,
-            ParasiteEntities.ALADO, ParasiteEntities.EMBOSCADOR, ParasiteEntities.FUSIONADO, ParasiteEntities.REINA);
+            ParasiteEntities.ALADO, ParasiteEntities.EMBOSCADOR, ParasiteEntities.FUSIONADO, ParasiteEntities.REINA,
+            ParasiteEntities.GUSANO, ParasiteEntities.LEVIATAN, ParasiteEntities.CORAZON);
         int j = 0;
         for (var holder : own) {
             BlockPos column = origin.offset(j * 6 - 24, 0, 36);
@@ -64,8 +65,29 @@ public final class SelfTest {
             }
             j++;
         }
-        // Evento de fase (sin jugadores no debe fallar)
-        Evolution.get(level).setPhase(event.getServer(), 5);
+        // Infectado de "otro mod" (simulado con una vaca)
+        var ext = ParasiteEntities.INFECTADO_EXTERNO.get().create(level, EntitySpawnReason.COMMAND);
+        if (ext != null) {
+            ext.setSource(net.minecraft.world.entity.EntityType.COW);
+            ext.snapTo(origin.getX() + 30, origin.getY() + 2, origin.getZ() + 30, 0, 0);
+            level.addFreshEntity(ext);
+        }
+        // Zonas: una zona en fase 5 con una vecina infectada en fase 1 debe absorberla tras varios ciclos
+        var zones = Zones.get(level);
+        zones.setPhase(level, origin, 5);
+        BlockPos neighbour = origin.offset(Zones.regionBlocks(), 0, 0);
+        zones.add(level, neighbour, Evolution.THRESHOLDS[1]);
+        for (int k = 0; k < 40; k++) zones.spread(level);
+        LOG.info("[Parasitafilia selftest] zona vecina tras presión: fase {}, misma colmena: {}", zones.phaseAt(neighbour),
+            zones.root(Zones.key(origin)) == zones.root(Zones.key(neighbour)));
+        // Dimensión de la colmena
+        var hive = event.getServer().getLevel(Colmena.DIMENSION);
+        LOG.info("[Parasitafilia selftest] dimensión colmena cargada: {}", hive != null);
+        if (hive != null) {
+            Colmena.ensureArena(hive);
+            LOG.info("[Parasitafilia selftest] corazón en la arena: {}", !hive.getEntitiesOfClass(CorazonColmena.class,
+                new net.minecraft.world.phys.AABB(Colmena.ARENA).inflate(96)).isEmpty());
+        }
         // Conversión: una vaca contagiada que muere debe levantarse como vaca infectada.
         var cow = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("cow")).spawn(level, origin.offset(40, 2, 40), EntitySpawnReason.COMMAND);
         if (cow instanceof LivingEntity living) {

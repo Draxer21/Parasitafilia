@@ -137,7 +137,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
             if (fuse == 1 && close) playSound(SoundEvents.CREEPER_PRIMED, 1, 0.5f);
             if (fuse >= 30) burst(server);
         }
-        if (tickCount % 400 == 0 && !has(BOSS) && !has(TANK) && Evolution.phase(server) >= 3
+        if (tickCount % 400 == 0 && !has(BOSS) && !has(TANK) && Evolution.phaseAt(server, blockPosition()) >= 3
             && Config.get(Config.FUSION, true) && random.nextInt(6) == 0) tryFuse(server);
         if (tickCount % 200 == 0 && (sourceId().equals("villager") || sourceId().equals("zombie_villager") || sourceId().equals("wandering_trader"))) {
             // Aldeas infectadas: el contagio se propaga entre aldeanos cercanos
@@ -188,7 +188,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         cloud.addEffect(new MobEffectInstance(Parasitafilia.CONTAGIO, 600, 1));
         level.addFreshEntity(cloud);
         for (int i = 0; i < 3; i++) ParasiteEntities.RASTRERO.get().spawn(level, blockPosition(), EntitySpawnReason.MOB_SUMMONED);
-        Evolution.get(level).add(level.getServer(), 15);
+        Evolution.addAt(level, blockPosition(), 15);
         discard();
     }
 

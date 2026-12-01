@@ -206,5 +206,58 @@ final class Meshes {
         return LayerDefinition.create(mesh, 128, 128).bakeRoot();
     }
 
+    static ModelPart gusanoCabeza() {
+        var mesh = new MeshDefinition();
+        var r = mesh.getRoot();
+        var head = r.addOrReplaceChild("head", box(0, 0, -16, -32, -16, 32, 32, 28), PartPose.offset(0, 24, 0));
+        for (int i = 0; i < 4; i++) {
+            float a = i * (float) Math.PI / 2;
+            head.addOrReplaceChild("fang" + i, box(0, 60, -2, -2, -14, 4, 4, 14),
+                PartPose.offsetAndRotation((float) Math.cos(a) * 12, -16 + (float) Math.sin(a) * 12, -16, 0, 0, a));
+        }
+        head.addOrReplaceChild("maw", box(40, 60, -10, -10, -1, 20, 20, 1), PartPose.offset(0, -16, -16));
+        return LayerDefinition.create(mesh, 128, 128).bakeRoot();
+    }
+
+    static ModelPart gusanoSegmento() {
+        var mesh = new MeshDefinition();
+        var r = mesh.getRoot();
+        r.addOrReplaceChild("seg", box(0, 0, -14, -14, -14, 28, 28, 28), PartPose.ZERO);
+        r.addOrReplaceChild("ring", box(0, 60, -15, -15, -3, 30, 30, 6), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 128, 128).bakeRoot();
+    }
+
+    static ModelPart leviatan() {
+        var mesh = new MeshDefinition();
+        var r = mesh.getRoot();
+        var body = r.addOrReplaceChild("body", box(0, 0, -10, -10, -12, 20, 18, 24), PartPose.offset(0, 14, 0));
+        var head = body.addOrReplaceChild("head", box(0, 44, -8, -8, -16, 16, 14, 16), PartPose.offset(0, 0, -12));
+        head.addOrReplaceChild("jaw", box(64, 44, -7, 0, -15, 14, 4, 15), PartPose.offset(0, 4, 0));
+        head.addOrReplaceChild("eyes", box(64, 64, -8.5f, -6, -14, 17, 2, 2), PartPose.ZERO);
+        var tail1 = body.addOrReplaceChild("tail1", box(88, 0, -7, -7, 0, 14, 13, 18), PartPose.offset(0, 0, 12));
+        var tail2 = tail1.addOrReplaceChild("tail2", box(0, 76, -4, -4, 0, 8, 8, 16), PartPose.offset(0, 0, 18));
+        tail2.addOrReplaceChild("fluke", box(48, 76, -12, -1, 0, 24, 2, 10), PartPose.offset(0, 0, 16));
+        body.addOrReplaceChild("fin_l", box(0, 100, -16, -1, -6, 16, 2, 12), PartPose.offsetAndRotation(-10, 2, -2, 0, 0, 0.3f));
+        body.addOrReplaceChild("fin_r", box(0, 100, 0, -1, -6, 16, 2, 12), PartPose.offsetAndRotation(10, 2, -2, 0, 0, -0.3f));
+        body.addOrReplaceChild("dorsal", box(48, 100, -1, -10, -8, 2, 10, 16), PartPose.offset(0, -10, 0));
+        return LayerDefinition.create(mesh, 128, 128).bakeRoot();
+    }
+
+    static ModelPart corazon() {
+        var mesh = new MeshDefinition();
+        var r = mesh.getRoot();
+        var heart = r.addOrReplaceChild("heart", box(0, 0, -16, -36, -14, 32, 36, 28), PartPose.offset(0, 18, 0));
+        heart.addOrReplaceChild("lobe_l", box(0, 64, -10, -12, -10, 20, 14, 20), PartPose.offset(-9, -36, 0));
+        heart.addOrReplaceChild("lobe_r", box(0, 64, -10, -12, -10, 20, 14, 20), PartPose.offset(9, -36, 0));
+        for (int i = 0; i < 3; i++)
+            heart.addOrReplaceChild("artery" + i, box(80, 64, -3, -16, -3, 6, 16, 6), PartPose.offsetAndRotation(-8 + i * 8, -46, -2 + i * 2, (i - 1) * 0.3f, 0, (1 - i) * 0.25f));
+        for (int i = 0; i < 8; i++) {
+            float a = i * (float) Math.PI / 4;
+            var t = r.addOrReplaceChild("tentacle" + i, box(104, 64, -2, -2, 0, 4, 4, 18), PartPose.offsetAndRotation((float) Math.cos(a) * 14, 22, (float) Math.sin(a) * 12, 0, -a + (float) Math.PI / 2, 0));
+            t.addOrReplaceChild("tip", box(104, 90, -1.5f, -1.5f, 0, 3, 3, 14), PartPose.offset(0, 0, 18));
+        }
+        return LayerDefinition.create(mesh, 128, 128).bakeRoot();
+    }
+
     private Meshes() {}
 }

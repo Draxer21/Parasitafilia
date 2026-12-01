@@ -6,4 +6,5 @@ public final class ParasiteRenderState extends LivingEntityRenderState {
     public boolean aggressive;
     public float attack;
     public long seed;
+    public java.util.List<net.minecraft.world.phys.Vec3> segments;
 }

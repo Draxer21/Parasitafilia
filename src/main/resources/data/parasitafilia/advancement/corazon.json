@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "parasitafilia:corazon_reina"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.corazon.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.corazon.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "parasitafilia:regicida"
+}

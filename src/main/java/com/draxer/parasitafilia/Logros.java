@@ -26,7 +26,7 @@ public final class Logros {
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (Evolution.get(player.level().getServer()).phase() >= 5) award(player, "apocalipsis");
+        if (Evolution.get(player.level().getServer()).maxPhase() >= 5) award(player, "apocalipsis");
         if (player.getPersistentData().getBooleanOr("parasitafilia_guia", false)) return;
         player.getPersistentData().putBoolean("parasitafilia_guia", true);
         player.getInventory().add(guide());

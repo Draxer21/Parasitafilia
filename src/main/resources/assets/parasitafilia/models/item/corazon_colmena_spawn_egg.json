@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "parasitafilia:item/corazon_colmena_spawn_egg"
+  }
+}

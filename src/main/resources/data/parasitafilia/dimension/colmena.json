@@ -1,0 +1,26 @@
+{
+  "type": "parasitafilia:colmena",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "parasitafilia:colmena",
+      "features": false,
+      "lakes": false,
+      "structure_overrides": [],
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "parasitafilia:tendones",
+          "height": 19
+        },
+        {
+          "block": "parasitafilia:biomasa",
+          "height": 4
+        }
+      ]
+    }
+  }
+}

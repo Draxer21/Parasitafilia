@@ -28,7 +28,8 @@ public final class Evolution extends SavedData {
     public static final Codec<Evolution> CODEC = RecordCodecBuilder.create(i -> i.group(
         Codec.LONG.fieldOf("points").forGetter(e -> e.points),
         Codec.INT.fieldOf("phase").forGetter(e -> e.phase),
-        Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("adapt", java.util.Map.of()).forGetter(e -> e.adaptDamage)
+        Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("adapt", java.util.Map.of()).forGetter(e -> e.adaptDamage),
+        Codec.INT.optionalFieldOf("max_phase", 0).forGetter(e -> e.maxPhase)
     ).apply(i, Evolution::new));
 
     public static final SavedDataType<Evolution> TYPE = new SavedDataType<>(
@@ -37,10 +38,28 @@ public final class Evolution extends SavedData {
     private long points;
     private int phase;
     private final java.util.Map<String, Double> adaptDamage = new java.util.HashMap<>();
+    private int maxPhase;
 
-    public Evolution() { this(0, 0, java.util.Map.of()); }
-    private Evolution(long points, int phase, java.util.Map<String, Double> adapt) {
-        this.points = points; this.phase = phase; this.adaptDamage.putAll(adapt);
+    public Evolution() { this(0, 0, java.util.Map.of(), 0); }
+    private Evolution(long points, int phase, java.util.Map<String, Double> adapt, int maxPhase) {
+        this.points = points; this.phase = phase; this.adaptDamage.putAll(adapt); this.maxPhase = maxPhase;
+    }
+
+    /** Fase más alta alcanzada por cualquier zona (para jefes y eventos globales). */
+    public int maxPhase() { return Math.max(maxPhase, phase); }
+    public void noteMaxPhase(int p) { if (p > maxPhase) { maxPhase = p; setDirty(); } }
+
+    public static boolean zonesEnabled() { return Config.get(Config.ZONES, true); }
+
+    /** Fase en una posición: la de su zona (o la global si las zonas están desactivadas). */
+    public static int phaseAt(ServerLevel level, net.minecraft.core.BlockPos pos) {
+        return zonesEnabled() ? Zones.get(level).phaseAt(pos) : phase(level);
+    }
+
+    /** Suma puntos de evolución donde ocurrió algo. */
+    public static void addAt(ServerLevel level, net.minecraft.core.BlockPos pos, long amount) {
+        if (zonesEnabled()) Zones.get(level).add(level, pos, amount);
+        else get(level).add(level.getServer(), amount);
     }
 
     /** Nivel de adaptación (0-3) de la colmena a un tipo de daño. */
@@ -89,7 +108,8 @@ public final class Evolution extends SavedData {
         if (newPhase != phase) {
             phase = newPhase;
             announce(server);
-            HiveEvents.phaseEvent(server, phase);
+            noteMaxPhase(phase);
+            for (var level : server.getAllLevels()) HiveEvents.phaseEvent(level, level.players(), phase);
             if (phase >= 5) Logros.awardAll(server, "apocalipsis");
         }
         setDirty();

@@ -76,7 +76,7 @@ public class Reina extends Parasite {
         }
         if (--brood <= 0) {
             brood = enraged ? 200 : 320;
-            int count = 3 + Evolution.phase(level);
+            int count = 3 + Evolution.phaseAt(level, blockPosition());
             for (int i = 0; i < count; i++) {
                 double a = random.nextDouble() * Math.PI * 2;
                 var column = blockPosition().offset((int) (Math.cos(a) * 5), 0, (int) (Math.sin(a) * 5));
@@ -97,7 +97,7 @@ public class Reina extends Parasite {
     @Override public void die(DamageSource source) {
         super.die(source);
         if (level() instanceof ServerLevel level) {
-            Evolution.get(level).add(level.getServer(), -5000);
+            Evolution.addAt(level, blockPosition(), -5000);
             level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(0.5), getZ(), 4, 2, 2, 2, 0);
             for (var p : level.getServer().getPlayerList().getPlayers())
                 p.sendSystemMessage(Component.translatable("parasitafilia.queen.defeated").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));

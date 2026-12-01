@@ -10,6 +10,22 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue EVOLUTION_SPEED = B
         .comment("Multiplicador de los puntos de evolución que ganan los parásitos (1.0 = normal).")
         .defineInRange("evolucion.velocidad", 1.0, 0.0, 20.0);
+    public static final ModConfigSpec.BooleanValue ZONES = B
+        .comment("Evolución por zonas: cada región tiene su fase; las zonas fuertes absorben a las vecinas y buscan unirse a otras.",
+            "Si es false, la evolución es global para todo el mundo.")
+        .define("evolucion.por_zonas", true);
+    public static final ModConfigSpec.IntValue ZONE_CHUNKS = B
+        .comment("Tamaño de cada zona en chunks (16 = 256×256 bloques). Cambiarlo en un mundo existente reordena las zonas.")
+        .defineInRange("evolucion.tamano_zona", 16, 4, 64);
+    public static final ModConfigSpec.DoubleValue ZONE_SPREAD = B
+        .comment("Fuerza con la que una zona fuerte presiona y absorbe a sus vecinas (1.0 = normal).")
+        .defineInRange("evolucion.presion_entre_zonas", 1.0, 0.0, 10.0);
+    public static final ModConfigSpec.BooleanValue RANDOM_EVENTS = B
+        .comment("Eventos aleatorios: aldeas pidiendo ayuda, caravanas de refugiados contagiados, meteoritos de esporas.")
+        .define("eventos.aleatorios", true);
+    public static final ModConfigSpec.BooleanValue PLAYER_CONTAGION = B
+        .comment("Los jugadores contagiados pueden contagiar a otros jugadores al golpearlos o al estar muy cerca.")
+        .define("contagio.entre_jugadores", true);
     public static final ModConfigSpec.DoubleValue SPAWN_CHANCE = B
         .comment("Probabilidad (0-1) de que un intento de aparición natural de parásito se acepte.")
         .defineInRange("aparicion.probabilidad", 1.0, 0.0, 1.0);

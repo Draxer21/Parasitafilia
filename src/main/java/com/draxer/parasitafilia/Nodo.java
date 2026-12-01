@@ -70,8 +70,8 @@ public class Nodo extends Parasite {
         }
         age++;
         int lvl = nodeLevel();
-        int phase = Evolution.phase(level);
-        if (age % 1200 == 0) Evolution.get(level).add(level.getServer(), 10L * lvl);
+        int phase = Evolution.phaseAt(level, blockPosition());
+        if (age % 1200 == 0) Evolution.addAt(level, blockPosition(), 10L * lvl);
         if (age % 6000 == 0 && lvl < 3) grow(level);
         if (age % 100 == 0) BiomasaBlock.seed(level, blockPosition(), 2 + lvl);
         if (age % (220 - lvl * 40) == 0) spawnMinion(level, phase, lvl);
@@ -118,7 +118,7 @@ public class Nodo extends Parasite {
     @Override public void die(DamageSource source) {
         super.die(source);
         if (level() instanceof ServerLevel level) {
-            Evolution.get(level).add(level.getServer(), -150L * nodeLevel());
+            Evolution.addAt(level, blockPosition(), -150L * nodeLevel());
             level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY(0.5), getZ(), 60, 1, 1, 1, 0.1);
             for (var p : level.getServer().getPlayerList().getPlayers())
                 if (p.distanceToSqr(this) < 128 * 128)
