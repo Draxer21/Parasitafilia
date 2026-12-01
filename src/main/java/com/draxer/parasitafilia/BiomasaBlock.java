@@ -24,12 +24,18 @@ public final class BiomasaBlock extends Block {
     public BiomasaBlock(Properties properties) { super(properties); }
 
     public static boolean canConvert(BlockState state) {
-        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY);
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.FARMLAND);
     }
 
     @Override protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int phase = Evolution.phase(level);
-        if (phase < 2) return;
+        if (phase < 2 || !Config.get(Config.BIOMASS, true) || Config.dimensionBlocked(level)) return;
+        if (random.nextDouble() > Config.get(Config.BIOMASS_SPEED, 1.0)) return;
+        if (PurificadorBlock.isProtected(level, pos)) return;
+        // Cultivos cercanos se pudren
+        BlockPos crop = pos.offset(random.nextInt(5) - 2, 1, random.nextInt(5) - 2);
+        if (level.getBlockState(crop).is(BlockTags.CROPS) && random.nextInt(3) == 0)
+            level.setBlockAndUpdate(crop, Blocks.DEAD_BUSH.defaultBlockState());
         int tries = phase >= 5 ? 3 : phase >= 4 ? 2 : 1;
         for (int i = 0; i < tries; i++) {
             if (random.nextInt(phase >= 4 ? 2 : 4) != 0) continue;
@@ -51,7 +57,7 @@ public final class BiomasaBlock extends Block {
         if (!level.isClientSide() && entity instanceof LivingEntity living && level.getGameTime() % 20 == 0) {
             if (living instanceof Parasite) {
                 living.heal(1);
-            } else {
+            } else if (!(living instanceof net.minecraft.world.entity.player.Player p && (QuitinaArmor.fullSet(p) || Research.tier(p) >= 3))) {
                 living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
                 if (level.getRandom().nextInt(12) == 0) Parasitafilia.infect(living, null, 200, 0);
             }
@@ -61,6 +67,7 @@ public final class BiomasaBlock extends Block {
 
     /** Coloca biomasa alrededor de una posición (al morir un parásito o un asimilado). */
     public static void seed(ServerLevel level, BlockPos center, int count) {
+        if (!Config.get(Config.BIOMASS, true) || Config.dimensionBlocked(level) || PurificadorBlock.isProtected(level, center)) return;
         var random = level.getRandom();
         for (int i = 0; i < count; i++) {
             BlockPos p = center.offset(random.nextInt(5) - 2, -1 - random.nextInt(2), random.nextInt(5) - 2);

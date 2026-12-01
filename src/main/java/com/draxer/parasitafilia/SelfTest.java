@@ -49,6 +49,23 @@ public final class SelfTest {
             }
             i++;
         }
+        // Formas propias del mod
+        var own = java.util.List.of(ParasiteEntities.RASTRERO, ParasiteEntities.ESCUPIDOR, ParasiteEntities.BRUTO, ParasiteEntities.NODO,
+            ParasiteEntities.ALADO, ParasiteEntities.EMBOSCADOR, ParasiteEntities.FUSIONADO, ParasiteEntities.REINA);
+        int j = 0;
+        for (var holder : own) {
+            BlockPos column = origin.offset(j * 6 - 24, 0, 36);
+            level.getChunkAt(column);
+            try {
+                if (holder.get().spawn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).above(), EntitySpawnReason.COMMAND) == null)
+                    LOG.error("[Parasitafilia selftest] no se pudo crear {}", holder.getId());
+            } catch (Throwable t) {
+                LOG.error("[Parasitafilia selftest] error creando " + holder.getId(), t);
+            }
+            j++;
+        }
+        // Evento de fase (sin jugadores no debe fallar)
+        Evolution.get(level).setPhase(event.getServer(), 5);
         // Conversión: una vaca contagiada que muere debe levantarse como vaca infectada.
         var cow = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("cow")).spawn(level, origin.offset(40, 2, 40), EntitySpawnReason.COMMAND);
         if (cow instanceof LivingEntity living) {
@@ -76,6 +93,9 @@ public final class SelfTest {
             var missing = new java.util.ArrayList<String>();
             for (String id : ParasiteEntities.INFECTED.keySet()) if (!counts.containsKey(id)) missing.add(id);
             LOG.info("[Parasitafilia selftest] desaparecidos o muertos: {}", missing);
+            long own = level.getEntitiesOfClass(Parasite.class, new net.minecraft.world.phys.AABB(level.getRespawnData().pos()).inflate(200),
+                p -> !(p instanceof InfectedMob)).size();
+            LOG.info("[Parasitafilia selftest] formas propias vivas: {}", own);
             LOG.info("[Parasitafilia selftest] tras 10 s: {} infectados vivos, vacas infectadas: {}", alive, infectedCows);
             LOG.info(infectedCows > 0 ? "[Parasitafilia selftest] CONVERSION_OK" : "[Parasitafilia selftest] CONVERSION_FALLO");
             LOG.info("[Parasitafilia selftest] FIN");

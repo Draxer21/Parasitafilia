@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "QQ",
+    "QS",
+    " S"
+  ],
+  "key": {
+    "Q": "parasitafilia:quitina",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "parasitafilia:hacha_quitina",
+    "count": 1
+  }
+}

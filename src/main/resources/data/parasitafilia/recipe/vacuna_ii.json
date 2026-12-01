@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GNG",
+    " V "
+  ],
+  "key": {
+    "G": "parasitafilia:glandula_acida",
+    "N": "parasitafilia:nucleo_evolutivo",
+    "V": "parasitafilia:vacuna"
+  },
+  "result": {
+    "id": "parasitafilia:vacuna_ii",
+    "count": 1
+  }
+}

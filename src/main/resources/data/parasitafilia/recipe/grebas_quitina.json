@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "QQQ",
+    "Q Q",
+    "Q Q"
+  ],
+  "key": {
+    "Q": "parasitafilia:quitina"
+  },
+  "result": {
+    "id": "parasitafilia:grebas_quitina",
+    "count": 1
+  }
+}

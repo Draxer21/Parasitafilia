@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NGN",
+    " V "
+  ],
+  "key": {
+    "G": "minecraft:golden_apple",
+    "N": "parasitafilia:nucleo_evolutivo",
+    "V": "parasitafilia:vacuna_ii"
+  },
+  "result": {
+    "id": "parasitafilia:vacuna_iii",
+    "count": 1
+  }
+}

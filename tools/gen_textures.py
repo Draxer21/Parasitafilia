@@ -225,3 +225,154 @@ def base_egg(img):
             elif d <= 1.3: put(img, x, y, (25, 8, 14))
 item('huevo_infectado_base', base_egg)
 print('infección ok')
+
+# --- Etapa 3: nuevas formas, equipo y bloques ---
+entity('nodo', (128, 64), [
+    (0, 0, 16, 14, 16, 'flesh'), (64, 0, 8, 8, 8, 'sac', eyes(3, (255, 90, 60))),
+    (0, 30, 3, 12, 3, 'flesh'), (12, 30, 2, 8, 2, 'flesh'), (32, 30, 5, 5, 5, 'sac'),
+])
+entity('alado', (64, 64), [
+    (0, 0, 6, 4, 12, 'chitin'), (0, 16, 5, 4, 4, 'chitin', eyes(4)), (18, 16, 4, 1, 2, 'bone'),
+    (36, 0, 3, 2, 8, 'flesh'), (36, 10, 1, 1, 5, 'bone'), (0, 30, 14, 1, 10, 'flesh'), (0, 42, 12, 1, 7, 'flesh'), (48, 16, 4, 3, 1, 'bone'),
+])
+entity('emboscador', (64, 64), [
+    (0, 0, 14, 5, 12, 'fur'), (0, 18, 12, 2, 8, 'flesh'), (0, 28, 12, 2, 8, 'flesh'),
+    (40, 18, 11, 1, 1, 'bone'), (40, 22, 8, 1, 1, 'sac'), (40, 26, 5, 1, 1, 'chitin'),
+])
+entity('fusionado', (128, 64), [
+    (0, 0, 18, 18, 12, 'flesh'), (60, 0, 8, 8, 8, 'sac'), (0, 30, 8, 7, 8, 'skin', eyes(2, (255, 70, 40))),
+    (32, 30, 6, 6, 6, 'fur', eyes(2, (255, 70, 40))), (88, 0, 6, 20, 6, 'skin'), (88, 28, 4, 14, 4, 'flesh'),
+    (0, 46, 6, 10, 6, 'skin'), (24, 46, 4, 10, 4, 'flesh'),
+])
+entity('reina', (128, 128), [
+    (0, 0, 20, 14, 26, 'flesh'), (92, 0, 14, 12, 10, 'sac'), (0, 40, 16, 18, 12, 'chitin'),
+    (56, 40, 12, 10, 10, 'chitin', eyes(6, (255, 60, 200))), (100, 40, 14, 6, 2, 'bone'), (100, 48, 10, 4, 1, 'bone'),
+    (56, 60, 10, 3, 8, 'flesh'), (100, 56, 2, 2, 6, 'bone'), (0, 70, 5, 22, 5, 'chitin'), (24, 70, 7, 3, 9, 'bone'),
+    (56, 80, 12, 3, 3, 'chitin'), (56, 88, 3, 14, 2, 'chitin'),
+])
+
+def muestra(img):
+    for y in range(3, 14):
+        for x in range(6, 10):
+            put(img, x, y, (200, 225, 235) if x in (6, 9) else (150, 40, 70) if y > 6 else (220, 235, 240))
+    for x in range(5, 11): put(img, x, 2, (120, 100, 80))
+    put(img, 7, 9, (235, 214, 70)); put(img, 8, 11, (235, 214, 70))
+
+def lanzallamas(img):
+    for x in range(2, 13): put(img, x, 8, (80, 80, 90)); put(img, x, 9, (110, 110, 120))
+    for y in range(9, 14): put(img, 5, y, (70, 50, 40)); put(img, 6, y, (90, 65, 50))
+    for y in range(4, 8):
+        for x in range(4, 8): put(img, x, y, (200, 60, 30) if (x + y) % 3 else (230, 120, 40))
+    for p, c in [((13, 7), (255, 200, 60)), ((14, 8), (255, 140, 30)), ((13, 9), (255, 200, 60)), ((15, 8), (255, 230, 120))]: put(img, *p, c)
+
+def bomba(img):
+    blob(img, 8, 9, 4.5, 4.5, 'chitin')
+    for y in range(2, 5): put(img, 8, y, (150, 120, 90))
+    put(img, 9, 1, (255, 180, 40)); put(img, 8, 1, (255, 230, 120))
+    for p in [(6, 8), (9, 10), (7, 11)]: put(img, *p, (230, 90, 30))
+
+def vacuna_tier(color):
+    def draw(img):
+        vacuna(img)
+        for i in range(2, 7): put(img, 3 + i + 1, 12 - i - 1, color)
+    return draw
+
+def espada(img):
+    for i in range(10):
+        x, y = 4 + i, 11 - i
+        put(img, x, y, noise_pick(PAL['chitin'], x, y, 2)); put(img, x + 1, y, (120, 92, 110))
+    for p in [(3, 11), (4, 12), (5, 11), (3, 13), (2, 14)]: put(img, *p, (112, 28, 46))
+
+def hacha(img):
+    for i in range(10): put(img, 4 + i // 2 + (i % 2), 14 - i, (90, 65, 50))
+    for y in range(2, 8):
+        for x in range(8, 14 - abs(y - 5)): put(img, x, y, noise_pick(PAL['chitin'], x, y, 3))
+    put(img, 12, 5, (120, 92, 110))
+
+def armor_piece(shape):
+    def draw(img):
+        for y, row in enumerate(shape):
+            for x, ch in enumerate(row):
+                if ch == '#': put(img, x, y, noise_pick(PAL['chitin'], x, y, 8))
+                elif ch == 'o': put(img, x, y, (120, 92, 110))
+                elif ch == '*': put(img, x, y, (235, 214, 70))
+    return draw
+
+CASCO = ['', '', '', '    oooooooo', '   o########o', '   o##*##*##o', '   o########o', '   o##    ##o', '   oo      oo']
+PETO = ['', '  oo      oo', '  o#o    o#o', '  o##oooo##o', '  o########o', '   o##**##o', '   o######o', '   o######o', '   o######o', '   o######o', '   oooooooo']
+GREBAS = ['', '', '   oooooooo', '   o######o', '   o##oo##o', '   o##  ##o', '   o##  ##o', '   o##  ##o', '   o##  ##o', '   o##  ##o', '   oooo oooo']
+BOTAS = ['', '', '', '', '', '', '', '', '   ooo  ooo', '   o#o  o#o', '   o#o  o#o', '  o##o  o##o', '  oooo  oooo']
+item('muestra_parasitaria', muestra)
+item('lanzallamas', lanzallamas)
+item('bomba_incendiaria', bomba)
+item('vacuna_ii', vacuna_tier((90, 160, 255)))
+item('vacuna_iii', vacuna_tier((230, 120, 255)))
+item('espada_quitina', espada)
+item('hacha_quitina', hacha)
+item('casco_quitina', armor_piece(CASCO))
+item('peto_quitina', armor_piece(PETO))
+item('grebas_quitina', armor_piece(GREBAS))
+item('botas_quitina', armor_piece(BOTAS))
+
+for name in ('nodo', 'alado', 'emboscador', 'fusionado', 'reina'):
+    EGG[name] = {'nodo': ('flesh', (235, 214, 70)), 'alado': ('chitin', (178, 74, 82)), 'emboscador': ('fur', (230, 225, 200)),
+                 'fusionado': ('skin', (112, 28, 46)), 'reina': ('chitin', (255, 60, 200))}[name]
+    mat, spot = EGG[name]
+    def egg2(img, mat=mat, spot=spot, name=name):
+        for y in range(16):
+            for x in range(16):
+                ry = 6.5 if y < 9 else 5.2
+                d = ((x - 7.5) / 4.8) ** 2 + ((y - 8.8) / ry) ** 2
+                if d <= 1: put(img, x, y, noise_pick(PAL[mat], x, y, 3))
+                elif d <= 1.3: put(img, x, y, (25, 8, 14))
+        r = random.Random(name)
+        for _ in range(5): put(img, r.randint(5, 10), r.randint(5, 12), spot)
+    item(name + '_spawn_egg', egg2)
+
+# Armadura puesta (equipment): capas humanoid 64x32
+for layer in ('humanoid', 'humanoid_leggings'):
+    img = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
+    fill(img, 0, 0, 64, 32, 'chitin', 21 if layer == 'humanoid' else 22)
+    for y in range(32):
+        for x in range(64):
+            if (x + y * 3) % 11 == 0: put(img, x, y, (120, 92, 110))
+    if layer == 'humanoid':
+        for x in (10, 13): put(img, x, 11, (235, 214, 70))
+    save(img, f'{R}/entity/equipment/{layer}/quitina.png')
+
+# Bloques
+def block(name, mat, seed, deco=None):
+    img = Image.new('RGBA', (16, 16))
+    fill(img, 0, 0, 16, 16, mat, seed)
+    if deco: deco(img)
+    save(img, f'{R}/block/{name}.png')
+
+PAL['metal'] = [(90, 94, 100), (118, 122, 128), (140, 144, 150), (164, 168, 172), (190, 192, 196)]
+PAL['wood'] = [(96, 66, 40), (118, 84, 52), (138, 100, 62), (156, 116, 74), (172, 132, 86)]
+def frame(img, c=(60, 62, 66)):
+    for i in range(16): put(img, i, 0, c); put(img, i, 15, c); put(img, 0, i, c); put(img, 15, i, c)
+def sensor_face(on):
+    def d(img):
+        frame(img)
+        for y in range(5, 11):
+            for x in range(5, 11): put(img, x, y, (200, 32, 58) if on else (70, 20, 30))
+        put(img, 7, 7, (255, 200, 200) if on else (110, 40, 50))
+    return d
+block('sensor_infeccion', 'metal', 31, sensor_face(False))
+block('sensor_infeccion_on', 'metal', 31, sensor_face(True))
+def purif(img):
+    frame(img, (200, 200, 190))
+    for y in range(4, 12):
+        for x in range(4, 12): put(img, x, y, (140, 230, 200) if (x + y) % 2 else (200, 255, 235))
+block('purificador', 'metal', 32, purif)
+def lab_top(img):
+    frame(img, (80, 56, 34))
+    for x, y in [(4, 4), (5, 4), (4, 5), (10, 9), (11, 9), (11, 10)]: put(img, x, y, (150, 40, 70))
+    for y in range(3, 8): put(img, 11, y, (200, 225, 235))
+    put(img, 6, 11, (235, 214, 70))
+block('laboratorio_top', 'wood', 33, lab_top)
+def lab_side(img):
+    frame(img, (80, 56, 34))
+    for x in range(1, 15): put(img, x, 4, (70, 48, 30))
+block('laboratorio_side', 'wood', 34, lab_side)
+print('etapa 3 ok')

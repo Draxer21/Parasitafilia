@@ -8,7 +8,21 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
+import java.util.Map;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -33,12 +47,41 @@ public final class Parasitafilia {
     public static final DeferredItem<Item> QUITINA = ITEMS.registerSimpleItem("quitina");
     public static final DeferredItem<Item> NUCLEO_EVOLUTIVO = ITEMS.registerSimpleItem("nucleo_evolutivo");
     public static final DeferredItem<Item> VACUNA = ITEMS.registerItem("vacuna", VacunaItem::new, p -> p.stacksTo(16));
+    public static final DeferredItem<Item> VACUNA_II = ITEMS.registerItem("vacuna_ii", p -> new VacunaItem(p, 2), p -> p.stacksTo(16));
+    public static final DeferredItem<Item> VACUNA_III = ITEMS.registerItem("vacuna_iii", p -> new VacunaItem(p, 3), p -> p.stacksTo(16));
+    public static final DeferredItem<Item> MUESTRA = ITEMS.registerSimpleItem("muestra_parasitaria");
+    public static final DeferredItem<Item> LANZALLAMAS = ITEMS.registerItem("lanzallamas", LanzallamasItem::new,
+        p -> p.durability(320).repairable(Items.BLAZE_POWDER));
+    public static final DeferredItem<Item> BOMBA_INCENDIARIA = ITEMS.registerItem("bomba_incendiaria", BombaItem::new, p -> p.stacksTo(16));
 
-    public static final DeferredHolder<net.minecraft.world.level.block.Block, BiomasaBlock> BIOMASA = BLOCKS.registerBlock("biomasa",
+    // ---- Equipo de quitina ----
+    private static final TagKey<Item> REPARA_QUITINA = TagKey.create(Registries.ITEM, id("repara_quitina"));
+    private static final ToolMaterial QUITINA_TOOL = new ToolMaterial(ToolMaterial.IRON.incorrectBlocksForDrops(), 420, 6.5f, 2.5f, 14, REPARA_QUITINA);
+    private static final ArmorMaterial QUITINA_ARMOR = new ArmorMaterial(22, Map.of(ArmorType.BOOTS, 2, ArmorType.LEGGINGS, 5,
+        ArmorType.CHESTPLATE, 6, ArmorType.HELMET, 2), 14, SoundEvents.ARMOR_EQUIP_TURTLE, 1, 0.05f, REPARA_QUITINA,
+        ResourceKey.create(EquipmentAssets.ROOT_ID, id("quitina")));
+    public static final DeferredItem<Item> ESPADA_QUITINA = ITEMS.registerSimpleItem("espada_quitina", p -> p.sword(QUITINA_TOOL, 3, -2.4f));
+    public static final DeferredItem<Item> HACHA_QUITINA = ITEMS.registerItem("hacha_quitina", p -> new AxeItem(QUITINA_TOOL, 5.5f, -3.0f, p));
+    public static final DeferredItem<Item> CASCO_QUITINA = ITEMS.registerSimpleItem("casco_quitina", p -> p.humanoidArmor(QUITINA_ARMOR, ArmorType.HELMET));
+    public static final DeferredItem<Item> PETO_QUITINA = ITEMS.registerSimpleItem("peto_quitina", p -> p.humanoidArmor(QUITINA_ARMOR, ArmorType.CHESTPLATE));
+    public static final DeferredItem<Item> GREBAS_QUITINA = ITEMS.registerSimpleItem("grebas_quitina", p -> p.humanoidArmor(QUITINA_ARMOR, ArmorType.LEGGINGS));
+    public static final DeferredItem<Item> BOTAS_QUITINA = ITEMS.registerSimpleItem("botas_quitina", p -> p.humanoidArmor(QUITINA_ARMOR, ArmorType.BOOTS));
+
+    public static final DeferredHolder<Block, BiomasaBlock> BIOMASA = BLOCKS.registerBlock("biomasa",
         BiomasaBlock::new, p -> p.mapColor(MapColor.COLOR_RED).strength(0.8f).sound(SoundType.SLIME_BLOCK).randomTicks());
     public static final DeferredItem<?> BIOMASA_ITEM = ITEMS.registerSimpleBlockItem(BIOMASA);
+    public static final DeferredBlock<SensorBlock> SENSOR = BLOCKS.registerBlock("sensor_infeccion", SensorBlock::new,
+        p -> p.mapColor(MapColor.COLOR_GRAY).strength(2f).sound(SoundType.COPPER));
+    public static final DeferredBlock<PurificadorBlock> PURIFICADOR = BLOCKS.registerBlock("purificador", PurificadorBlock::new,
+        p -> p.mapColor(MapColor.QUARTZ).strength(3f).sound(SoundType.METAL).lightLevel(s -> 10));
+    public static final DeferredBlock<LaboratorioBlock> LABORATORIO = BLOCKS.registerBlock("laboratorio", LaboratorioBlock::new,
+        p -> p.mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD));
+    public static final DeferredItem<?> SENSOR_ITEM = ITEMS.registerSimpleBlockItem(SENSOR);
+    public static final DeferredItem<?> PURIFICADOR_ITEM = ITEMS.registerSimpleBlockItem(PURIFICADOR);
+    public static final DeferredItem<?> LABORATORIO_ITEM = ITEMS.registerSimpleBlockItem(LABORATORIO);
 
-    public Parasitafilia(IEventBus bus) {
+    public Parasitafilia(IEventBus bus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         ParasiteEntities.register(bus);
         EFFECTS.register(bus);
         BLOCKS.register(bus);
@@ -55,10 +98,15 @@ public final class Parasitafilia {
     /** Aplica o refuerza el Contagio en una víctima. */
     public static void infect(net.minecraft.world.entity.LivingEntity victim, net.minecraft.world.entity.Entity source, int ticks, int amplifier) {
         if (victim instanceof Parasite) return;
-        if (victim instanceof net.minecraft.world.entity.player.Player player
-            && player.getPersistentData().getLongOr("parasitafilia_inmune", 0L) > victim.level().getGameTime()) return;
+        if (victim instanceof net.minecraft.world.entity.player.Player player) {
+            if (player.getPersistentData().getLongOr("parasitafilia_inmune", 0L) > victim.level().getGameTime()) return;
+            int[] adj = Research.adjustInfection(player, ticks, amplifier);
+            ticks = adj[0];
+            amplifier = adj[1];
+        }
         var current = victim.getEffect(CONTAGIO);
-        int amp = current == null ? amplifier : Math.min(4, Math.max(amplifier, current.getAmplifier() + (victim.getRandom().nextInt(4) == 0 ? 1 : 0)));
+        int cap = victim instanceof net.minecraft.world.entity.player.Player pl && Research.tier(pl) >= 4 ? 2 : 4;
+        int amp = current == null ? amplifier : Math.min(cap, Math.max(amplifier, current.getAmplifier() + (victim.getRandom().nextInt(4) == 0 ? 1 : 0)));
         int dur = current == null ? ticks : Math.max(ticks, current.getDuration());
         victim.addEffect(new MobEffectInstance(CONTAGIO, dur, amp), source);
     }
@@ -73,10 +121,21 @@ public final class Parasitafilia {
             event.accept(GLANDULA_ACIDA.get());
             event.accept(QUITINA.get());
             event.accept(NUCLEO_EVOLUTIVO.get());
+            event.accept(MUESTRA.get());
         } else if (key.equals(Identifier.withDefaultNamespace("food_and_drinks"))) {
             event.accept(VACUNA.get());
+            event.accept(VACUNA_II.get());
+            event.accept(VACUNA_III.get());
         } else if (key.equals(Identifier.withDefaultNamespace("natural_blocks"))) {
             event.accept(BIOMASA_ITEM.get());
+        } else if (key.equals(Identifier.withDefaultNamespace("combat"))) {
+            for (var item : new DeferredItem<?>[]{ESPADA_QUITINA, HACHA_QUITINA, CASCO_QUITINA, PETO_QUITINA, GREBAS_QUITINA, BOTAS_QUITINA, LANZALLAMAS, BOMBA_INCENDIARIA})
+                event.accept(item.get());
+        } else if (key.equals(Identifier.withDefaultNamespace("functional_blocks"))) {
+            event.accept(LABORATORIO_ITEM.get());
+            event.accept(PURIFICADOR_ITEM.get());
+        } else if (key.equals(Identifier.withDefaultNamespace("redstone_blocks"))) {
+            event.accept(SENSOR_ITEM.get());
         }
     }
 }

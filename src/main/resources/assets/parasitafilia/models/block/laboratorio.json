@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "parasitafilia:block/laboratorio_top",
+    "bottom": "minecraft:block/oak_planks",
+    "side": "parasitafilia:block/laboratorio_side"
+  }
+}

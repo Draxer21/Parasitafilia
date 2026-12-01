@@ -17,6 +17,7 @@ public class Asimilado extends Parasite {
     public boolean isBeast() { return getType() == ParasiteEntities.ASIMILADO_BESTIA.get(); }
 
     @Override public int requiredPhase() { return 1; }
+    @Override protected boolean canRoot() { return true; }
     @Override public int killValue() { return 12; }
     @Override protected boolean canMutate() { return !isBeast(); }
 

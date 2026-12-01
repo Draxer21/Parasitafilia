@@ -60,6 +60,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     @Override public int requiredPhase() { return InfectedRoster.requiredPhase(sourceId()); }
     @Override public int killValue() { return has(BOSS) ? 200 : has(TANK) ? 20 : has(SMALL) ? 6 : 10; }
     @Override protected boolean canMutate() { return has(HUMANOID); }
+    @Override protected boolean canRoot() { return !has(BOSS) && !has(FLY); }
 
     public int action() { return entityData.get(ACTION); }
     protected void setAction(int value) { entityData.set(ACTION, value); }
@@ -136,6 +137,13 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
             if (fuse == 1 && close) playSound(SoundEvents.CREEPER_PRIMED, 1, 0.5f);
             if (fuse >= 30) burst(server);
         }
+        if (tickCount % 400 == 0 && !has(BOSS) && !has(TANK) && Evolution.phase(server) >= 3
+            && Config.get(Config.FUSION, true) && random.nextInt(6) == 0) tryFuse(server);
+        if (tickCount % 200 == 0 && (sourceId().equals("villager") || sourceId().equals("zombie_villager") || sourceId().equals("wandering_trader"))) {
+            // Aldeas infectadas: el contagio se propaga entre aldeanos cercanos
+            for (var villager : server.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.AbstractVillager.class, getBoundingBox().inflate(8)))
+                Parasitafilia.infect(villager, this, 900, 0);
+        }
         if (has(TELEPORT) && target != null && --teleportCooldown <= 0) {
             teleportCooldown = 80 + random.nextInt(80);
             if (distanceToSqr(target) > 36 || random.nextInt(3) == 0) {
@@ -148,6 +156,24 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
                 }
             }
         }
+    }
+
+    /** Fusión: tres o más infectados juntos se funden en un Fusionado. */
+    private void tryFuse(ServerLevel level) {
+        var others = level.getEntitiesOfClass(InfectedMob.class, getBoundingBox().inflate(3),
+            m -> m != this && m.isAlive() && !(m instanceof InfectedBoss) && !m.has(TANK));
+        if (others.size() < 2) return;
+        float total = getHealth();
+        for (int i = 0; i < 2; i++) { total += others.get(i).getHealth(); others.get(i).discard(); }
+        var fused = ParasiteEntities.FUSIONADO.get().create(level, EntitySpawnReason.CONVERSION);
+        if (fused == null) return;
+        fused.snapTo(getX(), getY(), getZ(), getYRot(), 0);
+        fused.absorb(total);
+        fused.setTarget(getTarget());
+        level.addFreshEntity(fused);
+        level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY(1), getZ(), 40, 1, 1, 1, 0.05);
+        level.playSound(null, blockPosition(), SoundEvents.SLIME_SQUISH, getSoundSource(), 2, 0.4f);
+        discard();
     }
 
     /** Estallido del creeper infectado: explosión, nube de contagio y larvas. */

@@ -42,6 +42,16 @@ public final class ParasiteEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Bruto>> BRUTO =
         mob("bruto", Bruto::new, 1.4f, 2.6f);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Nodo>> NODO = mob("nodo", Nodo::new, 1.6f, 1.4f);
+    public static final DeferredHolder<EntityType<?>, EntityType<Alado>> ALADO = mob("alado", Alado::new, 1.2f, 0.6f);
+    public static final DeferredHolder<EntityType<?>, EntityType<Emboscador>> EMBOSCADOR = mob("emboscador", Emboscador::new, 1.0f, 0.7f);
+    public static final DeferredHolder<EntityType<?>, EntityType<Fusionado>> FUSIONADO = mob("fusionado", Fusionado::new, 1.8f, 2.4f);
+    public static final DeferredHolder<EntityType<?>, EntityType<Reina>> REINA = mob("reina", Reina::new, 2.6f, 4.2f);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BombaProyectil>> BOMBA = TYPES.register("bomba", key ->
+        EntityType.Builder.<BombaProyectil>of(BombaProyectil::new, MobCategory.MISC).sized(0.3f, 0.3f)
+            .clientTrackingRange(6).updateInterval(10).build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+
     public static final DeferredHolder<EntityType<?>, EntityType<AcidoProyectil>> ACIDO = TYPES.register("acido", key ->
         EntityType.Builder.<AcidoProyectil>of(AcidoProyectil::new, MobCategory.MISC).sized(0.3f, 0.3f)
             .clientTrackingRange(6).updateInterval(10).build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
@@ -103,7 +113,10 @@ public final class ParasiteEntities {
         if (type == RASTRERO.get()) return 0;
         if (type == ASIMILADO_HUMANO.get() || type == ASIMILADO_BESTIA.get()) return 1;
         if (type == ESCUPIDOR.get()) return 2;
-        if (type == BRUTO.get()) return 3;
+        if (type == BRUTO.get() || type == FUSIONADO.get()) return 3;
+        if (type == EMBOSCADOR.get()) return 1;
+        if (type == ALADO.get()) return 2;
+        if (type == NODO.get() || type == REINA.get()) return 99;
         String src = sourceId(type);
         if (!src.isEmpty()) return InfectedRoster.requiredPhase(src);
         return 0;
@@ -128,6 +141,12 @@ public final class ParasiteEntities {
         event.put(ASIMILADO_BESTIA.get(), stats(20, 0.32, 4, 3, 32, 0.1));
         event.put(ESCUPIDOR.get(), stats(18, 0.26, 2, 2, 40, 0));
         event.put(BRUTO.get(), stats(80, 0.27, 12, 8, 40, 0.8));
+        event.put(NODO.get(), stats(150, 0, 0, 8, 24, 1.0));
+        event.put(ALADO.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 16).add(Attributes.MOVEMENT_SPEED, 0.3)
+            .add(Attributes.FLYING_SPEED, 0.7).add(Attributes.ATTACK_DAMAGE, 3).add(Attributes.FOLLOW_RANGE, 40).build());
+        event.put(EMBOSCADOR.get(), stats(22, 0.3, 7, 4, 24, 0.3));
+        event.put(FUSIONADO.get(), stats(120, 0.22, 14, 10, 40, 0.9));
+        event.put(REINA.get(), stats(1000, 0.24, 20, 14, 64, 1.0));
         INFECTED.forEach((id, holder) -> event.put(holder.get(), infectedStats(id)));
     }
 
@@ -160,6 +179,9 @@ public final class ParasiteEntities {
         place(event, ASIMILADO_BESTIA.get());
         place(event, ESCUPIDOR.get());
         place(event, BRUTO.get());
+        place(event, EMBOSCADOR.get());
+        place(event, FUSIONADO.get());
+        place(event, ALADO.get(), SpawnPlacementTypes.NO_RESTRICTIONS);
         INFECTED.forEach((id, holder) -> {
             SpawnPlacementType where = InfectedRoster.has(id, InfectedRoster.SWIM) ? SpawnPlacementTypes.IN_WATER
                 : InfectedRoster.has(id, InfectedRoster.FLY) ? SpawnPlacementTypes.NO_RESTRICTIONS : SpawnPlacementTypes.ON_GROUND;

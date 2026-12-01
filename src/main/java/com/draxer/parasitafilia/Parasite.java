@@ -47,7 +47,8 @@ public abstract class Parasite extends Monster {
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, Parasite.class).setAlertOthers());
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+            (target, level) -> !isOneOfThem(target)));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Animal.class, 20, true, false,
@@ -94,6 +95,73 @@ public abstract class Parasite extends Monster {
         devoured = in.getIntOr("Devoured", 0);
     }
 
+    /** Un jugador en la última etapa del contagio es ignorado: "es uno de ellos". */
+    public static boolean isOneOfThem(LivingEntity target) {
+        var effect = target.getEffect(Parasitafilia.CONTAGIO);
+        return effect != null && effect.getAmplifier() >= 4;
+    }
+
+    // ---- Mente colmena (fase 4+): avisa a los parásitos cercanos al ver a un jugador ----
+    private int lastAlert = -1000;
+
+    @Override public void setTarget(@org.jspecify.annotations.Nullable LivingEntity target) {
+        LivingEntity previous = getTarget();
+        super.setTarget(target);
+        if (target instanceof Player player && previous != target && level() instanceof ServerLevel level
+            && tickCount - lastAlert > 100 && Evolution.phase(level) >= 4) {
+            lastAlert = tickCount;
+            for (var other : level.getEntitiesOfClass(Parasite.class, getBoundingBox().inflate(24), p -> p != this && p.getTarget() == null)) {
+                other.lastAlert = other.tickCount;
+                other.setTargetQuietly(player);
+            }
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SCULK_SOUL, getX(), getY(1.1), getZ(), 4, 0.2, 0.2, 0.2, 0.02);
+        }
+    }
+
+    void setTargetQuietly(LivingEntity target) { super.setTarget(target); }
+
+    // ---- Adaptación y bonificaciones de daño ----
+    @Override public boolean hurtServer(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (source.getEntity() instanceof Parasite && !(source.getEntity() == this)) return false;
+        Evolution.Adapt type = classify(source);
+        if (type != null && Config.get(Config.ADAPTATION, true)) {
+            int adapt = Evolution.get(level).adaptation(type);
+            amount *= 1 - 0.2f * adapt;
+        }
+        if (source.getEntity() instanceof Player player) amount *= Research.damageMultiplier(player);
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && type != null && source.getEntity() instanceof Player) Evolution.get(level).recordDamage(level.getServer(), type, amount);
+        return hurt;
+    }
+
+    static Evolution.Adapt classify(net.minecraft.world.damagesource.DamageSource source) {
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) return Evolution.Adapt.FUEGO;
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) return Evolution.Adapt.EXPLOSION;
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)) return Evolution.Adapt.PROYECTIL;
+        if (source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC) || source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)) return Evolution.Adapt.MAGIA;
+        if (source.getEntity() != null && source.getEntity() == source.getDirectEntity()) return Evolution.Adapt.CUERPO_A_CUERPO;
+        return null;
+    }
+
+    // ---- Raíces y fusión ----
+    @Override public void aiStep() {
+        super.aiStep();
+        if (!(level() instanceof ServerLevel level) || tickCount % 200 != 0 || !isAlive()) return;
+        int phase = Evolution.phase(level);
+        if (canRoot() && phase >= 2 && Config.get(Config.NODES, true) && random.nextInt(12) == 0
+            && level.getBlockState(blockPosition().below()).is(Parasitafilia.BIOMASA.get())
+            && level.getEntitiesOfClass(Nodo.class, getBoundingBox().inflate(48)).isEmpty()) {
+            var nodo = ParasiteEntities.NODO.get().spawn(level, blockPosition(), EntitySpawnReason.CONVERSION);
+            if (nodo != null) {
+                level.playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.SCULK_SHRIEKER_SHRIEK, getSoundSource(), 2, 0.5f);
+                discard();
+            }
+        }
+    }
+
+    /** Si este parásito puede echar raíces para formar un nodo. */
+    protected boolean canRoot() { return false; }
+
     protected void addAttackGoals() {
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, false));
     }
@@ -127,6 +195,8 @@ public abstract class Parasite extends Monster {
     /** Regla de aparición natural: oscuridad como un monstruo y fase suficiente (desde fase 3 también de día). */
     public static boolean checkSpawn(EntityType<? extends Monster> type, ServerLevelAccessor accessor, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         if (accessor.getDifficulty() == Difficulty.PEACEFUL) return false;
+        if (Config.dimensionBlocked(accessor.getLevel())) return false;
+        if (reason == EntitySpawnReason.NATURAL && random.nextDouble() > Config.get(Config.SPAWN_CHANCE, 1.0)) return false;
         int phase = Evolution.phase(accessor.getLevel());
         if (phase < ParasiteEntities.requiredPhase(type)) return false;
         if (!EntitySpawnReason.isSpawner(reason) && reason == EntitySpawnReason.NATURAL && random.nextInt(5) > phase) return false;

@@ -32,7 +32,13 @@ public final class ClientSetup {
         bind(event, ParasiteEntities.ASIMILADO_BESTIA.get(), "asimilado_bestia", Meshes.asimiladoBestia(), Models.AsimiladoBestia::new, 1.0f, 0.6f);
         bind(event, ParasiteEntities.ESCUPIDOR.get(), "escupidor", Meshes.escupidor(), Models.Escupidor::new, 1.0f, 0.6f);
         bind(event, ParasiteEntities.BRUTO.get(), "bruto", Meshes.bruto(), Models.Bruto::new, 1.5f, 1.1f);
+        bind(event, ParasiteEntities.NODO.get(), "nodo", Meshes.nodo(), Models.Nodo::new, 1.0f, 1.0f);
+        bind(event, ParasiteEntities.ALADO.get(), "alado", Meshes.alado(), Models.Alado::new, 1.0f, 0.5f);
+        bind(event, ParasiteEntities.EMBOSCADOR.get(), "emboscador", Meshes.emboscador(), Models.Emboscador::new, 1.0f, 0.6f);
+        bind(event, ParasiteEntities.FUSIONADO.get(), "fusionado", Meshes.fusionado(), Models.Fusionado::new, 1.3f, 1.2f);
+        bind(event, ParasiteEntities.REINA.get(), "reina", Meshes.reina(), Models.Reina::new, 1.6f, 2.0f);
         event.registerEntityRenderer(ParasiteEntities.ACIDO.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ParasiteEntities.BOMBA.get(), ThrownItemRenderer::new);
         ParasiteEntities.INFECTED.forEach((id, holder) -> {
             float shadow = Math.min(4f, holder.get().getDimensions().width() * 0.5f);
             event.registerEntityRenderer(holder.get(), ctx -> new InfectedRenderer(ctx, shadow));
@@ -76,6 +82,7 @@ public final class ClientSetup {
             state.attack = mob.getAttackAnim(partialTick);
             state.seed = mob.getUUID().getLeastSignificantBits();
             state.scale *= modelScale;
+            if (mob instanceof com.draxer.parasitafilia.Nodo nodo) state.scale *= 0.75f + 0.25f * nodo.nodeLevel();
         }
         @Override public Identifier getTextureLocation(ParasiteRenderState state) { return skin; }
     }

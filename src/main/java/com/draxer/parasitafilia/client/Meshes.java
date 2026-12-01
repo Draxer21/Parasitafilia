@@ -115,5 +115,96 @@ final class Meshes {
         return LayerDefinition.create(mesh, 128, 64).bakeRoot();
     }
 
+    static ModelPart nodo() {
+        var mesh = new MeshDefinition();
+        var r = mesh.getRoot();
+        var core = r.addOrReplaceChild("core", box(0, 0, -8, -14, -8, 16, 14, 16), PartPose.offset(0, 24, 0));
+        core.addOrReplaceChild("heart", box(64, 0, -4, -4, -4, 8, 8, 8), PartPose.offset(0, -16, 0));
+        for (int i = 0; i < 6; i++) {
+            float a = i * (float) Math.PI / 3;
+            var t = core.addOrReplaceChild("tendril" + i, box(0, 30, -1.5f, -12, -1.5f, 3, 12, 3),
+                PartPose.offsetAndRotation((float) Math.cos(a) * 6, -12, (float) Math.sin(a) * 6, (float) Math.sin(a) * 0.5f, 0, -(float) Math.cos(a) * 0.5f));
+            t.addOrReplaceChild("tip", box(12, 30, -1, -8, -1, 2, 8, 2), PartPose.offsetAndRotation(0, -12, 0, 0.3f, 0, 0));
+        }
+        for (int i = 0; i < 4; i++) {
+            float a = i * (float) Math.PI / 2 + 0.4f;
+            core.addOrReplaceChild("pod" + i, box(32, 30, -2.5f, -2.5f, -2.5f, 5, 5, 5), PartPose.offset((float) Math.cos(a) * 8.5f, -6, (float) Math.sin(a) * 8.5f));
+        }
+        return LayerDefinition.create(mesh, 128, 64).bakeRoot();
+    }
+
+    static ModelPart alado() {
+        var mesh = new MeshDefinition();
+        var r = mesh.getRoot();
+        var body = r.addOrReplaceChild("body", box(0, 0, -3, -2, -6, 6, 4, 12), PartPose.offset(0, 18, 0));
+        body.addOrReplaceChild("head", box(0, 16, -2.5f, -2, -4, 5, 4, 4).texOffs(18, 16).addBox(-2, 0, -5.5f, 4, 1, 2), PartPose.offset(0, 0, -6));
+        var tail = body.addOrReplaceChild("tail", box(36, 0, -1.5f, -1, 0, 3, 2, 8), PartPose.offset(0, 0, 6));
+        tail.addOrReplaceChild("stinger", box(36, 10, -0.5f, -0.5f, 0, 1, 1, 5), PartPose.offsetAndRotation(0, 0, 8, 0.4f, 0, 0));
+        var wl = body.addOrReplaceChild("wing_l", box(0, 30, -14, 0, -4, 14, 1, 10), PartPose.offset(-3, -1, -2));
+        wl.addOrReplaceChild("tip", box(0, 42, -12, 0, -3, 12, 1, 7), PartPose.offset(-14, 0, 0));
+        var wr = body.addOrReplaceChild("wing_r", box(0, 30, 0, 0, -4, 14, 1, 10), PartPose.offset(3, -1, -2));
+        wr.addOrReplaceChild("tip", box(0, 42, 0, 0, -3, 12, 1, 7), PartPose.offset(14, 0, 0));
+        body.addOrReplaceChild("claws", box(48, 16, -2, 2, -2, 4, 3, 1), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 64).bakeRoot();
+    }
+
+    static ModelPart emboscador() {
+        var mesh = new MeshDefinition();
+        var r = mesh.getRoot();
+        var body = r.addOrReplaceChild("body", box(0, 0, -7, -5, -6, 14, 5, 12), PartPose.offset(0, 21, 0));
+        var jawU = body.addOrReplaceChild("jaw_top", box(0, 18, -6, -2, -8, 12, 2, 8), PartPose.offset(0, -3, -6));
+        jawU.addOrReplaceChild("teeth", box(40, 18, -5.5f, 0, -7.5f, 11, 1, 1), PartPose.ZERO);
+        var jawL = body.addOrReplaceChild("jaw_bottom", box(0, 28, -6, 0, -8, 12, 2, 8), PartPose.offset(0, -1, -6));
+        jawL.addOrReplaceChild("teeth", box(40, 18, -5.5f, -1, -7.5f, 11, 1, 1), PartPose.ZERO);
+        body.addOrReplaceChild("eyes", box(40, 22, -4, -1, -0.5f, 8, 1, 1), PartPose.offset(0, -5, -5));
+        for (int i = 0; i < 4; i++) {
+            float z = -4 + i * 3;
+            r.addOrReplaceChild("leg_l" + i, box(40, 26, -5, -0.5f, -0.5f, 5, 1, 1), PartPose.offsetAndRotation(-7, 19, z, 0, 0, -0.5f));
+            r.addOrReplaceChild("leg_r" + i, box(40, 26, 0, -0.5f, -0.5f, 5, 1, 1), PartPose.offsetAndRotation(7, 19, z, 0, 0, 0.5f));
+        }
+        return LayerDefinition.create(mesh, 64, 64).bakeRoot();
+    }
+
+    static ModelPart fusionado() {
+        var mesh = new MeshDefinition();
+        var r = mesh.getRoot();
+        var body = r.addOrReplaceChild("body", box(0, 0, -9, -18, -6, 18, 18, 12), PartPose.offset(0, 14, 0));
+        body.addOrReplaceChild("lump1", box(60, 0, -4, -4, -4, 8, 8, 8), PartPose.offsetAndRotation(-8, -16, 2, 0.3f, 0.2f, 0));
+        body.addOrReplaceChild("lump2", box(60, 0, -4, -4, -4, 8, 8, 8), PartPose.offsetAndRotation(7, -12, 4, -0.2f, 0.5f, 0.3f));
+        body.addOrReplaceChild("head1", box(0, 30, -4, -7, -4, 8, 7, 8), PartPose.offsetAndRotation(-4, -18, -2, 0, 0.3f, -0.3f));
+        body.addOrReplaceChild("head2", box(32, 30, -3, -6, -3, 6, 6, 6), PartPose.offsetAndRotation(5, -17, -3, 0.2f, -0.4f, 0.4f));
+        body.addOrReplaceChild("head3", box(32, 30, -3, -6, -3, 6, 6, 6), PartPose.offsetAndRotation(0, -4, -7, -1.2f, 0, 0));
+        r.addOrReplaceChild("arm_r", box(88, 0, -6, -2, -3, 6, 20, 6), PartPose.offset(-9, -1, 0));
+        r.addOrReplaceChild("arm_l", box(88, 0, 0, -2, -3, 6, 20, 6), PartPose.offset(9, -1, 0));
+        r.addOrReplaceChild("arm_extra", box(88, 28, -2, -2, -2, 4, 14, 4), PartPose.offsetAndRotation(-7, 3, 5, 0.6f, 0, 0.4f));
+        r.addOrReplaceChild("leg_r", box(0, 46, -3, 0, -3, 6, 10, 6), PartPose.offset(-4.5f, 14, 0));
+        r.addOrReplaceChild("leg_l", box(0, 46, -3, 0, -3, 6, 10, 6), PartPose.offset(4.5f, 14, 0));
+        r.addOrReplaceChild("leg_extra", box(24, 46, -2, 0, -2, 4, 10, 4), PartPose.offset(0, 14, 4));
+        return LayerDefinition.create(mesh, 128, 64).bakeRoot();
+    }
+
+    static ModelPart reina() {
+        var mesh = new MeshDefinition();
+        var r = mesh.getRoot();
+        var abdomen = r.addOrReplaceChild("abdomen", box(0, 0, -10, -10, 0, 20, 14, 26), PartPose.offset(0, 12, 2));
+        abdomen.addOrReplaceChild("sac", box(92, 0, -7, -7, 0, 14, 12, 10), PartPose.offset(0, 0, 24));
+        var thorax = r.addOrReplaceChild("thorax", box(0, 40, -8, -16, -6, 16, 18, 12), PartPose.offsetAndRotation(0, 10, 0, -0.25f, 0, 0));
+        var head = thorax.addOrReplaceChild("head", box(56, 40, -6, -10, -8, 12, 10, 10), PartPose.offset(0, -16, -2));
+        head.addOrReplaceChild("crown", box(100, 40, -7, -6, -2, 14, 6, 2).texOffs(100, 48).addBox(-5, -10, -1, 10, 4, 1), PartPose.offsetAndRotation(0, -9, 0, -0.3f, 0, 0));
+        head.addOrReplaceChild("jaw", box(56, 60, -5, 0, -8, 10, 3, 8), PartPose.offset(0, 0, 0));
+        head.addOrReplaceChild("mandible_l", box(100, 56, -1, 0, -6, 2, 2, 6), PartPose.offsetAndRotation(-5, 0, -8, 0, 0.4f, 0));
+        head.addOrReplaceChild("mandible_r", box(100, 56, -1, 0, -6, 2, 2, 6), PartPose.offsetAndRotation(5, 0, -8, 0, -0.4f, 0));
+        thorax.addOrReplaceChild("arm_l", box(0, 70, -3, -2, -3, 5, 22, 5).texOffs(24, 70).addBox(-4, 18, -8, 7, 3, 9), PartPose.offsetAndRotation(-10, -14, -2, -0.4f, 0, 0.2f));
+        thorax.addOrReplaceChild("arm_r", box(0, 70, -2, -2, -3, 5, 22, 5).texOffs(24, 70).addBox(-3, 18, -8, 7, 3, 9), PartPose.offsetAndRotation(10, -14, -2, -0.4f, 0, -0.2f));
+        for (int i = 0; i < 3; i++) {
+            float z = -2 + i * 9;
+            r.addOrReplaceChild("leg_l" + i, box(56, 80, -12, -1.5f, -1.5f, 12, 3, 3).texOffs(56, 88).addBox(-14, -1, -1, 3, 14, 2),
+                PartPose.offsetAndRotation(-10, 13, z, 0, 0, -0.35f));
+            r.addOrReplaceChild("leg_r" + i, box(56, 80, 0, -1.5f, -1.5f, 12, 3, 3).texOffs(56, 88).addBox(11, -1, -1, 3, 14, 2),
+                PartPose.offsetAndRotation(10, 13, z, 0, 0, 0.35f));
+        }
+        return LayerDefinition.create(mesh, 128, 128).bakeRoot();
+    }
+
     private Meshes() {}
 }

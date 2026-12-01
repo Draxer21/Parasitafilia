@@ -40,7 +40,14 @@ public final class InfectionEvents {
         var killer = event.getSource().getEntity();
 
         if (victim instanceof Parasite parasite) {
-            if (killer instanceof Player) evolution.add(server, -2);
+            if (killer instanceof Player player) {
+                evolution.add(server, -2);
+                Research.recordKill(player, parasite);
+                int chance = parasite instanceof InfectedBoss || parasite instanceof Reina ? 1 : parasite instanceof Nodo ? 1 : 4;
+                if (victim.getRandom().nextInt(chance) == 0)
+                    victim.spawnAtLocation(level, new net.minecraft.world.item.ItemStack(Parasitafilia.MUESTRA.get(),
+                        parasite instanceof InfectedBoss || parasite instanceof Reina ? 16 : parasite instanceof Nodo ? 4 : 1));
+            }
             if (evolution.phase() >= 2 && victim.getRandom().nextInt(4) == 0) BiomasaBlock.seed(level, victim.blockPosition(), 2 + evolution.phase());
             return;
         }
@@ -52,7 +59,9 @@ public final class InfectionEvents {
         }
 
         boolean infected = victim.hasEffect(Parasitafilia.CONTAGIO) || killer instanceof Parasite;
-        if (!infected) return;
+        if (!infected || Config.dimensionBlocked(level)) return;
+        var victimId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
+        if (Config.get(Config.NO_INFECT, java.util.List.<String>of()).contains(victimId)) return;
         assimilate(level, victim);
         evolution.add(server, 25);
     }
@@ -115,6 +124,11 @@ public final class InfectionEvents {
     }
 
     @SubscribeEvent
+    public static void onClone(net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event) {
+        Research.copy(event.getOriginal(), event.getEntity());
+    }
+
+    @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("parasitafilia")
             .then(Commands.literal("fase")
@@ -133,6 +147,30 @@ public final class InfectionEvents {
                         Evolution.get(ctx.getSource().getServer()).setPhase(ctx.getSource().getServer(), phase);
                         return phase;
                     })))
+            .then(Commands.literal("bestiario").executes(ctx -> {
+                var player = ctx.getSource().getPlayerOrException();
+                ctx.getSource().sendSuccess(() -> Research.bestiary(player), false);
+                return 1;
+            }))
+            .then(Commands.literal("investigacion").executes(ctx -> {
+                var player = ctx.getSource().getPlayerOrException();
+                ctx.getSource().sendSuccess(() -> Research.status(player), false);
+                return Research.tier(player);
+            }))
+            .then(Commands.literal("adaptacion")
+                .executes(ctx -> {
+                    var evo = Evolution.get(ctx.getSource().getServer());
+                    var msg = Component.translatable("parasitafilia.adapt.title").copy();
+                    for (var type : Evolution.Adapt.values())
+                        msg.append(Component.literal("\n - ")).append(Component.translatable("parasitafilia.adapt." + type.name().toLowerCase(java.util.Locale.ROOT)))
+                            .append(Component.literal(": " + evo.adaptation(type) + " (" + Math.round(evo.adaptDamage().getOrDefault(type.name(), 0.0)) + ")"));
+                    ctx.getSource().sendSuccess(() -> msg, false);
+                    return 1;
+                })
+                .then(Commands.literal("reiniciar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                    Evolution.get(ctx.getSource().getServer()).resetAdaptation();
+                    return 1;
+                })))
             .then(Commands.literal("puntos")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("cantidad", IntegerArgumentType.integer(-100000, 100000))

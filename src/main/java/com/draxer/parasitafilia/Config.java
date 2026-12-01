@@ -1,0 +1,56 @@
+package com.draxer.parasitafilia;
+
+import java.util.List;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Opciones del mod (config/parasitafilia-common.toml). */
+public final class Config {
+    private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
+
+    public static final ModConfigSpec.DoubleValue EVOLUTION_SPEED = B
+        .comment("Multiplicador de los puntos de evolución que ganan los parásitos (1.0 = normal).")
+        .defineInRange("evolucion.velocidad", 1.0, 0.0, 20.0);
+    public static final ModConfigSpec.DoubleValue SPAWN_CHANCE = B
+        .comment("Probabilidad (0-1) de que un intento de aparición natural de parásito se acepte.")
+        .defineInRange("aparicion.probabilidad", 1.0, 0.0, 1.0);
+    public static final ModConfigSpec.BooleanValue BIOMASS = B
+        .comment("La biomasa se extiende sola (desde la fase 2).")
+        .define("biomasa.extender", true);
+    public static final ModConfigSpec.DoubleValue BIOMASS_SPEED = B
+        .comment("Multiplicador de la velocidad de expansión de la biomasa.")
+        .defineInRange("biomasa.velocidad", 1.0, 0.0, 10.0);
+    public static final ModConfigSpec.BooleanValue NODES = B
+        .comment("Los parásitos echan raíces y forman nodos de colmena (fase 2+).")
+        .define("colmena.nodos", true);
+    public static final ModConfigSpec.BooleanValue ADAPTATION = B
+        .comment("Los parásitos se adaptan al tipo de daño que más reciben.")
+        .define("colmena.adaptacion", true);
+    public static final ModConfigSpec.BooleanValue FUSION = B
+        .comment("Varios infectados juntos pueden fusionarse (fase 3+).")
+        .define("colmena.fusion", true);
+    public static final ModConfigSpec.BooleanValue SPORE_EVENTS = B
+        .comment("Al subir de fase cae una lluvia de esporas y llega una oleada.")
+        .define("colmena.eventos_de_fase", true);
+    public static final ModConfigSpec.BooleanValue PLAYER_STAGES = B
+        .comment("El contagio en jugadores avanza por etapas visibles (náuseas, susurros...).")
+        .define("contagio.etapas_jugador", true);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> NO_INFECT = B
+        .comment("Mobs que nunca se convierten al morir contagiados (ids, p. ej. \"minecraft:ender_dragon\").")
+        .defineListAllowEmpty("contagio.no_infectables", List.of(), () -> "minecraft:cow", o -> o instanceof String);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> NO_DIMENSIONS = B
+        .comment("Dimensiones donde los parásitos no aparecen ni convierten (p. ej. \"minecraft:the_end\").")
+        .defineListAllowEmpty("dimensiones.bloqueadas", List.of(), () -> "minecraft:the_end", o -> o instanceof String);
+
+    public static final ModConfigSpec SPEC = B.build();
+
+    /** Lee una opción con valor por defecto si la config aún no cargó. */
+    static <T> T get(ModConfigSpec.ConfigValue<T> value, T fallback) {
+        try { return SPEC.isLoaded() ? value.get() : fallback; } catch (Throwable t) { return fallback; }
+    }
+
+    public static boolean dimensionBlocked(net.minecraft.world.level.Level level) {
+        return get(NO_DIMENSIONS, List.<String>of()).contains(level.dimension().identifier().toString());
+    }
+
+    private Config() {}
+}

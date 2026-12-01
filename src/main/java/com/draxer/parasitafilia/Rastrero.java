@@ -14,6 +14,7 @@ public class Rastrero extends Parasite {
     public Rastrero(EntityType<? extends Monster> type, Level level) { super(type, level); xpReward = 4; }
 
     @Override public int requiredPhase() { return 0; }
+    @Override protected boolean canRoot() { return true; }
     @Override public int killValue() { return 8; }
     @Override protected int infectionTicks() { return 400; }
 

@@ -124,5 +124,102 @@ final class Models {
         }
     }
 
+    static final class Nodo extends ParasiteModel {
+        Nodo(ModelPart root) { super(root); }
+        @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
+            var core = root.getChild("core");
+            float pulse = 1 + sin(age * 0.12f) * 0.05f;
+            core.xScale = core.zScale = pulse;
+            core.yScale = 2 - pulse;
+            var heart = core.getChild("heart");
+            float beat = 1 + Math.max(0, sin(age * 0.35f)) * 0.15f;
+            heart.xScale = heart.yScale = heart.zScale = beat;
+            for (int i = 0; i < 6; i++) {
+                var t = core.getChild("tendril" + i);
+                t.yRot = sin(age * 0.05f + i) * 0.3f;
+                t.getChild("tip").xRot = 0.3f + sin(age * 0.09f + i * 1.3f) * 0.5f;
+            }
+        }
+    }
+
+    static final class Alado extends ParasiteModel {
+        Alado(ModelPart root) { super(root); }
+        @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
+            var body = root.getChild("body");
+            body.y = 18 + sin(age * 0.2f) * 1.5f;
+            body.xRot = rad(s.xRot) * 0.5f;
+            float flap = sin(age * 0.7f) * 0.7f;
+            body.getChild("wing_l").zRot = flap;
+            body.getChild("wing_r").zRot = -flap;
+            body.getChild("wing_l").getChild("tip").zRot = flap * 0.6f;
+            body.getChild("wing_r").getChild("tip").zRot = -flap * 0.6f;
+            var tail = body.getChild("tail");
+            tail.xRot = sin(age * 0.15f) * 0.2f;
+            tail.getChild("stinger").xRot = 0.4f + (s.aggressive ? 0.6f : 0);
+        }
+    }
+
+    static final class Emboscador extends ParasiteModel {
+        Emboscador(ModelPart root) { super(root); }
+        @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
+            var body = root.getChild("body");
+            body.yRot = rad(s.yRot) * 0.3f;
+            float open = s.aggressive ? 0.35f + 0.45f * Math.abs(sin(age * 0.5f)) : 0.08f + sin(age * 0.1f) * 0.05f;
+            body.getChild("jaw_top").xRot = -open;
+            body.getChild("jaw_bottom").xRot = open * 0.5f;
+            for (int i = 0; i < 4; i++) {
+                float phase = walk * 1.5f + i * 1.7f;
+                root.getChild("leg_l" + i).yRot = sin(phase) * 0.5f * speed;
+                root.getChild("leg_r" + i).yRot = -sin(phase) * 0.5f * speed;
+            }
+        }
+    }
+
+    static final class Fusionado extends ParasiteModel {
+        Fusionado(ModelPart root) { super(root); }
+        @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
+            var body = root.getChild("body");
+            body.zRot = sin(walk * 0.4f) * 0.1f * speed;
+            body.getChild("head1").yRot = 0.3f + sin(age * 0.05f) * 0.3f;
+            body.getChild("head2").yRot = -0.4f + sin(age * 0.07f + 1) * 0.4f;
+            body.getChild("head3").xRot = -1.2f + sin(age * 0.06f) * 0.2f;
+            float step = cos(walk * 0.6662f) * speed;
+            root.getChild("leg_r").xRot = step;
+            root.getChild("leg_l").xRot = -step;
+            root.getChild("leg_extra").xRot = step * 0.5f;
+            float swing = sin(s.attack * (float) Math.PI);
+            root.getChild("arm_r").xRot = -step * 0.5f - swing * 1.8f;
+            root.getChild("arm_l").xRot = step * 0.5f - swing * 1.8f;
+            root.getChild("arm_extra").xRot = 0.6f + sin(age * 0.2f) * 0.4f;
+        }
+    }
+
+    static final class Reina extends ParasiteModel {
+        Reina(ModelPart root) { super(root); }
+        @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
+            var thorax = root.getChild("thorax");
+            var head = thorax.getChild("head");
+            head.yRot = rad(s.yRot) * 0.7f;
+            head.xRot = rad(s.xRot) * 0.5f;
+            float open = s.aggressive ? 0.3f + 0.3f * Math.abs(sin(age * 0.3f)) : 0.1f;
+            head.getChild("jaw").xRot = open;
+            head.getChild("mandible_l").yRot = 0.4f + open;
+            head.getChild("mandible_r").yRot = -0.4f - open;
+            var abdomen = root.getChild("abdomen");
+            abdomen.xRot = sin(age * 0.05f) * 0.05f;
+            var sac = abdomen.getChild("sac");
+            float pulse = 1 + sin(age * 0.2f) * 0.08f;
+            sac.xScale = sac.yScale = sac.zScale = pulse;
+            float swing = sin(s.attack * (float) Math.PI);
+            thorax.getChild("arm_l").xRot = -0.4f - swing * 1.5f + sin(age * 0.08f) * 0.1f;
+            thorax.getChild("arm_r").xRot = -0.4f - swing * 1.5f + cos(age * 0.08f) * 0.1f;
+            for (int i = 0; i < 3; i++) {
+                float phase = walk * 1.2f + i * 2.1f;
+                root.getChild("leg_l" + i).yRot = sin(phase) * 0.4f * speed;
+                root.getChild("leg_r" + i).yRot = -sin(phase) * 0.4f * speed;
+            }
+        }
+    }
+
     private Models() {}
 }
