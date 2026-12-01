@@ -131,7 +131,7 @@ public class InfectedBoss extends InfectedMob {
             cloud.setRadius(4);
             cloud.setDuration(300);
             cloud.setRadiusPerTick((7 - 4) / 300f);
-            cloud.setCustomParticle(ParticleTypes.DRAGON_BREATH);
+            cloud.setCustomParticle(net.minecraft.core.particles.PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0f));
             cloud.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1));
             cloud.addEffect(new MobEffectInstance(Parasitafilia.CONTAGIO, 600, 2));
             level.addFreshEntity(cloud);
