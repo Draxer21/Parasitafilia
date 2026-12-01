@@ -81,5 +81,18 @@ public final class SelfTest {
         }
     }
 
+    @SubscribeEvent
+    public static void death(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (ticks >= 0 && ticks < 200 && event.getEntity() instanceof InfectedMob m)
+            LOG.info("[Parasitafilia selftest] murió infectado_{}: {} (atacante {})", m.sourceId(), event.getSource().getMsgId(),
+                event.getSource().getEntity() == null ? "-" : event.getSource().getEntity().getType().toString());
+    }
+
+    @SubscribeEvent
+    public static void leave(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
+        if (ticks >= 0 && ticks < 200 && event.getEntity() instanceof InfectedMob m && m.isAlive())
+            LOG.info("[Parasitafilia selftest] salió del mundo infectado_{}: {} en {}", m.sourceId(), m.getRemovalReason(), m.blockPosition());
+    }
+
     private SelfTest() {}
 }
