@@ -21,7 +21,7 @@ public final class VacunaItem extends Item {
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
             player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 600, 0));
             player.getPersistentData().putLong("parasitafilia_inmune", level.getGameTime() + 2400);
-            player.sendSystemMessage(Component.translatable(had ? "item.parasitafilia.vacuna.cured" : "item.parasitafilia.vacuna.used"));
+            player.sendOverlayMessage(Component.translatable(had ? "item.parasitafilia.vacuna.cured" : "item.parasitafilia.vacuna.used"));
             level.playSound(null, player.blockPosition(), SoundEvents.BREWING_STAND_BREW, player.getSoundSource(), 1, 1.4f);
             stack.consume(1, player);
             player.getCooldowns().addCooldown(stack, 100);

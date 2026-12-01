@@ -24,6 +24,15 @@ jobs:
         with:
           name: parasitafilia-jar
           path: build/libs/*.jar
+      - name: Prueba de arranque del servidor
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nlevel-seed=parasitos\n' > run/server.properties
+          (timeout 420 ./gradlew runServer --args="--nogui" > servidor.log 2>&1 || true)
+          echo "---- errores / avisos del mod ----"
+          grep -iE "parasitafilia|exception|error|failed to (load|parse)" servidor.log | grep -viE "^\s+at " | head -60 || true
+          echo "---- arranque ----"
+          grep -E "Done \(" servidor.log && echo "SERVIDOR_OK" || (tail -40 servidor.log; exit 1)
       - name: Diagnóstico de API
         if: always()
         run: bash tools/diag.sh || true
