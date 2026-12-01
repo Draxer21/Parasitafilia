@@ -48,6 +48,9 @@ public final class Zones extends SavedData {
     private final Map<Long, Long> parent = new HashMap<>();
     /** Colmenas congeladas por un administrador. */
     private final Set<Long> frozen = new HashSet<>();
+    /** Tamaño de cada colmena (solo raíces; se reconstruye al cargar). */
+    private final Map<Long, Integer> sizes = new HashMap<>();
+    private boolean sizesDirty = true;
 
     public Zones() {}
 
@@ -98,8 +101,11 @@ public final class Zones extends SavedData {
         if (ra == rb) return;
         long merged = Math.max(points.getOrDefault(ra, 0L), points.getOrDefault(rb, 0L));
         // La raíz de la colmena más grande se conserva
-        if (size(rb) > size(ra)) { long t = ra; ra = rb; rb = t; }
+        int sa = size(ra), sb = size(rb);
+        if (sb > sa) { long t = ra; ra = rb; rb = t; }
         parent.put(rb, ra);
+        sizes.put(ra, sa + sb);
+        sizes.remove(rb);
         points.put(ra, merged);
         points.putIfAbsent(rb, 0L);
         if (frozen.remove(rb)) frozen.add(ra);
@@ -107,9 +113,12 @@ public final class Zones extends SavedData {
     }
 
     public int size(long root) {
-        int n = 0;
-        for (long k : points.keySet()) if (root(k) == root) n++;
-        return n;
+        if (sizesDirty) {
+            sizes.clear();
+            for (long k : points.keySet()) sizes.merge(root(k), 1, Integer::sum);
+            sizesDirty = false;
+        }
+        return sizes.getOrDefault(root, points.containsKey(root) ? 1 : 0);
     }
 
     public long pointsOf(long root) { return points.getOrDefault(root, 0L); }
@@ -122,13 +131,14 @@ public final class Zones extends SavedData {
     public boolean isFrozen(BlockPos pos) { return frozen.contains(root(key(pos))); }
     public void setFrozen(BlockPos pos, boolean value) {
         long r = root(key(pos));
-        points.putIfAbsent(r, 0L);
+        if (points.putIfAbsent(r, 0L) == null) sizesDirty = true;
         if (value) frozen.add(r); else frozen.remove(r);
         setDirty();
     }
 
     // ---- Puntos ----
     public void add(ServerLevel level, BlockPos pos, long amount) {
+        if (!points.containsKey(key(pos))) sizesDirty = true;
         long r = root(key(pos));
         if (frozen.contains(r)) return;
         if (amount > 0) amount = Math.round(amount * Config.get(Config.EVOLUTION_SPEED, 1.0));
@@ -136,6 +146,7 @@ public final class Zones extends SavedData {
     }
 
     public void setPhase(ServerLevel level, BlockPos pos, int phase) {
+        if (!points.containsKey(key(pos))) sizesDirty = true;
         long r = root(key(pos));
         int p = Math.max(0, Math.min(Evolution.MAX_PHASE, phase));
         points.put(r, (long) Evolution.THRESHOLDS[p]);
@@ -179,6 +190,7 @@ public final class Zones extends SavedData {
     /** Un ciclo de presión, fusión y búsqueda (cada ~30 s). */
     public void spread(ServerLevel level) {
         if (points.isEmpty()) return;
+        int cleanBudget = 1;
         double mult = Config.get(Config.ZONE_SPREAD, 1.0);
         // Agrupar regiones por colmena
         Map<Long, List<Long>> groups = new HashMap<>();
@@ -198,12 +210,14 @@ public final class Zones extends SavedData {
                     int q = phaseFor(np);
                     if (q == p && np > 0) { union(r, rn); r = root(r); continue; }
                     if (q > p || frozen.contains(rn)) continue;
-                    // Regiones sanas solo se invaden lentamente desde la fase 3
+                    // Las regiones sanas solo las invade una colmena en fase 5, muy lentamente
                     boolean clean = np <= 0;
-                    if (clean && p < 3) continue;
-                    long gap = Evolution.THRESHOLDS[p] - np;
-                    long push = Math.max(5L * p, (long) (gap * (clean ? 0.01 : 0.06) * mult));
-                    points.put(rn, Math.min(Evolution.THRESHOLDS[p], np + push));
+                    if (clean && (p < 5 || cleanBudget <= 0)) continue;
+                    if (clean) { cleanBudget--; if (!points.containsKey(n)) sizesDirty = true; }
+                    // Empuje proporcional al umbral de la fase (llega en ~25 ciclos; las sanas, en ~125)
+                    long push = clean ? Math.max(1L, (long) (Evolution.THRESHOLDS[1] * 0.05 * mult))
+                        : Math.max(5L * p, (long) (Evolution.THRESHOLDS[p] * 0.04 * mult));
+                    points.put(rn, Math.max(np, Math.min(Evolution.THRESHOLDS[p], np + push)));
                     setDirty();
                     if (points.get(rn) >= Evolution.THRESHOLDS[p]) {
                         union(r, rn);
@@ -237,8 +251,11 @@ public final class Zones extends SavedData {
         long rs = root(step);
         if (rs == r || frozen.contains(rs)) return;
         long sp = pointsOf(rs);
-        long push = Math.max(10L * p, (long) ((Evolution.THRESHOLDS[p] - sp) * 0.05 * mult));
-        points.put(rs, Math.min(Evolution.THRESHOLDS[p], sp + push));
+        // Nunca empuja hacia abajo a una colmena de fase igual o mayor
+        if (phaseFor(sp) >= p) { if (phaseFor(sp) == p) union(r, rs); return; }
+        long push = Math.max(10L * p, (long) (Evolution.THRESHOLDS[p] * 0.03 * mult));
+        if (!points.containsKey(rs)) sizesDirty = true;
+        points.put(rs, Math.max(sp, Math.min(Evolution.THRESHOLDS[p], sp + push)));
         setDirty();
         if (points.get(rs) >= Evolution.THRESHOLDS[p]) union(r, rs);
     }
@@ -258,5 +275,5 @@ public final class Zones extends SavedData {
     public boolean sameHive(int ax, int az, int bx, int bz) { return root(key(ax, az)) == root(key(bx, bz)); }
 
     /** Reinicia todas las zonas (al destruir el Corazón de la colmena). */
-    public void resetAll() { points.clear(); parent.clear(); frozen.clear(); setDirty(); }
+    public void resetAll() { points.clear(); parent.clear(); frozen.clear(); sizes.clear(); sizesDirty = true; setDirty(); }
 }
