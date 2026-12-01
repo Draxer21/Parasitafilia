@@ -45,6 +45,7 @@ public final class Parasitafilia {
         ITEMS.register(bus);
         bus.addListener(Parasitafilia::creative);
         NeoForge.EVENT_BUS.register(InfectionEvents.class);
+        NeoForge.EVENT_BUS.register(SelfTest.class);
     }
 
     public static Identifier id(String path) {

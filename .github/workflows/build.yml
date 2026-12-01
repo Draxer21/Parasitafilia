@@ -30,7 +30,7 @@ jobs:
           printf 'online-mode=false\nlevel-seed=parasitos\n' > run/server.properties
           ./gradlew runServer > servidor.log 2>&1 &
           for i in $(seq 1 80); do grep -q "Done (" servidor.log && break; sleep 5; done
-          sleep 30
+          for i in $(seq 1 30); do grep -q "selftest\] FIN" servidor.log && break; sleep 2; done
           pkill -f devlaunch || true; pkill -f runServer || true; sleep 3
           echo "---- errores / avisos del mod ----"
           grep -iE "parasitafilia|exception|error|failed to (load|parse)" servidor.log | grep -viE "^\s+at " | head -60 || true
