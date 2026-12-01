@@ -1,33 +1,10 @@
-VillagerProfession|public|static
-PoiType|public
-PoiTypes|static|register
-WrittenBookContent|public
-Filterable|public static
+Block|entityInside|spawnAfterBreak|getCollisionShape|getShape
 RegisterGuiLayersEvent|public
 VanillaGuiLayers|CAMERA|EFFECT|VIGNETTE
 GuiLayer|public
-GuiGraphics|fill\(|public void fill
-GuiGraphicsExtractor|fill
-DeltaTracker|public
-Block|entityInside|stepOn|spawnAfterBreak|getCollisionShape|playerWillDestroy
-InsideBlockEffectApplier|public
 ViewportEvent\$ComputeFogColor|public
-ViewportEvent\$RenderFog|public
-GameRules|KEEP_INVENTORY|RULE_KEEP|public .* get
-VillagerTradesEvent|public
-ItemListing|public
-MerchantOffer|public net
-ItemCost|public
-RandomizableContainer|static
-AdvancementHolder|public
-PlayerAdvancements|award
-ServerAdvancementManager|get
-Attributes|SCALE
 LivingIncomingDamageEvent|public
 LivingEntityUseItemEvent\$Finish|public
-PlayerInteractEvent\$EntityInteract|public
-FeaturePlaceContext|public
 WorldGenLevel|addFreshEntity|getLevel
-LocalPlayer|public .*Effect
-SoundEvent|createVariableRangeEvent|public static
-ClientTickEvent\$Post|public
+LevelAccessor|addFreshEntity
+ServerLevelAccessor|addFreshEntity|getLevel
