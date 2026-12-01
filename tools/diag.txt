@@ -1,0 +1,13 @@
+Player|message|overlay|sendSystem
+ServerPlayer|sendSystemMessage|overlay
+ItemParticleOption|ItemParticleOption\(
+SoundEvents|WOLF|ZOMBIE_VILLAGER
+Witch|
+AbstractIllager|
+AbstractVillager|
+IronGolem|
+Animal|
+Zombie|
+ArmorStand|
+SavedDataType|SavedDataType\(
+Commands|hasPermission|LEVEL_

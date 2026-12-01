@@ -24,14 +24,6 @@ jobs:
         with:
           name: parasitafilia-jar
           path: build/libs/*.jar
-      - name: Índice de clases de Minecraft (diagnóstico)
+      - name: Diagnóstico de API
         if: always()
-        run: |
-          for j in $(find build/moddev ~/.gradle/caches -name '*.jar' 2>/dev/null | grep -iE 'neoforge.*(merged|minecraft|-sources)?\.jar$' | head -5); do echo "## $j"; unzip -Z1 "$j" | grep -E '^net/minecraft/.*\.class$' | grep -v '\$' ; done > clases.txt || true
-          wc -l clases.txt
-      - name: Subir índice
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: clases-minecraft
-          path: clases.txt
+        run: bash tools/diag.sh || true
