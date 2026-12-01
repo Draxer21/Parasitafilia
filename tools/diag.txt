@@ -1,26 +1,15 @@
-EntityRenderDispatcher|extract|submit|getRenderer|render
-EntityRenderer|public|protected
-LivingEntityRenderer|getModel|submit|extract|getTexture|Layer
-RenderLayer|submit|Layer\(
-SubmitNodeCollector|submit
-OrderedSubmitNodeCollector|submit
-RenderTypes|entityTranslucent|entityCutout|eyes|static
-RenderType|entityTranslucent|entityCutout
-EnderDragon|flap|flight|History|public .*;$
-DragonFlightHistory|public
-LivingEntity|calculateEntityAnimation|walkAnimation|swing|attackAnim|yBodyRot|yHeadRot
-WalkAnimationState|public
-EntityType|LootTable|getDimensions|getCategory|create\(
-Entity|setOldPos|getDefaultLootTable|setPosRaw|tickCount
-Mob|getDefaultLootTable|dropCustom|setNoAi|FlyingMoveControl|getLootTable
-SpawnEggItem|public
-EntityRenderState|public
-LivingEntityRenderState|public
-ServerBossEvent|public
-WitherBoss|public
-AreaEffectCloud|public
-FlyingPathNavigation|public
-AmphibiousPathNavigation|public
-FlyingMoveControl|public
-PowerableMob|
-CameraRenderState|public
+EntityType|public static final net.minecraft.world.entity.EntityType<
+EntityType\$Builder|public
+AttributeSupplier|public
+BaseRenderState|public
+ContextKey|public
+EntityRenderersEvent\$AddLayers|public
+RenderLayer|getParentModel
+LivingEntityRenderer|getOverlayCoords|static
+Entity|public double xo|xRotO|yRotO|startSeenByPlayer|noPhysics|public boolean
+LivingEntity|hurtTime|deathTime|randomTeleport|canBreatheUnderwater|causeFallDamage|public int
+Mob|setAggressive|lootTable|DeathLootTable|setPersistence
+Level|explode\(
+DefaultAttributes|public
+EntityDimensions|public
+ModelPart|public
