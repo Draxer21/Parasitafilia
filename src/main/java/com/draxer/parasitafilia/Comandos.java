@@ -50,15 +50,14 @@ public final class Comandos {
         var nodes = level.getEntitiesOfClass(Nodo.class, new AABB(pos).inflate(160));
         if (!nodes.isEmpty()) {
             out.append(Component.literal("\n")).append(Component.translatable("parasitafilia.map.nodes").withStyle(ChatFormatting.LIGHT_PURPLE));
-            nodes.stream().sorted((a, b) -> Double.compare(a.distanceToSqr(pos.getCenter()), b.distanceToSqr(pos.getCenter()))).limit(4).forEach(n ->
-                out.append(Component.literal("\n  " + n.blockPosition().toShortString() + " (" + (int) Math.sqrt(n.distanceToSqr(pos.getCenter())) + "m)")));
+            nodes.stream().sorted((a, b) -> Double.compare(a.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)), b.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)))).limit(4).forEach(n ->
+                out.append(Component.literal("\n  " + n.blockPosition().toShortString() + " (" + (int) Math.sqrt(n.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos))) + "m)")));
         }
         return out;
     }
 
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
-        var op = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
         event.getDispatcher().register(Commands.literal("parasitafilia")
             .then(Commands.literal("fase")
                 .executes(ctx -> {
@@ -66,7 +65,7 @@ public final class Comandos {
                     src.sendSuccess(() -> status(src.getLevel(), here(src)), false);
                     return Evolution.phaseAt(src.getLevel(), here(src));
                 })
-                .then(Commands.argument("fase", IntegerArgumentType.integer(0, Evolution.MAX_PHASE)).requires(op)
+                .then(Commands.argument("fase", IntegerArgumentType.integer(0, Evolution.MAX_PHASE)).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                     .executes(ctx -> {
                         int phase = IntegerArgumentType.getInteger(ctx, "fase");
                         var src = ctx.getSource();
@@ -74,12 +73,12 @@ public final class Comandos {
                         else Evolution.get(src.getLevel()).setPhase(src.getServer(), phase);
                         return phase;
                     }))
-                .then(Commands.literal("global").requires(op).then(Commands.argument("fase", IntegerArgumentType.integer(0, Evolution.MAX_PHASE))
+                .then(Commands.literal("global").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.argument("fase", IntegerArgumentType.integer(0, Evolution.MAX_PHASE))
                     .executes(ctx -> {
                         Evolution.get(ctx.getSource().getServer()).setPhase(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "fase"));
                         return 1;
                     }))))
-            .then(Commands.literal("puntos").requires(op)
+            .then(Commands.literal("puntos").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("cantidad", IntegerArgumentType.integer(-100000, 100000)).executes(ctx -> {
                     var src = ctx.getSource();
                     Evolution.addAt(src.getLevel(), here(src), IntegerArgumentType.getInteger(ctx, "cantidad"));
@@ -129,12 +128,12 @@ public final class Comandos {
                     ctx.getSource().sendSuccess(() -> msg, false);
                     return 1;
                 })
-                .then(Commands.literal("reiniciar").requires(op).executes(ctx -> {
+                .then(Commands.literal("reiniciar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
                     Evolution.get(ctx.getSource().getServer()).resetAdaptation();
                     return 1;
                 })))
             // ---- Administración ----
-            .then(Commands.literal("limpiar").requires(op)
+            .then(Commands.literal("limpiar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("biomasa").then(Commands.argument("radio", IntegerArgumentType.integer(1, 128)).executes(ctx -> {
                     var src = ctx.getSource();
                     int r = IntegerArgumentType.getInteger(ctx, "radio");
@@ -151,10 +150,10 @@ public final class Comandos {
                     int r = IntegerArgumentType.getInteger(ctx, "radio");
                     var list = src.getLevel().getEntitiesOfClass(Parasite.class, new AABB(here(src)).inflate(r));
                     list.forEach(p -> p.discard());
-                    src.sendSuccess(() -> Component.translatable("parasitafilia.admin.parasites", list.size()), true);
+                    src.sendSuccess(() -> Component.translatable("parasitafilia.admin.parasites", new Object[]{list.size()}), true);
                     return list.size();
                 }))))
-            .then(Commands.literal("colmena").requires(op)
+            .then(Commands.literal("colmena").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("desactivar").executes(ctx -> freeze(ctx.getSource(), true)))
                 .then(Commands.literal("activar").executes(ctx -> freeze(ctx.getSource(), false))))
             .then(Commands.literal("guia").executes(ctx -> {

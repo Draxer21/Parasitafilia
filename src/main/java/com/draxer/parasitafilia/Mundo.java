@@ -117,7 +117,7 @@ public final class Mundo {
         double a = level.getRandom().nextDouble() * Math.PI * 2;
         BlockPos column = player.blockPosition().offset((int) (Math.cos(a) * 18), 0, (int) (Math.sin(a) * 18));
         BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-        for (EntityType<?> type : new EntityType<?>[]{EntityType.VILLAGER, EntityType.VILLAGER, EntityType.WANDERING_TRADER}) {
+        for (EntityType<?> type : new EntityType<?>[]{net.minecraft.world.entity.EntityTypes.VILLAGER, net.minecraft.world.entity.EntityTypes.VILLAGER, net.minecraft.world.entity.EntityTypes.WANDERING_TRADER}) {
             var e = type.spawn(level, pos, EntitySpawnReason.EVENT);
             if (e instanceof net.minecraft.world.entity.LivingEntity l) {
                 l.addEffect(new MobEffectInstance(Parasitafilia.CONTAGIO, 3600, 1));

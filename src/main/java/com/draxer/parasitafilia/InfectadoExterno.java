@@ -32,7 +32,7 @@ public class InfectadoExterno extends InfectedMob {
 
     @Override public EntityType<?> sourceType() {
         var id = Identifier.tryParse(entityData.get(SOURCE));
-        return id == null ? EntityType.ZOMBIE : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(EntityType.ZOMBIE);
+        return id == null ? net.minecraft.world.entity.EntityTypes.ZOMBIE : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(net.minecraft.world.entity.EntityTypes.ZOMBIE);
     }
 
     @Override public EntityDimensions getDefaultDimensions(Pose pose) {

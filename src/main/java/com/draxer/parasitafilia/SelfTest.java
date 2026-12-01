@@ -68,7 +68,7 @@ public final class SelfTest {
         // Infectado de "otro mod" (simulado con una vaca)
         var ext = ParasiteEntities.INFECTADO_EXTERNO.get().create(level, EntitySpawnReason.COMMAND);
         if (ext != null) {
-            ext.setSource(net.minecraft.world.entity.EntityType.COW);
+            ext.setSource(net.minecraft.world.entity.EntityTypes.COW);
             ext.snapTo(origin.getX() + 30, origin.getY() + 2, origin.getZ() + 30, 0, 0);
             level.addFreshEntity(ext);
         }
