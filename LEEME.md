@@ -31,6 +31,9 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
 - **Rastrero** (fase 0; desde la 2 monta caballos, arañas, cerdos... y los controla), **Asimilado**, **Emboscador** (1),
   **Escupidor**, **Alado** (2), **Bruto**, **Fusionado** (3).
 - **Mutaciones individuales**: blindado, veloz, regenerador, explosivo, venenoso, gigante y **comandante**.
+- **Fusión animada**: 3–5 infectados juntos (fase 3+) se detienen, tiemblan y son arrastrados por hilos de carne hacia
+  un **capullo** que late cada vez más rápido; al eclosionar, el **Fusionado** emerge creciendo y ruge (hereda vida y mutaciones).
+  Mata el capullo antes de que eclosione para frustrar la fusión. El **Leviatán** nace igual, de 6+ infectados marinos.
 - **Nodos de colmena**: echan raíces sobre la biomasa (fase 2+), crecen, generan parásitos y dan evolución. Destrúyelos.
 - **Jefes**: la **Reina** (nace de un nodo maduro en fase 5), el **Leviatán** (fusión de infectados marinos, fase 4+),
   el **Gusano gigante** (excava bajo los jugadores, fase 4+), el Wither y el Dragón infectados, y el **Corazón de la colmena**.
