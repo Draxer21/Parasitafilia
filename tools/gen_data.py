@@ -373,7 +373,7 @@ def adv(name, parent, icon, criteria, frame='task', hidden=False):
     else: a['display']['background'] = 'minecraft:block/black_concrete'
     w(f'{D}/{ADV}/{name}.json', a)
 def killed(entity): return {'k': {'trigger': 'minecraft:player_killed_entity', 'conditions': {'entity': [{'condition': 'minecraft:entity_properties',
-    'entity': 'this', 'predicate': {'type': f'{M}:{entity}'}}]}}}
+    'entity': 'this', 'predicate': {'minecraft:entity_type': f'{M}:{entity}'}}]}}}
 def has_item(item): return {'k': {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': item}]}}}
 IMPOSSIBLE = {'trigger': {'trigger': 'minecraft:impossible'}}
 adv('raiz', None, f'{M}:carne_parasitaria', has_item(f'{M}:carne_parasitaria'))

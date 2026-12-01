@@ -23,7 +23,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "type": "parasitafilia:infectado_wither"
+              "minecraft:entity_type": "parasitafilia:infectado_wither"
             }
           }
         ]
