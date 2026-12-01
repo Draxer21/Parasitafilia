@@ -1,2 +1,2 @@
-EntityType|public static final net.minecraft.world.entity.EntityType<
-MobCategory|public static final
+EntityType| COW;| ZOMBIE;
+EntityTypes|public static final
