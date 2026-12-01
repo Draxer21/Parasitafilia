@@ -37,8 +37,9 @@ public final class SelfTest {
                 level.setChunkForced((origin.getX() >> 4) + cx, (origin.getZ() >> 4) + cz, true);
         int i = 0;
         for (var entry : ParasiteEntities.INFECTED.entrySet()) {
-            BlockPos pos = origin.offset((i % 10) * 6 - 30, 2, (i / 10) * 6 - 30);
-            level.getChunkAt(pos);
+            BlockPos column = origin.offset((i % 10) * 6 - 30, 0, (i / 10) * 6 - 30);
+            level.getChunkAt(column);
+            BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).above();
             try {
                 var mob = entry.getValue().get().spawn(level, pos, EntitySpawnReason.COMMAND);
                 if (mob != null) spawned++;
