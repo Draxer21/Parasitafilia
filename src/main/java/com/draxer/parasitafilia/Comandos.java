@@ -33,20 +33,27 @@ public final class Comandos {
     }
 
     /** Mapa de texto 11×11 zonas alrededor de una posición, con la fase de cada una. */
+    private static long key2(int x, int z) { return ((long) x << 32) | (z & 0xffffffffL); }
+
     public static MutableComponent map(ServerLevel level, BlockPos pos) {
         var z = Zones.get(level);
         int cx = Zones.rx(pos), cz = Zones.rz(pos);
         ChatFormatting[] colors = {ChatFormatting.DARK_GRAY, ChatFormatting.GREEN, ChatFormatting.YELLOW, ChatFormatting.GOLD,
             ChatFormatting.RED, ChatFormatting.DARK_RED};
         MutableComponent out = Component.translatable("parasitafilia.map.title", Zones.regionBlocks()).withStyle(ChatFormatting.GOLD);
+        var hordes = new java.util.HashSet<Long>();
+        for (long[] h : Hordas.get(level).positions())
+            hordes.add(key2(Zones.rx(BlockPos.containing(h[0], 64, h[1])), Zones.rz(BlockPos.containing(h[0], 64, h[1]))));
         for (int dz = -5; dz <= 5; dz++) {
             out.append(Component.literal("\n"));
             for (int dx = -5; dx <= 5; dx++) {
                 int p = Evolution.zonesEnabled() ? z.phaseOfRegion(cx + dx, cz + dz) : Evolution.get(level).phase();
-                String glyph = dx == 0 && dz == 0 ? "◉" : p == 0 ? "·" : String.valueOf(p);
-                out.append(Component.literal(glyph + " ").withStyle(dx == 0 && dz == 0 ? ChatFormatting.AQUA : colors[p]));
+                boolean horde = hordes.contains(key2(cx + dx, cz + dz));
+                String glyph = dx == 0 && dz == 0 ? "◉" : horde ? "H" : p == 0 ? "·" : String.valueOf(p);
+                out.append(Component.literal(glyph + " ").withStyle(dx == 0 && dz == 0 ? ChatFormatting.AQUA : horde ? ChatFormatting.LIGHT_PURPLE : colors[p]));
             }
         }
+        if (!hordes.isEmpty()) out.append(Component.literal("\n")).append(Component.translatable("parasitafilia.map.hordes").withStyle(ChatFormatting.LIGHT_PURPLE));
         var nodes = level.getEntitiesOfClass(Nodo.class, new AABB(pos).inflate(160));
         if (!nodes.isEmpty()) {
             out.append(Component.literal("\n")).append(Component.translatable("parasitafilia.map.nodes").withStyle(ChatFormatting.LIGHT_PURPLE));

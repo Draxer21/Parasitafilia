@@ -58,6 +58,13 @@ public class Asimilado extends Parasite {
     @Override protected boolean canMutate() { return !isBeast(); }
     @Override protected boolean canRoot() { return true; }
 
+    /** Forma pura: salta sobre su presa y se regenera. */
+    @Override protected void pureAbility(net.minecraft.server.level.ServerLevel level, LivingEntity target) {
+        var dir = target.position().subtract(position()).normalize();
+        setDeltaMovement(dir.x * 0.9, 0.55, dir.z * 0.9);
+        heal(6);
+    }
+
     // ---- Doble de jugador (solo cliente) ----
     public @Nullable Mannequin renderDummy;
     private boolean dummyTickFails;

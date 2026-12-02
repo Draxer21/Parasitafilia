@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "parasitafilia:carne_parasitaria"
+  ],
+  "result": {
+    "id": "parasitafilia:diario_brote"
+  }
+}

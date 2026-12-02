@@ -70,5 +70,37 @@
       "parasitafilia:reina_rugido_2"
     ],
     "subtitle": "subtitles.parasitafilia.reina.rugido"
+  },
+  "musica.calma": {
+    "sounds": [
+      {
+        "name": "parasitafilia:musica_calma",
+        "stream": true
+      }
+    ]
+  },
+  "musica.tension": {
+    "sounds": [
+      {
+        "name": "parasitafilia:musica_tension",
+        "stream": true
+      }
+    ]
+  },
+  "musica.combate": {
+    "sounds": [
+      {
+        "name": "parasitafilia:musica_combate",
+        "stream": true
+      }
+    ]
+  },
+  "musica.luna_sangre": {
+    "sounds": [
+      {
+        "name": "parasitafilia:musica_luna_sangre",
+        "stream": true
+      }
+    ]
   }
 }

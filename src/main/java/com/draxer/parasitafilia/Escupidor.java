@@ -23,6 +23,11 @@ public class Escupidor extends Parasite implements RangedAttackMob {
 
     @Override public void performRangedAttack(LivingEntity target, float power) { spit(this, target, 1.3f); }
 
+    /** Forma pura: ráfaga de cuatro escupitajos. */
+    @Override protected void pureAbility(ServerLevel level, LivingEntity target) {
+        for (int i = 0; i < 4; i++) spit(this, target, 1.2f + i * 0.15f);
+    }
+
     /** Dispara ácido parasitario desde {@code shooter} hacia {@code target}. */
     public static void spit(Parasite shooter, LivingEntity target, float speed) {
         if (!(shooter.level() instanceof ServerLevel server)) return;

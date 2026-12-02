@@ -19,6 +19,11 @@ public final class QuitinaArmor {
         return stack.is(Parasitafilia.ESPADA_QUITINA.get()) || stack.is(Parasitafilia.HACHA_QUITINA.get());
     }
 
+    public static boolean isChitin(ItemStack stack) {
+        return stack.is(Parasitafilia.CASCO_QUITINA.get()) || stack.is(Parasitafilia.PETO_QUITINA.get())
+            || stack.is(Parasitafilia.GREBAS_QUITINA.get()) || stack.is(Parasitafilia.BOTAS_QUITINA.get());
+    }
+
     private static boolean is(ItemStack stack, net.minecraft.world.item.Item item) { return stack.is(item); }
 
     private QuitinaArmor() {}

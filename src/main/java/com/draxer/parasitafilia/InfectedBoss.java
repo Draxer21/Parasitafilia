@@ -43,6 +43,9 @@ public class InfectedBoss extends InfectedMob {
         bossBar.setDarkenScreen(true).setPlayBossMusic(true).setCreateWorldFog(isDragon());
     }
 
+    @Override protected boolean canEvolve() { return false; }
+    @Override protected boolean hasIntro() { return true; }
+
     public boolean isDragon() { return "ender_dragon".equals(sourceId()); }
 
     @Override public boolean removeWhenFarAway(double distance) { return false; }

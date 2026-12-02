@@ -622,3 +622,155 @@ for f, name, forming in (('es_cl', 'Capullo de fusión', 'Los infectados del mar
     w(path, data)
 w(f'{D}/loot_table/entities/capullo_fusion.json', {'type': 'minecraft:entity', 'pools': [drop(f'{M}:carne_parasitaria', 2, 5), drop(f'{M}:muestra_parasitaria', 1, 2)]})
 print('capullo datos ok')
+
+# ===================== 0.6.0 =====================
+NEW6 = ['frasco_captura', 'frasco_rastrero', 'neutralizador_olor', 'escaner_campo', 'diario_brote', 'excavador_spawn_egg', 'recolector_spawn_egg']
+for it in NEW6:
+    w(f'{A}/items/{it}.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:item/{it}'}})
+    w(f'{A}/models/item/{it}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/{it}'}})
+# Dispersor atmosférico
+w(f'{A}/blockstates/dispersor.json', {'variants': {f'activo={a},carga={c}': {'model': f'{M}:block/dispersor' + ('_on' if a == 'true' else '')}
+    for a in ('true', 'false') for c in range(9)}})
+for n, top in (('dispersor', 'dispersor_top'), ('dispersor_on', 'dispersor_top_on')):
+    w(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+        'top': f'{M}:block/{top}', 'bottom': f'{M}:block/dispersor_top', 'side': f'{M}:block/dispersor_side'}})
+simple_block('dispersor')
+w(f'{D}/tags/block/mineable/pickaxe.json', {'values': [f'{M}:sensor_infeccion', f'{M}:purificador', f'{M}:torreta',
+    f'{M}:muro_contencion', f'{M}:trampa_acido', f'{M}:dispersor']})
+# Botín
+w(f'{D}/loot_table/entities/excavador.json', {'type': 'minecraft:entity', 'pools': [drop(f'{M}:quitina', 2, 4), drop('minecraft:cobblestone', 1, 4), drop(f'{M}:nucleo_evolutivo', 1, 1, 0.12)]})
+w(f'{D}/loot_table/entities/recolector.json', {'type': 'minecraft:entity', 'pools': [drop(f'{M}:carne_parasitaria', 0, 2), drop('minecraft:emerald', 0, 1, 0.3)]})
+# Recetas
+shaped('frasco_captura', [' W ', 'GQG', ' G '], {'W': '#minecraft:planks', 'G': 'minecraft:glass', 'Q': f'{M}:quitina'}, f'{M}:frasco_captura', 2, 'misc')
+w(f'{D}/recipe/neutralizador_olor.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+    'ingredients': ['minecraft:glass_bottle', f'{M}:glandula_acida', 'minecraft:charcoal', 'minecraft:dried_kelp'],
+    'result': {'id': f'{M}:neutralizador_olor', 'count': 2}})
+shaped('escaner_campo', ['ICI', 'GNG', 'IRI'], {'I': 'minecraft:iron_ingot', 'C': 'minecraft:copper_ingot', 'G': 'minecraft:glass_pane',
+    'N': f'{M}:nucleo_evolutivo', 'R': 'minecraft:redstone'}, f'{M}:escaner_campo', 1, 'equipment')
+w(f'{D}/recipe/diario_brote.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+    'ingredients': ['minecraft:book', f'{M}:carne_parasitaria'], 'result': {'id': f'{M}:diario_brote'}})
+shaped('dispersor', ['INI', 'IPI', 'DDD'], {'I': 'minecraft:iron_block', 'N': f'{M}:nucleo_evolutivo', 'P': f'{M}:purificador',
+    'D': 'minecraft:diamond_block'}, f'{M}:dispersor', 1, 'building')
+# Aparición
+spawns('parasitos_06', '#minecraft:is_overworld', [('excavador', 4, 1, 1), ('recolector', 8, 1, 2)])
+# Bioma infectado (solo lo aplica la colmena en fase 3+ sobre chunks existentes)
+w(f'{D}/worldgen/biome/infectado.json', {
+    'attributes': {
+        'minecraft:audio/ambient_sounds': {'additions': {'sound': f'{M}:colmena.susurro', 'tick_chance': 0.002}},
+        'minecraft:visual/ambient_particles': [{'particle': {'type': 'minecraft:crimson_spore'}, 'probability': 0.006}],
+        'minecraft:visual/fog_color': '#6a2a34', 'minecraft:visual/sky_color': '#8a4a58'},
+    'carvers': [], 'downfall': 0.6, 'effects': {'water_color': '#7a1f3d', 'grass_color': '#6e3a3a', 'foliage_color': '#5a2a30'},
+    'features': [[] for _ in range(11)], 'has_precipitation': True, 'spawn_costs': {},
+    'spawners': {'ambient': [], 'axolotls': [], 'creature': [], 'misc': [], 'underground_water_creature': [], 'water_ambient': [], 'water_creature': [],
+        'monster': [{'type': f'{M}:rastrero', 'weight': 40, 'minCount': 2, 'maxCount': 4},
+                    {'type': f'{M}:infectado_zombie', 'weight': 30, 'minCount': 1, 'maxCount': 3},
+                    {'type': f'{M}:emboscador', 'weight': 15, 'minCount': 1, 'maxCount': 2},
+                    {'type': f'{M}:escupidor', 'weight': 15, 'minCount': 1, 'maxCount': 2},
+                    {'type': f'{M}:recolector', 'weight': 8, 'minCount': 1, 'maxCount': 2},
+                    {'type': f'{M}:excavador', 'weight': 5, 'minCount': 1, 'maxCount': 1},
+                    {'type': f'{M}:bruto', 'weight': 4, 'minCount': 1, 'maxCount': 1}]},
+    'temperature': 0.8})
+adv('cura', 'investigador', f'{M}:dispersor', IMPOSSIBLE, 'challenge')
+
+ES6 = {
+    'entity.parasitafilia.excavador': 'Excavador', 'entity.parasitafilia.recolector': 'Recolector',
+    'item.parasitafilia.excavador_spawn_egg': 'Huevo de excavador', 'item.parasitafilia.recolector_spawn_egg': 'Huevo de recolector',
+    'item.parasitafilia.frasco_captura': 'Frasco de captura', 'item.parasitafilia.frasco_rastrero': 'Frasco con rastrero',
+    'item.parasitafilia.neutralizador_olor': 'Neutralizador de olor', 'item.parasitafilia.escaner_campo': 'Escáner de campo',
+    'item.parasitafilia.diario_brote': 'Diario del brote', 'block.parasitafilia.dispersor': 'Dispersor atmosférico',
+    'effect.parasitafilia.sin_olor': 'Sin olor',
+    'parasitafilia.evo.0': 'Primitivo', 'parasitafilia.evo.1': 'Adaptado', 'parasitafilia.evo.2': 'Puro',
+    'parasitafilia.evo_name.1': '%s adaptado', 'parasitafilia.evo_name.2': '%s puro',
+    'parasitafilia.hud.phase': '☣ Fase %s', 'parasitafilia.hud.blood_moon': '☾ Luna de sangre', 'parasitafilia.hud.acid_rain': '☂ Lluvia ácida',
+    'parasitafilia.zone.clean': 'Zona limpia', 'parasitafilia.zone.enter': 'Zona infectada',
+    'parasitafilia.zone.enter.sub': 'Fase %s · %s · %s · %s regiones',
+    'parasitafilia.trend.up': 'creciendo', 'parasitafilia.trend.down': 'retrocediendo', 'parasitafilia.trend.flat': 'estable',
+    'parasitafilia.bloodmoon.title': 'Luna de sangre', 'parasitafilia.bloodmoon.sub': 'La colmena despierta. No duermas esta noche.',
+    'parasitafilia.bloodmoon.end': 'La luna de sangre se desvanece...',
+    'parasitafilia.acidrain.burn': 'La lluvia ácida te quema. Un casco de quitina te protegería.',
+    'parasitafilia.village.fallen': '☣ Una aldea cayó ante la colmena cerca de %s, %s',
+    'parasitafilia.siege.warn.title': 'Asedio inminente', 'parasitafilia.siege.warn.sub': 'La colmena va hacia tu base (%s, %s)',
+    'parasitafilia.siege.start.title': '¡ASEDIO!', 'parasitafilia.siege.start.sub': 'Defiende tu base',
+    'parasitafilia.siege.wave': 'Oleada %s de 3', 'parasitafilia.siege.commander': 'Comandante de asedio',
+    'parasitafilia.siege.broken': '¡El comandante cayó! El asedio se rompe.', 'parasitafilia.siege.survived': 'Sobreviviste al asedio.',
+    'parasitafilia.siege.missed': '☣ No estabas en tu base: la colmena la sembró de biomasa (%s, %s)',
+    'parasitafilia.horde.near': '☣ Una horda migratoria pasa cerca: %s, %s', 'parasitafilia.horde.destroyed': 'La horda fue destruida.',
+    'parasitafilia.jar.too_strong': 'Está demasiado sano para atraparlo: hiérelo primero.',
+    'parasitafilia.jar.shakes': 'El frasco se agita... (%s parásitos cerca)',
+    'parasitafilia.scanner.header': '— Escáner de campo —', 'parasitafilia.scanner.health': 'Vida: %s / %s',
+    'parasitafilia.scanner.stage': 'Etapa: %s', 'parasitafilia.scanner.mutations': 'Mutaciones: %s',
+    'parasitafilia.scanner.none_mut': 'ninguna', 'parasitafilia.scanner.none': 'Nada que escanear.',
+    'parasitafilia.market.need': 'El aldeano quiere %s carnes parasitarias.',
+    'parasitafilia.map.hordes': 'H = horda migratoria',
+    'parasitafilia.dispersor.research': 'Necesitas investigación nivel 4 para cargarlo.',
+    'parasitafilia.dispersor.charge': 'Carga: %s / 8 (núcleos +1, vacunas III +2)',
+    'parasitafilia.dispersor.start': '☁ El dispersor atmosférico libera la vacuna. Protégelo 2 minutos.',
+    'parasitafilia.dispersor.done': '✦ La vacuna se esparció: esta colmena ha sido curada.',
+    'parasitafilia.diary.title': 'DIARIO DEL BROTE', 'parasitafilia.diary.empty': 'Todavía no hay nada que contar.',
+    'parasitafilia.diary.day': 'Día %s:', 'parasitafilia.diary.phase': 'una colmena llegó a fase %s en %s, %s.',
+    'parasitafilia.diary.bloodmoon': 'luna de sangre.', 'parasitafilia.diary.village': 'cayó la aldea de %s, %s.',
+    'parasitafilia.diary.siege': 'asedio a la base de %s (%s, %s).', 'parasitafilia.diary.siege_won': '%s rompió un asedio.',
+    'parasitafilia.diary.horde_arrived': 'una horda llegó a la colmena de %s, %s.', 'parasitafilia.diary.horde_destroyed': 'una horda fue destruida.',
+    'parasitafilia.diary.cure': 'el dispersor curó la colmena de %s, %s.',
+    'parasitafilia.intro.reina': 'La madre de la colmena', 'parasitafilia.intro.gusano': 'El que se arrastra bajo tus pies',
+    'parasitafilia.intro.leviatan': 'La pesadilla de las profundidades', 'parasitafilia.intro.corazon_colmena': 'Todo late por él',
+    'parasitafilia.intro.infectado_wither': 'Ni la muerte lo detuvo', 'parasitafilia.intro.infectado_ender_dragon': 'La colmena alcanzó el cielo del End',
+    'parasitafilia.intro.bruto': 'Comandante de asedio',
+    'subtitles.parasitafilia.musica': 'Música',
+    'advancements.parasitafilia.cura.title': 'Vacuna atmosférica', 'advancements.parasitafilia.cura.description': 'Cura una colmena entera con el dispersor.',
+    'parasitafilia.weakness.excavador': 'Debilidad: muros de contención y obsidiana lo frenan. Lento al cavar.',
+    'parasitafilia.weakness.recolector': 'Debilidad: huye de ti. Mátalo antes de que llegue al nodo y recupera lo robado.',
+}
+EN6 = {
+    'entity.parasitafilia.excavador': 'Digger', 'entity.parasitafilia.recolector': 'Gatherer',
+    'item.parasitafilia.excavador_spawn_egg': 'Digger Spawn Egg', 'item.parasitafilia.recolector_spawn_egg': 'Gatherer Spawn Egg',
+    'item.parasitafilia.frasco_captura': 'Capture Jar', 'item.parasitafilia.frasco_rastrero': 'Jar with Crawler',
+    'item.parasitafilia.neutralizador_olor': 'Scent Neutralizer', 'item.parasitafilia.escaner_campo': 'Field Scanner',
+    'item.parasitafilia.diario_brote': 'Outbreak Journal', 'block.parasitafilia.dispersor': 'Atmospheric Disperser',
+    'effect.parasitafilia.sin_olor': 'Scentless',
+    'parasitafilia.evo.0': 'Primitive', 'parasitafilia.evo.1': 'Adapted', 'parasitafilia.evo.2': 'Pure',
+    'parasitafilia.evo_name.1': 'Adapted %s', 'parasitafilia.evo_name.2': 'Pure %s',
+    'parasitafilia.hud.phase': '☣ Phase %s', 'parasitafilia.hud.blood_moon': '☾ Blood Moon', 'parasitafilia.hud.acid_rain': '☂ Acid Rain',
+    'parasitafilia.zone.clean': 'Clean zone', 'parasitafilia.zone.enter': 'Infected zone',
+    'parasitafilia.zone.enter.sub': 'Phase %s · %s · %s · %s regions',
+    'parasitafilia.trend.up': 'growing', 'parasitafilia.trend.down': 'receding', 'parasitafilia.trend.flat': 'stable',
+    'parasitafilia.bloodmoon.title': 'Blood Moon', 'parasitafilia.bloodmoon.sub': 'The hive awakens. Do not sleep tonight.',
+    'parasitafilia.bloodmoon.end': 'The blood moon fades...',
+    'parasitafilia.acidrain.burn': 'The acid rain burns you. A chitin helmet would protect you.',
+    'parasitafilia.village.fallen': '☣ A village fell to the hive near %s, %s',
+    'parasitafilia.siege.warn.title': 'Siege incoming', 'parasitafilia.siege.warn.sub': 'The hive is heading for your base (%s, %s)',
+    'parasitafilia.siege.start.title': 'SIEGE!', 'parasitafilia.siege.start.sub': 'Defend your base',
+    'parasitafilia.siege.wave': 'Wave %s of 3', 'parasitafilia.siege.commander': 'Siege Commander',
+    'parasitafilia.siege.broken': 'The commander fell! The siege breaks.', 'parasitafilia.siege.survived': 'You survived the siege.',
+    'parasitafilia.siege.missed': '☣ You were away: the hive seeded your base with biomass (%s, %s)',
+    'parasitafilia.horde.near': '☣ A migrating horde passes nearby: %s, %s', 'parasitafilia.horde.destroyed': 'The horde was destroyed.',
+    'parasitafilia.jar.too_strong': 'It is too healthy to catch: wound it first.',
+    'parasitafilia.jar.shakes': 'The jar rattles... (%s parasites nearby)',
+    'parasitafilia.scanner.header': '— Field Scanner —', 'parasitafilia.scanner.health': 'Health: %s / %s',
+    'parasitafilia.scanner.stage': 'Stage: %s', 'parasitafilia.scanner.mutations': 'Mutations: %s',
+    'parasitafilia.scanner.none_mut': 'none', 'parasitafilia.scanner.none': 'Nothing to scan.',
+    'parasitafilia.market.need': 'The villager wants %s parasitic flesh.',
+    'parasitafilia.map.hordes': 'H = migrating horde',
+    'parasitafilia.dispersor.research': 'You need research level 4 to charge it.',
+    'parasitafilia.dispersor.charge': 'Charge: %s / 8 (cores +1, vaccines III +2)',
+    'parasitafilia.dispersor.start': '☁ The atmospheric disperser releases the vaccine. Protect it for 2 minutes.',
+    'parasitafilia.dispersor.done': '✦ The vaccine spread: this hive has been cured.',
+    'parasitafilia.diary.title': 'OUTBREAK JOURNAL', 'parasitafilia.diary.empty': 'Nothing to tell yet.',
+    'parasitafilia.diary.day': 'Day %s:', 'parasitafilia.diary.phase': 'a hive reached phase %s at %s, %s.',
+    'parasitafilia.diary.bloodmoon': 'blood moon.', 'parasitafilia.diary.village': 'the village at %s, %s fell.',
+    'parasitafilia.diary.siege': "siege on %s's base (%s, %s).", 'parasitafilia.diary.siege_won': '%s broke a siege.',
+    'parasitafilia.diary.horde_arrived': 'a horde reached the hive at %s, %s.', 'parasitafilia.diary.horde_destroyed': 'a horde was destroyed.',
+    'parasitafilia.diary.cure': 'the disperser cured the hive at %s, %s.',
+    'parasitafilia.intro.reina': 'Mother of the hive', 'parasitafilia.intro.gusano': 'What crawls beneath your feet',
+    'parasitafilia.intro.leviatan': 'Nightmare of the deep', 'parasitafilia.intro.corazon_colmena': 'Everything beats for it',
+    'parasitafilia.intro.infectado_wither': 'Not even death stopped it', 'parasitafilia.intro.infectado_ender_dragon': 'The hive reached the sky of the End',
+    'parasitafilia.intro.bruto': 'Siege Commander',
+    'subtitles.parasitafilia.musica': 'Music',
+    'advancements.parasitafilia.cura.title': 'Atmospheric Vaccine', 'advancements.parasitafilia.cura.description': 'Cure an entire hive with the disperser.',
+    'parasitafilia.weakness.excavador': 'Weakness: containment walls and obsidian stop it. Slow while digging.',
+    'parasitafilia.weakness.recolector': 'Weakness: it flees from you. Kill it before it reaches the node and recover the loot.',
+}
+for f, extra in (('es_cl', ES6), ('es_es', ES6), ('es_mx', ES6), ('en_us', EN6)):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data.update(extra); w(path, data)
+print('0.6.0 datos ok')

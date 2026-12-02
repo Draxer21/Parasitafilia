@@ -52,6 +52,14 @@ public class Alado extends Parasite {
         }
     }
 
+    /** Forma pura: deja caer dos larvas a la vez. */
+    @Override protected void pureAbility(ServerLevel level, net.minecraft.world.entity.LivingEntity target) {
+        for (int i = 0; i < 2; i++) {
+            var larva = ParasiteEntities.RASTRERO.get().spawn(level, blockPosition().below(), EntitySpawnReason.MOB_SUMMONED);
+            if (larva != null) larva.setTarget(target);
+        }
+    }
+
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.PHANTOM_AMBIENT; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.PHANTOM_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.PHANTOM_DEATH; }

@@ -10,5 +10,14 @@ final class Shake {
         pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) Math.sin(age * 4.1) * amount * 8));
     }
 
+    /** Conversión: el cuerpo yace de espaldas (rise=1) y se incorpora hasta quedar de pie (rise=0). */
+    static void rise(PoseStack pose, float bodyRot, float rise) {
+        if (rise <= 0) return;
+        float k = rise * rise * (3 - 2 * rise);
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-bodyRot));
+        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90 * k));
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(bodyRot));
+    }
+
     private Shake() {}
 }

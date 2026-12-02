@@ -26,6 +26,7 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
         super.extractRenderState(mob, state, partialTick);
         state.inner = null;
         state.bodyRot = mob.yBodyRot;
+        state.rise = mob.riseProgress(partialTick);
         var dummy = mob.renderDummy;
         if (dummy == null) return;
         try {
@@ -43,8 +44,8 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
     }
 
     @Override public void submit(InfectedRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        boolean shaking = state.shake > 0;
-        if (shaking) { pose.pushPose(); Shake.apply(pose, state.ageInTicks, state.shake); }
+        boolean shaking = state.shake > 0 || state.rise > 0;
+        if (shaking) { pose.pushPose(); Shake.rise(pose, state.bodyRot, state.rise); if (state.shake > 0) Shake.apply(pose, state.ageInTicks, state.shake); }
         if (state.inner != null) {
             try {
                 submitInner(state.inner, pose, collector, camera);

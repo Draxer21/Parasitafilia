@@ -55,6 +55,15 @@ public final class ClientAmbient {
 
     @SubscribeEvent
     public static void fog(ViewportEvent.ComputeFogColor event) {
+        if (com.draxer.parasitafilia.ClientBridge.bloodMoon) {
+            event.setRed(event.getRed() * 0.5f + 0.35f);
+            event.setGreen(event.getGreen() * 0.35f);
+            event.setBlue(event.getBlue() * 0.35f);
+        } else if (com.draxer.parasitafilia.ClientBridge.acidRain && Minecraft.getInstance().level != null && Minecraft.getInstance().level.isRaining()) {
+            event.setRed(event.getRed() * 0.7f + 0.08f);
+            event.setGreen(event.getGreen() * 0.8f + 0.16f);
+            event.setBlue(event.getBlue() * 0.6f);
+        }
         if (intensity <= 0.01f) return;
         float k = intensity * 0.75f;
         event.setRed(event.getRed() + (0.36f - event.getRed()) * k);
@@ -87,12 +96,66 @@ public final class ClientAmbient {
         }
     }
 
+    private static final String[] TREND = {"\u2193", "\u2192", "\u2191"};
+    private static final int[] PHASE_COLOR = {0xFF7FD37F, 0xFFD8E070, 0xFFE8B050, 0xFFE07030, 0xFFD03030, 0xFF9A1050};
+
+    /** Indicador de zona: fase y tendencia arriba a la izquierda; aviso de luna de sangre y lluvia ácida. */
+    static void hud(GuiGraphicsExtractor g, DeltaTracker delta) {
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) return;
+        int phase = Math.max(0, Math.min(5, com.draxer.parasitafilia.ClientBridge.phase));
+        int trend = Math.max(-1, Math.min(1, com.draxer.parasitafilia.ClientBridge.trend));
+        var font = mc.font;
+        var line = net.minecraft.network.chat.Component.translatable("parasitafilia.hud.phase", phase).getString() + " " + TREND[trend + 1];
+        int x = 4, y = 4;
+        g.fill(x - 2, y - 2, x + font.width(line) + 2, y + 10, 0x80000000);
+        g.text(font, line, x, y, PHASE_COLOR[phase]);
+        y += 12;
+        if (com.draxer.parasitafilia.ClientBridge.bloodMoon) {
+            String moon = net.minecraft.network.chat.Component.translatable("parasitafilia.hud.blood_moon").getString();
+            g.fill(x - 2, y - 2, x + font.width(moon) + 2, y + 10, 0x80000000);
+            g.text(font, moon, x, y, 0xFFE02020);
+            y += 12;
+        }
+        if (com.draxer.parasitafilia.ClientBridge.acidRain && mc.level != null && mc.level.isRaining()) {
+            String acid = net.minecraft.network.chat.Component.translatable("parasitafilia.hud.acid_rain").getString();
+            g.fill(x - 2, y - 2, x + font.width(acid) + 2, y + 10, 0x80000000);
+            g.text(font, acid, x, y, 0xFF9AE040);
+        }
+    }
+
     @EventBusSubscriber(modid = Parasitafilia.MODID, value = Dist.CLIENT)
     public static final class Layers {
         @SubscribeEvent
         public static void register(RegisterGuiLayersEvent event) {
             event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Parasitafilia.id("contagio"), ClientAmbient::vignette);
+            event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, Parasitafilia.id("zona"), ClientAmbient::hud);
         }
+    }
+
+    // ---- Música dinámica ----
+    private static net.minecraft.sounds.Music calm, tension, combat, moon;
+
+    private static net.minecraft.sounds.Music music(net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> s, boolean replace) {
+        return new net.minecraft.sounds.Music(s, replace ? 20 : 1200, replace ? 100 : 3600, replace);
+    }
+
+    @SubscribeEvent
+    public static void music(net.neoforged.neoforge.client.event.SelectMusicEvent event) {
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+        if (calm == null) {
+            calm = music(ParasiteSounds.MUSICA_CALMA, false);
+            tension = music(ParasiteSounds.MUSICA_TENSION, false);
+            combat = music(ParasiteSounds.MUSICA_COMBATE, true);
+            moon = music(ParasiteSounds.MUSICA_LUNA, true);
+        }
+        boolean fighting = !mc.level.getEntitiesOfClass(com.draxer.parasitafilia.Parasite.class, mc.player.getBoundingBox().inflate(16),
+            p -> p.isAggressive()).isEmpty();
+        if (fighting) event.setMusic(combat);
+        else if (com.draxer.parasitafilia.ClientBridge.bloodMoon) event.setMusic(moon);
+        else if (com.draxer.parasitafilia.ClientBridge.phase >= 3 || intensity > 0.3f) event.setMusic(tension);
+        else if (com.draxer.parasitafilia.ClientBridge.phase >= 1 && event.getOriginalMusic() == net.minecraft.sounds.Musics.GAME) event.setMusic(calm);
     }
 
     private ClientAmbient() {}

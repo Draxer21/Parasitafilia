@@ -41,7 +41,7 @@ def fill(img, x0, y0, w, h, mat, seed=0):
 
 def put(img, x, y, c):
     if 0 <= x < img.width and 0 <= y < img.height:
-        img.putpixel((x, y), c + (255,))
+        img.putpixel((x, y), c if len(c) == 4 else c + (255,))
 
 def shade(img, x0, y0, w, h, k, border=0.78):
     """Multiplica el brillo de una región y oscurece su borde (relieve)."""
@@ -527,3 +527,82 @@ entity('capullo_fusion', (128, 128), [
     (0, 0, 18, 18, 18, 'flesh', eyes(5, (255, 90, 60))), (0, 36, 20, 20, 20, 'sac'), (80, 0, 2, 16, 2, 'flesh'), (88, 0, 3, 3, 8, 'skin'),
 ])
 print('capullo ok')
+
+# ===================== 0.6.0 =====================
+entity('excavador', (64, 64), [
+    (0, 0, 8, 7, 16, 'chitin'), (48, 0, 1, 4, 1, 'bone'), (0, 44, 6, 5, 6, 'metal'),
+    (0, 23, 6, 6, 6, 'chitin', eyes(2, (255, 150, 40))), (24, 23, 5, 2, 6, 'bone'), (48, 6, 1, 3, 3, 'bone'),
+    (24, 35, 2, 2, 7, 'bone'), (24, 44, 1, 1, 6, 'bone'), (0, 35, 3, 8, 3, 'chitin'), (12, 35, 3, 8, 3, 'bone'),
+])
+entity('recolector', (64, 32), [
+    (0, 0, 4, 3, 3, 'fur', eyes(2, (120, 255, 160))), (14, 0, 1, 1, 3, 'bone'), (22, 0, 3, 1, 1, 'sac'),
+    (0, 6, 5, 4, 4, 'sac'), (0, 14, 4, 3, 4, 'fur'), (0, 21, 3, 2, 3, 'sac'),
+    (28, 6, 1, 2, 1, 'bone'), (32, 0, 4, 1, 1, 'fur'),
+])
+def frasco(full):
+    def d(img):
+        for y in range(4, 15):
+            for x in range(4, 12):
+                edge = x in (4, 11) or y == 14
+                put(img, x, y, (170, 200, 210) if edge else ((112, 28, 46) if full and y > 8 else (210, 230, 235, 110)))
+        for x in range(5, 11): put(img, x, 3, (120, 84, 52)); put(img, x, 2, (140, 100, 62))
+        if full:
+            for p in [(6, 10), (9, 11), (7, 12)]: put(img, *p, (235, 214, 70))
+    return d
+item('frasco_captura', frasco(False))
+item('frasco_rastrero', frasco(True))
+def neutralizador(img):
+    for y in range(6, 15):
+        for x in range(5, 11): put(img, x, y, (120, 210, 190) if 5 < x < 10 and 6 < y < 14 else (60, 90, 100))
+    for y in range(3, 6): put(img, 7, y, (80, 110, 120)); put(img, 8, y, (80, 110, 120))
+    put(img, 7, 2, (120, 84, 52)); put(img, 8, 2, (120, 84, 52)); put(img, 7, 9, (230, 255, 250))
+item('neutralizador_olor', neutralizador)
+def escaner(img):
+    for y in range(3, 14):
+        for x in range(3, 13): put(img, x, y, (60, 64, 70) if x in (3, 12) or y in (3, 13) else (40, 44, 48))
+    for y in range(5, 10):
+        for x in range(5, 11): put(img, x, y, (40, 200, 170) if (x + y) % 3 else (120, 255, 220))
+    put(img, 6, 11, (230, 60, 60)); put(img, 9, 11, (70, 200, 70))
+    for y in range(13, 16): put(img, 7, y, (90, 94, 100)); put(img, 8, y, (90, 94, 100))
+item('escaner_campo', escaner)
+def diario(img):
+    for y in range(2, 15):
+        for x in range(3, 13): put(img, x, y, (70, 50, 40) if x > 3 else (50, 34, 28))
+    for y in range(3, 14): put(img, 12, y, (230, 220, 200))
+    for p in [(6, 5), (7, 6), (8, 7), (7, 8), (9, 9), (8, 10), (6, 11)]: put(img, *p, (150, 20, 30))
+item('diario_brote', diario)
+for name, mat, spot in (('excavador', 'chitin', (255, 150, 40)), ('recolector', 'sac', (120, 255, 160))):
+    def egg4(img, mat=mat, spot=spot, name=name):
+        for y in range(16):
+            for x in range(16):
+                ry = 6.5 if y < 9 else 5.2
+                d = ((x - 7.5) / 4.8) ** 2 + ((y - 8.8) / ry) ** 2
+                if d <= 1: put(img, x, y, noise_pick(PAL[mat], x, y, 5))
+                elif d <= 1.3: put(img, x, y, (25, 8, 14))
+        r = random.Random(name)
+        for _ in range(6): put(img, r.randint(5, 10), r.randint(5, 12), spot)
+    item(name + '_spawn_egg', egg4)
+def disp_side(img):
+    frame(img)
+    for y in range(3, 13):
+        for x in range(6, 10): put(img, x, y, (40, 180, 200) if (y % 3) else (20, 90, 110))
+def disp_top(on):
+    def d(img):
+        frame(img)
+        for y in range(4, 12):
+            for x in range(4, 12):
+                r = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+                if r < 3.8: put(img, x, y, (160, 255, 245) if on else (30, 110, 120))
+                elif r < 4.4: put(img, x, y, (50, 54, 58))
+    return d
+block('dispersor_side', 'metal', 61, disp_side)
+block('dispersor_top', 'metal', 62, disp_top(False))
+block('dispersor_top_on', 'metal', 62, disp_top(True))
+img = Image.new('RGBA', (18, 18), (0, 0, 0, 0))
+for y in range(18):
+    for x in range(18):
+        r = ((x - 8.5) ** 2 + (y - 8.5) ** 2) ** 0.5
+        if r < 7: put(img, x, y, (120, 210, 190) if r < 5 else (50, 120, 110))
+for p in [(6, 7), (9, 6), (11, 9), (7, 11)]: put(img, *p, (230, 255, 250))
+save(img, f'{R}/mob_effect/sin_olor.png')
+print('0.6.0 texturas ok')

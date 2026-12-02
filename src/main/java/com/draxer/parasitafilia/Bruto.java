@@ -44,6 +44,11 @@ public class Bruto extends Parasite {
         }
     }
 
+    /** Forma pura: golpe sísmico alrededor de su presa aunque no la alcance. */
+    @Override protected void pureAbility(ServerLevel level, LivingEntity target) {
+        if (distanceToSqr(target) < 36) smash(this, level, target, true);
+    }
+
     @Override public void aiStep() {
         super.aiStep();
         if (slamCooldown > 0) slamCooldown--;

@@ -141,7 +141,7 @@ public final class Zones extends SavedData {
         if (!points.containsKey(key(pos))) sizesDirty = true;
         long r = root(key(pos));
         if (frozen.contains(r)) return;
-        if (amount > 0) amount = Math.round(amount * Config.get(Config.EVOLUTION_SPEED, 1.0));
+        if (amount > 0) amount = Math.round(amount * Config.get(Config.EVOLUTION_SPEED, 1.0) * (Clima.bloodMoon(level) ? 2 : 1));
         setPoints(level, r, pointsOf(r) + amount);
     }
 
@@ -180,6 +180,10 @@ public final class Zones extends SavedData {
             level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.5f, 0.6f + phase * 0.1f);
         }
         if (event) HiveEvents.phaseEvent(level, players, phase);
+        if (event && phase >= 2) {
+            var c = center(root);
+            Diario.log(level.getServer(), "parasitafilia.diary.phase", phase, c.getX(), c.getZ());
+        }
         if (phase >= 5) for (var p : players) Logros.award(p, "apocalipsis");
         Evolution.get(level).noteMaxPhase(phase);
     }
@@ -273,6 +277,15 @@ public final class Zones extends SavedData {
     /** Fase de las regiones vecinas (para el mapa de infección). */
     public int phaseOfRegion(int rx, int rz) { return phaseFor(pointsOf(root(key(rx, rz)))); }
     public boolean sameHive(int ax, int az, int bx, int bz) { return root(key(ax, az)) == root(key(bx, bz)); }
+
+    /** Vacuna atmosférica: disuelve la colmena de esa posición; cada región queda suelta y en fase 0. */
+    public void cleanse(ServerLevel level, BlockPos pos) {
+        long r = root(key(pos));
+        for (long k : new java.util.ArrayList<>(points.keySet())) if (root(k) == r) { points.put(k, 0L); parent.remove(k); }
+        frozen.remove(r);
+        sizesDirty = true;
+        setDirty();
+    }
 
     /** Reinicia todas las zonas (al destruir el Corazón de la colmena). */
     public void resetAll() { points.clear(); parent.clear(); frozen.clear(); sizes.clear(); sizesDirty = true; setDirty(); }

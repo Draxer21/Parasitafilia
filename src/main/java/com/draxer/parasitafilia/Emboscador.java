@@ -61,6 +61,13 @@ public class Emboscador extends Parasite {
         } else restless = 0;
     }
 
+    /** Forma pura: se vuelve invisible un momento y salta sobre su presa. */
+    @Override protected void pureAbility(ServerLevel level, LivingEntity target) {
+        addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 60, 0));
+        var dir = target.position().subtract(position()).normalize();
+        setDeltaMovement(dir.x * 1.1, 0.5, dir.z * 1.1);
+    }
+
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (isBuried()) entityData.set(BURIED, false);
         return super.hurtServer(level, source, amount);

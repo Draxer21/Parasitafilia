@@ -50,6 +50,7 @@ public class CapulloFusion extends Parasite {
     public int mass() { return entityData.get(MASS); }
     public int age() { return entityData.get(AGE); }
 
+    @Override protected boolean canEvolve() { return false; }
     @Override public int requiredPhase() { return 99; }
     @Override public int killValue() { return 0; }
     @Override public boolean isPushable() { return false; }

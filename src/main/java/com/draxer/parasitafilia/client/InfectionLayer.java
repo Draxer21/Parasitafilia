@@ -21,9 +21,25 @@ final class InfectionLayer<S extends LivingEntityRenderState, M extends EntityMo
     InfectionLayer(RenderLayerParent<S, M> parent) { super(parent); }
 
     @Override public void submit(PoseStack pose, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
-        if (!Boolean.TRUE.equals(state.getRenderData(ClientSetup.INFECTED)) || state.isInvisible) return;
+        if (state.isInvisible) return;
+        if (!Boolean.TRUE.equals(state.getRenderData(ClientSetup.INFECTED))) {
+            submitPlayer(pose, collector, light, state);
+            return;
+        }
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0);
         collector.submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(OVERLAY), light, overlay, 0xFFFFFFFF, null);
         Growths.submit(pose, collector, light, overlay, state.boundingBoxWidth, state.boundingBoxHeight, state.scale, state.ageInTicks);
+    }
+
+    /** Contagio visible en jugadores: el tejido se extiende por la piel según la etapa; los simbiontes, en violeta. */
+    private void submitPlayer(PoseStack pose, SubmitNodeCollector collector, int light, S state) {
+        if (!(state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar)) return;
+        Integer stage = com.draxer.parasitafilia.ClientBridge.STAGES.get(avatar.id);
+        if (stage == null || stage <= 0) return;
+        int overlay = LivingEntityRenderer.getOverlayCoords(state, 0);
+        int color = stage == 9 ? 0xB09040C0 : ((Math.min(255, 50 + stage * 40)) << 24) | 0xFFFFFF;
+        collector.submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(OVERLAY), light, overlay, color, null);
+        if (stage >= 4 && stage != 9)
+            Growths.submit(pose, collector, light, overlay, state.boundingBoxWidth, state.boundingBoxHeight, state.scale * 0.5f, state.ageInTicks);
     }
 }

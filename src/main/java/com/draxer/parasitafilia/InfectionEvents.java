@@ -81,6 +81,7 @@ public final class InfectionEvents {
                 ext.snapTo(victim.getX(), victim.getY(), victim.getZ(), victim.getYRot(), 0);
                 if (victim.hasCustomName()) ext.setCustomName(victim.getCustomName());
                 level.addFreshEntity(ext);
+                ext.startRising();
                 level.playSound(null, victim.blockPosition(), SoundEvents.ZOMBIE_INFECT, SoundSource.HOSTILE, 1, 0.6f);
                 return;
             }
@@ -126,6 +127,7 @@ public final class InfectionEvents {
                 mob.setPersistenceRequired();
             }
             level.addFreshEntity(mob);
+            if (!(mob instanceof InfectedBoss)) mob.startRising();
         }
         level.sendParticles(ParticleTypes.SQUID_INK, victim.getX(), victim.getY(0.5), victim.getZ(), 20, 0.3, 0.4, 0.3, 0.02);
         level.playSound(null, victim.blockPosition(), SoundEvents.ZOMBIE_INFECT, SoundSource.HOSTILE, 1, 0.6f);

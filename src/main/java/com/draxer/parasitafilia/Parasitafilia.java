@@ -40,6 +40,7 @@ public final class Parasitafilia {
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
 
     public static final DeferredHolder<MobEffect, MobEffect> CONTAGIO = EFFECTS.register("contagio", ContagioEffect::new);
+    public static final DeferredHolder<MobEffect, MobEffect> SIN_OLOR = EFFECTS.register("sin_olor", Capturas.SinOlor::new);
 
     public static final DeferredItem<Item> CARNE_PARASITARIA = ITEMS.registerSimpleItem("carne_parasitaria",
         p -> p.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.2f).build()));
@@ -57,6 +58,11 @@ public final class Parasitafilia {
     public static final DeferredItem<Item> LANZALLAMAS = ITEMS.registerItem("lanzallamas", LanzallamasItem::new,
         p -> p.durability(320).repairable(Items.BLAZE_POWDER));
     public static final DeferredItem<Item> BOMBA_INCENDIARIA = ITEMS.registerItem("bomba_incendiaria", BombaItem::new, p -> p.stacksTo(16));
+    public static final DeferredItem<Item> FRASCO = ITEMS.registerItem("frasco_captura", Capturas.Frasco::new, p -> p.stacksTo(16));
+    public static final DeferredItem<Item> FRASCO_LLENO = ITEMS.registerItem("frasco_rastrero", Capturas.FrascoLleno::new, p -> p.stacksTo(1));
+    public static final DeferredItem<Item> NEUTRALIZADOR = ITEMS.registerItem("neutralizador_olor", Capturas.Neutralizador::new, p -> p.stacksTo(16));
+    public static final DeferredItem<Item> ESCANER = ITEMS.registerItem("escaner_campo", Capturas.Escaner::new, p -> p.stacksTo(1));
+    public static final DeferredItem<Item> DIARIO = ITEMS.registerItem("diario_brote", Diario.Libro::new, p -> p.stacksTo(1));
 
     // ---- Equipo de quitina ----
     private static final TagKey<Item> REPARA_QUITINA = TagKey.create(Registries.ITEM, id("repara_quitina"));
@@ -103,6 +109,9 @@ public final class Parasitafilia {
     public static final DeferredItem<?> SENSOR_ITEM = ITEMS.registerSimpleBlockItem(SENSOR);
     public static final DeferredItem<?> PURIFICADOR_ITEM = ITEMS.registerSimpleBlockItem(PURIFICADOR);
     public static final DeferredItem<?> LABORATORIO_ITEM = ITEMS.registerSimpleBlockItem(LABORATORIO);
+    public static final DeferredBlock<Dispersor> DISPERSOR = BLOCKS.registerBlock("dispersor", Dispersor::new,
+        p -> p.mapColor(MapColor.COLOR_CYAN).strength(5f, 1200f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> s.getValue(Dispersor.ACTIVE) ? 15 : 4));
+    public static final DeferredItem<?> DISPERSOR_ITEM = ITEMS.registerSimpleBlockItem(DISPERSOR);
 
     public Parasitafilia(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -110,6 +119,7 @@ public final class Parasitafilia {
         Estructuras.register(bus);
         ParasiteSounds.register(bus);
         Cazador.register(bus);
+        Red.register(bus);
         EFFECTS.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
@@ -120,6 +130,7 @@ public final class Parasitafilia {
         NeoForge.EVENT_BUS.register(Logros.class);
         NeoForge.EVENT_BUS.register(Comandos.class);
         NeoForge.EVENT_BUS.register(Mundo.class);
+        NeoForge.EVENT_BUS.register(Asedios.class);
         NeoForge.EVENT_BUS.register(SimbionteHabilidades.class);
     }
 
@@ -162,6 +173,11 @@ public final class Parasitafilia {
             event.accept(VACUNA_III.get());
             event.accept(BESTIARIO.get());
             event.accept(MAPA_INFECCION.get());
+            event.accept(FRASCO.get());
+            event.accept(FRASCO_LLENO.get());
+            event.accept(NEUTRALIZADOR.get());
+            event.accept(ESCANER.get());
+            event.accept(DIARIO.get());
         } else if (key.equals(Identifier.withDefaultNamespace("natural_blocks"))) {
             event.accept(BIOMASA_ITEM.get());
             event.accept(TENDONES_ITEM.get());
@@ -176,6 +192,7 @@ public final class Parasitafilia {
             event.accept(TORRETA_ITEM.get());
             event.accept(MURO_ITEM.get());
             event.accept(TRAMPA_ITEM.get());
+            event.accept(DISPERSOR_ITEM.get());
         } else if (key.equals(Identifier.withDefaultNamespace("redstone_blocks"))) {
             event.accept(SENSOR_ITEM.get());
         }

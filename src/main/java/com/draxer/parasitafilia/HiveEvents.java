@@ -47,6 +47,7 @@ public final class HiveEvents {
         int r = level.getRandom().nextInt(10);
         if (phase >= 3 && r == 0) return ParasiteEntities.BRUTO.get();
         if (phase >= 3 && r == 1) return ParasiteEntities.FUSIONADO.get();
+        if (phase >= 3 && r == 2) return ParasiteEntities.EXCAVADOR.get();
         if (phase >= 2 && r <= 3) return ParasiteEntities.ESCUPIDOR.get();
         if (phase >= 2 && r == 4) return ParasiteEntities.ALADO.get();
         if (r <= 6) return ParasiteEntities.EMBOSCADOR.get();

@@ -33,7 +33,16 @@ public abstract class Parasite extends Monster {
     /** Ticks restantes de su animación de nacimiento (0 = ya nació). */
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> BIRTH =
         net.minecraft.network.syncher.SynchedEntityData.defineId(Parasite.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
-    public static final int FUSE_TICKS = 60, BIRTH_TICKS = 40;
+    /** Etapa evolutiva individual: 0 primitivo, 1 adaptado, 2 puro. */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> EVO =
+        net.minecraft.network.syncher.SynchedEntityData.defineId(Parasite.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    /** Ticks restantes levantándose del suelo tras la conversión (0 = de pie). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> RISE =
+        net.minecraft.network.syncher.SynchedEntityData.defineId(Parasite.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    public static final int FUSE_TICKS = 60, BIRTH_TICKS = 40, RISE_TICKS = 70;
+    public static final int[] EVO_XP = {0, 8, 20};
+    private int evoXp, abilityCooldown = 100;
+    private boolean nearPlayer = true;
     private java.util.@org.jspecify.annotations.Nullable UUID cocoon;
     private boolean aiLocked;
 
@@ -47,6 +56,62 @@ public abstract class Parasite extends Monster {
         builder.define(MUTATIONS, 0);
         builder.define(FUSE, 0);
         builder.define(BIRTH, 0);
+        builder.define(EVO, 0);
+        builder.define(RISE, 0);
+    }
+
+    // ---- Evolución por especie ----
+    public int evoStage() { return entityData.get(EVO); }
+    /** Jefes, nodos y capullos no evolucionan individualmente. */
+    protected boolean canEvolve() { return true; }
+    /** Jefes: presentación con título la primera vez que un jugador se acerca. */
+    protected boolean hasIntro() { return false; }
+
+    public void addEvoXp(int amount) {
+        if (!canEvolve() || evoStage() >= 2 || !Config.get(Config.SPECIES_EVOLUTION, true)) return;
+        evoXp += amount;
+        if (evoXp >= EVO_XP[evoStage() + 1]) evolve();
+    }
+
+    /** Sube de etapa con una breve animación (tiembla y crece) y aplica sus mejoras. */
+    public void evolve() {
+        int stage = evoStage() + 1;
+        entityData.set(EVO, stage);
+        var key = Parasitafilia.id("evo_" + stage);
+        double hp = stage == 1 ? 0.3 : 0.7, dmg = stage == 1 ? 0.2 : 0.5, size = stage == 1 ? 0.1 : 0.25;
+        addEvoModifier(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, key, hp);
+        addEvoModifier(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, key, dmg);
+        addEvoModifier(net.minecraft.world.entity.ai.attributes.Attributes.SCALE, key, size);
+        setHealth(getMaxHealth());
+        entityData.set(BIRTH, 30);
+        lockAi(true);
+        if (level() instanceof ServerLevel level) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, getX(), getY(0.5), getZ(), 40, getBbWidth() / 2, getBbHeight() / 2, getBbWidth() / 2, 0.1);
+            playSound(ParasiteSounds.RUGIDO_REINA.get(), 1.2f, 1.4f - stage * 0.2f);
+        }
+    }
+
+    private void addEvoModifier(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr, net.minecraft.resources.Identifier key, double value) {
+        var inst = getAttribute(attr);
+        if (inst != null && !inst.hasModifier(key)) inst.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+            key, value, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+    }
+
+    /** Habilidad de la forma pura (cada ~5 s con objetivo). Por defecto: aura de contagio. */
+    protected void pureAbility(ServerLevel level, LivingEntity target) {
+        for (var e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3), e -> !(e instanceof Parasite) && e.isAlive()))
+            Parasitafilia.infect(e, this, 300, 1);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR, getX(), getY(0.5), getZ(), 30, 1.5, 0.5, 1.5, 0);
+    }
+
+    // ---- Conversión visible: el cadáver se levanta ----
+    public int riseTicks() { return entityData.get(RISE); }
+    /** 1 = recién caído en el suelo, 0 = de pie. */
+    public float riseProgress(float partial) { return riseTicks() > 0 ? Math.max(0f, (riseTicks() - partial) / RISE_TICKS) : 0f; }
+
+    public void startRising() {
+        entityData.set(RISE, RISE_TICKS);
+        lockAi(true);
     }
 
     // ---- Fusión animada ----
@@ -77,6 +142,21 @@ public abstract class Parasite extends Monster {
 
     /** Avanza la fusión o el nacimiento; devuelve true si el parásito está "ocupado" este tick. */
     private boolean tickFusion(ServerLevel level) {
+        if (riseTicks() > 0) {
+            int r = riseTicks() - 1;
+            entityData.set(RISE, r);
+            // Si lo queman antes de levantarse, no se levanta
+            if (isOnFire()) { hurtServer(level, level.damageSources().inFire(), 1000); return true; }
+            if (r % 10 == 0) {
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, getX(), getY(0.2), getZ(), 6, getBbWidth() / 2, 0.1, getBbWidth() / 2, 0.02);
+                playSound(net.minecraft.sounds.SoundEvents.SLIME_SQUISH_SMALL, 0.7f, 0.5f + random.nextFloat() * 0.3f);
+            }
+            if (r == 0) {
+                lockAi(false);
+                playSound(getAmbientSound() == null ? ParasiteSounds.GRUNIDO.get() : getAmbientSound(), 1.5f, 0.6f);
+            }
+            return true;
+        }
         if (birthTicks() > 0) {
             int b = birthTicks() - 1;
             entityData.set(BIRTH, b);
@@ -131,8 +211,11 @@ public abstract class Parasite extends Monster {
 
     @Override public net.minecraft.network.chat.Component getName() {
         var base = super.getName();
-        if (hasCustomName() || mutations() == 0) return base;
-        return net.minecraft.network.chat.Component.translatable("parasitafilia.mutated_name", base, Mutation.describe(mutations()));
+        if (hasCustomName()) return base;
+        net.minecraft.network.chat.Component named = evoStage() > 0
+            ? net.minecraft.network.chat.Component.translatable("parasitafilia.evo_name." + evoStage(), base) : base;
+        if (mutations() == 0) return named;
+        return net.minecraft.network.chat.Component.translatable("parasitafilia.mutated_name", named, Mutation.describe(mutations()));
     }
 
     /** Puntos de evolución que gana la colmena cuando este parásito mata algo. */
@@ -154,7 +237,7 @@ public abstract class Parasite extends Monster {
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, Parasite.class).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-            (target, level) -> !isOneOfThem(target)));
+            (target, level) -> !isOneOfThem(target) && perceives(target)));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Animal.class, 20, true, false,
@@ -176,6 +259,7 @@ public abstract class Parasite extends Monster {
     /** Llamado cuando este parásito mata a algo. */
     public void onDevour(ServerLevel level, LivingEntity victim) {
         devoured++;
+        addEvoXp(victim instanceof Player ? 6 : 3);
         heal(4);
         if (canMutate() && devoured >= 3 && Evolution.phaseAt(level, blockPosition()) >= 3 && random.nextInt(3) == 0) mutateIntoBrute(level);
     }
@@ -197,12 +281,36 @@ public abstract class Parasite extends Monster {
         out.putInt("Devoured", devoured);
         out.putInt("Mutations", mutations());
         out.putBoolean("FusionLock", aiLocked);
+        out.putInt("Evo", evoStage());
+        out.putInt("EvoXp", evoXp);
     }
     @Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
         super.readAdditionalSaveData(in);
         devoured = in.getIntOr("Devoured", 0);
         entityData.set(MUTATIONS, in.getIntOr("Mutations", 0));
         if (in.getBooleanOr("FusionLock", false)) setNoAi(false);
+        entityData.set(EVO, in.getIntOr("Evo", 0));
+        evoXp = in.getIntOr("EvoXp", 0);
+    }
+
+    /** Sigilo: agachado solo te notan a 7 bloques; con el neutralizador de olor, a 5. */
+    protected boolean perceives(LivingEntity target) {
+        if (target == getLastHurtByMob()) return true;
+        double d = distanceTo(target);
+        if (target.hasEffect(Parasitafilia.SIN_OLOR)) return d < 5;
+        if (target.isCrouching()) return d < 7;
+        return true;
+    }
+
+    /** Rastro de sangre: huelen a jugadores heridos (≤40 % de vida) a 48 bloques. */
+    private void trackScent(ServerLevel level) {
+        if (this instanceof Recolector) return;
+        for (var p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(48), pl -> !pl.isCreative() && !pl.isSpectator()
+                && pl.getHealth() <= pl.getMaxHealth() * 0.4f && !isOneOfThem(pl) && !pl.hasEffect(Parasitafilia.SIN_OLOR))) {
+            setTarget(p);
+            getNavigation().moveTo(p, 1.1);
+            return;
+        }
     }
 
     /** Un jugador en la última etapa del contagio es ignorado: "es uno de ellos". */
@@ -216,11 +324,11 @@ public abstract class Parasite extends Monster {
     private int lastAlert = -1000;
 
     @Override public void setTarget(@org.jspecify.annotations.Nullable LivingEntity target) {
-        if (target != null && (isFusing() || birthTicks() > 0)) return;
+        if (target != null && (isFusing() || birthTicks() > 0 || riseTicks() > 0)) return;
         LivingEntity previous = getTarget();
         super.setTarget(target);
         if (target instanceof Player player && previous != target && level() instanceof ServerLevel level
-            && tickCount - lastAlert > 100 && Evolution.phaseAt(level, blockPosition()) >= 4) {
+            && tickCount - lastAlert > 100 && (Evolution.phaseAt(level, blockPosition()) >= 4 || Clima.bloodMoon(level))) {
             lastAlert = tickCount;
             for (var other : level.getEntitiesOfClass(Parasite.class, getBoundingBox().inflate(24), p -> p != this && p.getTarget() == null)) {
                 other.lastAlert = other.tickCount;
@@ -260,6 +368,17 @@ public abstract class Parasite extends Monster {
         super.aiStep();
         if (!(level() instanceof ServerLevel level) || !isAlive()) return;
         if (tickFusion(level)) return;
+        if (tickCount % 40 == 0) nearPlayer = level.getNearestPlayer(this, 64) != null;
+        if (hasIntro() && tickCount % 20 == 0)
+            for (var pl : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, getBoundingBox().inflate(40), pl -> !pl.isSpectator()))
+                Avisos.bossIntro(pl, this);
+        if (!nearPlayer && !(this instanceof JefeBase) && !(this instanceof Nodo)) return;
+        if (tickCount % 2400 == 0) addEvoXp(1);
+        if (evoStage() >= 2 && getTarget() != null && --abilityCooldown <= 0) {
+            abilityCooldown = 100 + random.nextInt(40);
+            pureAbility(level, getTarget());
+        }
+        if (tickCount % 40 == 0 && getTarget() == null) trackScent(level);
         if (has(Mutation.REGENERADOR) && tickCount % 30 == 0) heal(1);
         if (has(Mutation.COMANDANTE) && tickCount % 100 == 0) {
             for (var other : level.getEntitiesOfClass(Parasite.class, getBoundingBox().inflate(16), p -> p != this)) {
@@ -341,10 +460,11 @@ public abstract class Parasite extends Monster {
         if (Config.dimensionBlocked(accessor.getLevel())) return false;
         if (reason == EntitySpawnReason.NATURAL && random.nextDouble() > Config.get(Config.SPAWN_CHANCE, 1.0)) return false;
         if (reason == EntitySpawnReason.NATURAL && accessor.getEntitiesOfClass(Parasite.class,
-                new net.minecraft.world.phys.AABB(pos).inflate(48), p -> true).size() >= Config.get(Config.MAX_NEARBY, 30)) return false;
+                new net.minecraft.world.phys.AABB(pos).inflate(48), p -> true).size() >= Config.get(Config.MAX_NEARBY, 30) * (Clima.bloodMoon(accessor.getLevel()) ? 2 : 1)) return false;
         int phase = Evolution.phaseAt(accessor.getLevel(), pos);
         if (phase < ParasiteEntities.requiredPhase(type)) return false;
-        if (!EntitySpawnReason.isSpawner(reason) && reason == EntitySpawnReason.NATURAL && random.nextInt(5) > phase) return false;
+        boolean moon = Clima.bloodMoon(accessor.getLevel());
+        if (!moon && !EntitySpawnReason.isSpawner(reason) && reason == EntitySpawnReason.NATURAL && random.nextInt(5) > phase) return false;
         return phase >= 3
             ? Monster.checkAnyLightMonsterSpawnRules(type, accessor, reason, pos, random)
             : Monster.checkMonsterSpawnRules(type, accessor, reason, pos, random);

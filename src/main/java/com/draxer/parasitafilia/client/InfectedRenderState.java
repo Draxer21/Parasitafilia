@@ -8,4 +8,5 @@ public final class InfectedRenderState extends EntityRenderState {
     public @Nullable EntityRenderState inner;
     public float bodyRot;
     public float shake;
+    public float rise;
 }

@@ -40,6 +40,7 @@ public class Nodo extends Parasite {
 
     public int nodeLevel() { return entityData.get(LEVEL); }
 
+    @Override protected boolean canEvolve() { return false; }
     @Override public int requiredPhase() { return 99; }
 
     /** El nivel se ve en el nombre (útil con Jade/WTHIT). */
@@ -85,6 +86,13 @@ public class Nodo extends Parasite {
                     p.sendSystemMessage(Component.translatable("parasitafilia.queen.born").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
             }
         }
+    }
+
+    /** Un Recolector le entregó botín: acelera su crecimiento. */
+    public void feed() {
+        age += 1500;
+        heal(20);
+        playSound(ParasiteSounds.LATIDO.get(), 1.5f, 1.3f);
     }
 
     private void grow(ServerLevel level) {

@@ -38,6 +38,18 @@ public class Rastrero extends Parasite {
         }
     }
 
+    /** Forma pura: escupe una larva hacia su presa. */
+    @Override protected void pureAbility(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity target) {
+        if (level.getEntitiesOfClass(Rastrero.class, getBoundingBox().inflate(16)).size() > 12) return;
+        var larva = ParasiteEntities.RASTRERO.get().spawn(level, blockPosition(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        if (larva != null) {
+            var dir = target.position().subtract(position()).normalize();
+            larva.setDeltaMovement(dir.x * 0.8, 0.45, dir.z * 0.8);
+            larva.setTarget(target);
+        }
+        playSound(ParasiteSounds.ESCUPITAJO.get(), 1, 0.7f);
+    }
+
     @Override protected void addAttackGoals() {
         goalSelector.addGoal(1, new LeapAtTargetGoal(this, 0.4f));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));

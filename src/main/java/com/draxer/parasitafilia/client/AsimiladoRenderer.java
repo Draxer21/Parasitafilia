@@ -22,6 +22,8 @@ final class AsimiladoRenderer extends ClientSetup.Renderer<Asimilado> {
     @Override public void extractRenderState(Asimilado mob, ParasiteRenderState state, float partialTick) {
         super.extractRenderState(mob, state, partialTick);
         state.inner = null;
+        state.rise = mob.riseProgress(partialTick);
+        state.bodyYaw = mob.yBodyRot;
         if (!mob.hasOwner() || mob.renderDummy == null) return;
         try {
             EntityRenderState inner = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(mob.renderDummy, partialTick);
@@ -41,8 +43,8 @@ final class AsimiladoRenderer extends ClientSetup.Renderer<Asimilado> {
 
     @Override public void submit(ParasiteRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         if (state.inner == null) { super.submit(state, pose, collector, camera); return; }
-        boolean shaking = state.shake > 0;
-        if (shaking) { pose.pushPose(); Shake.apply(pose, state.ageInTicks, state.shake); }
+        boolean shaking = state.shake > 0 || state.rise > 0;
+        if (shaking) { pose.pushPose(); Shake.rise(pose, state.bodyYaw, state.rise); if (state.shake > 0) Shake.apply(pose, state.ageInTicks, state.shake); }
         try {
             submitInner(state.inner, pose, collector, camera);
         } catch (Throwable t) {

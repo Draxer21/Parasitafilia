@@ -38,6 +38,8 @@ public class Reina extends Parasite {
         bossBar.setDarkenScreen(true).setPlayBossMusic(true);
     }
 
+    @Override protected boolean canEvolve() { return false; }
+    @Override protected boolean hasIntro() { return true; }
     @Override public int requiredPhase() { return 99; }
     @Override public int killValue() { return 100; }
     @Override public boolean removeWhenFarAway(double distance) { return false; }

@@ -35,6 +35,16 @@ public class Fusionado extends Parasite {
         Bruto.smash(this, level, victim, area);
     }
 
+    /** Forma pura: absorbe a un infectado cercano para curarse. */
+    @Override protected void pureAbility(ServerLevel level, LivingEntity target) {
+        var food = level.getEntitiesOfClass(InfectedMob.class, getBoundingBox().inflate(6), m -> !(m instanceof InfectedBoss) && !m.isFusing());
+        if (food.isEmpty()) { Bruto.smash(this, level, target, distanceToSqr(target) < 36); return; }
+        var m = food.getFirst();
+        heal(m.getHealth());
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, m.getX(), m.getY(0.5), m.getZ(), 30, 0.5, 0.5, 0.5, 0.1);
+        m.discard();
+    }
+
     @Override public void aiStep() {
         super.aiStep();
         if (smashCooldown > 0) smashCooldown--;

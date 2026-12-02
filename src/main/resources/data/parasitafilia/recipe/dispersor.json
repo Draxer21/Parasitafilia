@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "INI",
+    "IPI",
+    "DDD"
+  ],
+  "key": {
+    "I": "minecraft:iron_block",
+    "N": "parasitafilia:nucleo_evolutivo",
+    "P": "parasitafilia:purificador",
+    "D": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "parasitafilia:dispersor",
+    "count": 1
+  }
+}

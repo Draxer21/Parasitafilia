@@ -23,6 +23,10 @@ public final class ParasiteSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SUSURRO = sound("colmena.susurro");
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENTE = sound("colmena.ambiente");
     public static final DeferredHolder<SoundEvent, SoundEvent> RUGIDO_REINA = sound("reina.rugido");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSICA_CALMA = sound("musica.calma");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSICA_TENSION = sound("musica.tension");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSICA_COMBATE = sound("musica.combate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSICA_LUNA = sound("musica.luna_sangre");
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Parasitafilia.id(name)));

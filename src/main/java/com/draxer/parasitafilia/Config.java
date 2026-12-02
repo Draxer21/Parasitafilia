@@ -26,6 +26,27 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue PLAYER_CONTAGION = B
         .comment("Los jugadores contagiados pueden contagiar a otros jugadores al golpearlos o al estar muy cerca.")
         .define("contagio.entre_jugadores", true);
+    public static final ModConfigSpec.BooleanValue BLOOD_MOON = B
+        .comment("Luna de sangre: cada cierta cantidad de noches, más parásitos, evolución doble y mente colmena en cualquier fase.")
+        .define("eventos.luna_de_sangre", true);
+    public static final ModConfigSpec.IntValue BLOOD_MOON_EVERY = B
+        .comment("Cada cuántas noches hay luna de sangre.")
+        .defineInRange("eventos.luna_de_sangre_cada", 8, 2, 100);
+    public static final ModConfigSpec.BooleanValue ACID_RAIN = B
+        .comment("Lluvia ácida en zonas de fase 4+: daña sin casco de quitina, desgasta armaduras y pudre cultivos.")
+        .define("eventos.lluvia_acida", true);
+    public static final ModConfigSpec.BooleanValue INFECTED_BIOMES = B
+        .comment("Las zonas de fase 3+ cambian de bioma de verdad (pasto, hojas, agua, cielo y niebla) y crecen agujas de carne.")
+        .define("mundo.biomas_infectados", true);
+    public static final ModConfigSpec.BooleanValue SIEGES = B
+        .comment("Asedios: en fase 4+ la colmena ataca la base del jugador (donde más bloques ha colocado).")
+        .define("eventos.asedios", true);
+    public static final ModConfigSpec.BooleanValue HORDES = B
+        .comment("Hordas migratorias entre colmenas (visibles en el mapa de infección).")
+        .define("eventos.hordas", true);
+    public static final ModConfigSpec.BooleanValue SPECIES_EVOLUTION = B
+        .comment("Los parásitos evolucionan individualmente: primitivo → adaptado → puro.")
+        .define("colmena.evolucion_por_especie", true);
     public static final ModConfigSpec.DoubleValue SPAWN_CHANCE = B
         .comment("Probabilidad (0-1) de que un intento de aparición natural de parásito se acepte.")
         .defineInRange("aparicion.probabilidad", 1.0, 0.0, 1.0);

@@ -1,0 +1,98 @@
+package com.draxer.parasitafilia;
+
+import io.netty.buffer.ByteBuf;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/** Sincronización servidor → cliente: estado de la zona del jugador y etapa visible del contagio de cada jugador. */
+public final class Red {
+    /** Estado para el HUD, la niebla y la música del propio jugador. */
+    public record Estado(int phase, int trend, int size, boolean bloodMoon, boolean acidRain) implements CustomPacketPayload {
+        public static final Type<Estado> TYPE = new Type<>(Parasitafilia.id("estado"));
+        public static final StreamCodec<ByteBuf, Estado> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Estado::phase, ByteBufCodecs.VAR_INT, Estado::trend, ByteBufCodecs.VAR_INT, Estado::size,
+            ByteBufCodecs.BOOL, Estado::bloodMoon, ByteBufCodecs.BOOL, Estado::acidRain, Estado::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Etapa visible del contagio de un jugador (0 sano, 1-5 etapas, 9 simbionte). */
+    public record Contagio(int entityId, int stage) implements CustomPacketPayload {
+        public static final Type<Contagio> TYPE = new Type<>(Parasitafilia.id("contagio"));
+        public static final StreamCodec<ByteBuf, Contagio> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Contagio::entityId, ByteBufCodecs.VAR_INT, Contagio::stage, Contagio::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    static void register(IEventBus bus) { bus.addListener(Red::payloads); }
+
+    private static void payloads(RegisterPayloadHandlersEvent event) {
+        var reg = event.registrar("1").optional();
+        reg.playToClient(Estado.TYPE, Estado.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.apply(p)));
+        reg.playToClient(Contagio.TYPE, Contagio.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.STAGES.put(p.entityId(), p.stage())));
+    }
+
+    // ---- Lado servidor ----
+    private static final Map<UUID, Integer> LAST_STAGE = new HashMap<>();
+    private static final Map<UUID, long[]> LAST_ZONE = new HashMap<>();
+    private static final Map<Long, Long> LAST_POINTS = new HashMap<>();
+    private static final Map<Long, Integer> TREND = new HashMap<>();
+
+    public static int stageOf(ServerPlayer p) {
+        if (Simbiosis.is(p)) return 9;
+        var e = p.getEffect(Parasitafilia.CONTAGIO);
+        return e == null ? 0 : Math.min(5, e.getAmplifier() + 1);
+    }
+
+    /** Llamado cada 20 ticks por jugador. */
+    static void tickPlayer(ServerLevel level, ServerPlayer player, boolean bloodMoon, boolean acidRain) {
+        int phase = Evolution.phaseAt(level, player.blockPosition());
+        int size = 1, trend = 0;
+        long root = 0;
+        if (Evolution.zonesEnabled()) {
+            var z = Zones.get(level);
+            root = z.root(Zones.key(player.blockPosition()));
+            size = z.size(root);
+            trend = TREND.getOrDefault(root, 0);
+        }
+        PacketDistributor.sendToPlayer(player, new Estado(phase, trend, size, bloodMoon, acidRain));
+        // Aviso al cambiar de zona
+        long[] last = LAST_ZONE.get(player.getUUID());
+        long dim = level.dimension().identifier().hashCode();
+        if (last == null || last[0] != root || last[1] != phase || last[2] != dim) {
+            if (last != null) Avisos.zoneChanged(player, phase, trend, size, last[1]);
+            LAST_ZONE.put(player.getUUID(), new long[]{root, phase, dim});
+        }
+        // Contagio visible
+        int stage = stageOf(player);
+        Integer prev = LAST_STAGE.put(player.getUUID(), stage);
+        if (prev == null || prev != stage) PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new Contagio(player.getId(), stage));
+    }
+
+    /** Cada minuto: tendencia (creciendo/estable/retrocediendo) de las colmenas con jugadores. */
+    static void sampleTrends(ServerLevel level) {
+        if (!Evolution.zonesEnabled()) return;
+        var z = Zones.get(level);
+        for (var p : level.players()) {
+            long root = z.root(Zones.key(p.blockPosition()));
+            long now = z.pointsOf(root);
+            Long before = LAST_POINTS.put(root, now);
+            TREND.put(root, before == null ? 0 : Long.compare(now, before));
+        }
+    }
+
+    /** Al empezar a ver a otro jugador, le enviamos su etapa de contagio. */
+    static void startTracking(ServerPlayer viewer, ServerPlayer target) {
+        PacketDistributor.sendToPlayer(viewer, new Contagio(target.getId(), stageOf(target)));
+    }
+
+    private Red() {}
+}

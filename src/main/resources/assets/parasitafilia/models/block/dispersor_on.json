@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "parasitafilia:block/dispersor_top_on",
+    "bottom": "parasitafilia:block/dispersor_top",
+    "side": "parasitafilia:block/dispersor_side"
+  }
+}

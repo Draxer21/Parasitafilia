@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "parasitafilia:dispersor"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.cura.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.cura.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "parasitafilia:investigador"
+}

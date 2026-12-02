@@ -36,6 +36,8 @@ public final class ClientSetup {
         bind(event, ParasiteEntities.NODO.get(), "nodo", Meshes.nodo(), Models.Nodo::new, 1.0f, 1.0f);
         bind(event, ParasiteEntities.ALADO.get(), "alado", Meshes.alado(), Models.Alado::new, 1.0f, 0.5f);
         bind(event, ParasiteEntities.EMBOSCADOR.get(), "emboscador", Meshes.emboscador(), Models.Emboscador::new, 1.0f, 0.6f);
+        bind(event, ParasiteEntities.EXCAVADOR.get(), "excavador", Meshes.asimiladoBestia(), Models.AsimiladoBestia::new, 1.1f, 0.6f);
+        bind(event, ParasiteEntities.RECOLECTOR.get(), "recolector", Meshes.rastrero(), Models.Rastrero::new, 1.15f, 0.4f);
         bind(event, ParasiteEntities.FUSIONADO.get(), "fusionado", Meshes.fusionado(), Models.Fusionado::new, 1.3f, 1.2f);
         bind(event, ParasiteEntities.REINA.get(), "reina", Meshes.reina(), Models.Reina::new, 1.6f, 2.0f);
         bind(event, ParasiteEntities.CAPULLO.get(), "capullo_fusion", Meshes.capullo(), Models.Capullo::new, 1.0f, 0.8f);
@@ -97,6 +99,8 @@ public final class ClientSetup {
             if (mob instanceof com.draxer.parasitafilia.Nodo nodo) state.scale *= 0.75f + 0.25f * nodo.nodeLevel();
             float fuse = mob.fuseProgress(partialTick), birth = mob.birthProgress(partialTick);
             state.shake = Math.max(fuse, birth * 0.6f);
+            state.rise = mob.riseProgress(partialTick);
+            state.bodyYaw = mob.yBodyRot;
             state.scale *= (1 - 0.65f * fuse) * (1 - 0.6f * birth);
             if (mob instanceof com.draxer.parasitafilia.CapulloFusion c) {
                 state.mass = c.mass();
@@ -108,9 +112,10 @@ public final class ClientSetup {
 
         @Override public void submit(ParasiteRenderState state, com.mojang.blaze3d.vertex.PoseStack pose,
                 net.minecraft.client.renderer.SubmitNodeCollector collector, net.minecraft.client.renderer.state.level.CameraRenderState camera) {
-            if (state.shake <= 0) { super.submit(state, pose, collector, camera); return; }
+            if (state.shake <= 0 && state.rise <= 0) { super.submit(state, pose, collector, camera); return; }
             pose.pushPose();
-            Shake.apply(pose, state.ageInTicks, state.shake);
+            Shake.rise(pose, state.bodyYaw, state.rise);
+            if (state.shake > 0) Shake.apply(pose, state.ageInTicks, state.shake);
             super.submit(state, pose, collector, camera);
             pose.popPose();
         }

@@ -53,7 +53,7 @@ public final class SelfTest {
         // Formas propias del mod
         var own = java.util.List.of(ParasiteEntities.RASTRERO, ParasiteEntities.ESCUPIDOR, ParasiteEntities.BRUTO, ParasiteEntities.NODO,
             ParasiteEntities.ALADO, ParasiteEntities.EMBOSCADOR, ParasiteEntities.FUSIONADO, ParasiteEntities.REINA,
-            ParasiteEntities.GUSANO, ParasiteEntities.LEVIATAN, ParasiteEntities.CORAZON);
+            ParasiteEntities.GUSANO, ParasiteEntities.LEVIATAN, ParasiteEntities.CORAZON, ParasiteEntities.EXCAVADOR, ParasiteEntities.RECOLECTOR);
         int j = 0;
         for (var holder : own) {
             BlockPos column = origin.offset(j * 6 - 24, 0, 36);
@@ -139,6 +139,17 @@ public final class SelfTest {
             LOG.info("[Parasitafilia selftest] logros cargados: {}", event.getServer().getAdvancements().get(Parasitafilia.id("regicida")) != null);
             LOG.info("[Parasitafilia selftest] tras 10 s: {} infectados vivos, vacas infectadas: {}", alive, infectedCows);
             LOG.info(infectedCows > 0 ? "[Parasitafilia selftest] CONVERSION_OK" : "[Parasitafilia selftest] CONVERSION_FALLO");
+            try {
+                var evo = ParasiteEntities.RASTRERO.get().spawn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, level.getRespawnData().pos().offset(0, 0, -20)).above(), EntitySpawnReason.COMMAND);
+                if (evo != null) { evo.evolve(); evo.evolve(); evo.startRising(); }
+                LOG.info("[Parasitafilia selftest] evolución por especie: etapa {} nombre '{}'", evo == null ? -1 : evo.evoStage(), evo == null ? "" : evo.getName().getString());
+                var biome = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(Clima.BIOMA_INFECTADO);
+                LOG.info("[Parasitafilia selftest] bioma infectado cargado: {}", biome.isPresent());
+                LOG.info("[Parasitafilia selftest] luna de sangre ahora: {}, hordas: {}", Clima.bloodMoon(level), Hordas.get(level).positions().size());
+                LOG.info("[Parasitafilia selftest] logro cura: {}", event.getServer().getAdvancements().get(Parasitafilia.id("cura")) != null);
+            } catch (Throwable t) {
+                LOG.error("[Parasitafilia selftest] error en pruebas 0.6.0", t);
+            }
             LOG.info("[Parasitafilia selftest] FIN");
         }
     }

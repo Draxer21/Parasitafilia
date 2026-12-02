@@ -54,6 +54,34 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
 
     // ---- Identidad ----
     public String sourceId() { return ParasiteEntities.sourceId(getType()); }
+
+    /** Mercado oscuro: un simbionte entrega carne parasitaria a un aldeano infectado a cambio de algo robado. */
+    private static final net.minecraft.world.item.Item[] MARKET = {
+        net.minecraft.world.item.Items.EMERALD, net.minecraft.world.item.Items.IRON_INGOT, net.minecraft.world.item.Items.GOLD_INGOT,
+        net.minecraft.world.item.Items.DIAMOND, net.minecraft.world.item.Items.ENDER_PEARL, net.minecraft.world.item.Items.EXPERIENCE_BOTTLE,
+        net.minecraft.world.item.Items.GOLDEN_APPLE, net.minecraft.world.item.Items.SADDLE, net.minecraft.world.item.Items.NAME_TAG};
+
+    @Override protected net.minecraft.world.InteractionResult mobInteract(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+        var stack = player.getItemInHand(hand);
+        if (!sourceId().equals("villager") || !stack.is(Parasitafilia.CARNE_PARASITARIA.get()) || !Simbiosis.is(player))
+            return super.mobInteract(player, hand);
+        if (level() instanceof ServerLevel level) {
+            int need = 4;
+            if (stack.getCount() < need) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("parasitafilia.market.need", need));
+                return net.minecraft.world.InteractionResult.FAIL;
+            }
+            stack.consume(need, player);
+            var item = MARKET[random.nextInt(MARKET.length)];
+            int count = item == net.minecraft.world.item.Items.EMERALD || item == net.minecraft.world.item.Items.IRON_INGOT ? 2 + random.nextInt(5) : 1;
+            if (random.nextInt(6) == 0) { item = Parasitafilia.NUCLEO_EVOLUTIVO.get(); count = 1; }
+            var reward = new net.minecraft.world.item.ItemStack(item, count);
+            if (!player.getInventory().add(reward)) player.drop(reward, false);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY(1.0), getZ(), 6, 0.3, 0.3, 0.3, 0);
+            playSound(SoundEvents.VILLAGER_TRADE, 1, 0.5f);
+        }
+        return net.minecraft.world.InteractionResult.SUCCESS;
+    }
     public EntityType<?> sourceType() { return ParasiteEntities.sourceType(getType()); }
     protected boolean has(int flag) { return InfectedRoster.has(ParasiteEntities.sourceId(getType()), flag); }
 
@@ -241,6 +269,12 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         Entity d = renderDummy;
         d.setOldPosAndRot();
         syncDummy(d);
+        // Rendimiento: lejos de la cámara (>80 bloques) el doble solo se mueve, sin simular su IA de animación
+        var cam = net.minecraft.client.Minecraft.getInstance().getCameraEntity();
+        if (cam != null && !has(BOSS) && cam.distanceToSqr(this) > 80 * 80) {
+            if (d instanceof LivingEntity l) l.calculateEntityAnimation(has(FLY));
+            return;
+        }
         float walkBefore = d instanceof LivingEntity l ? l.walkAnimation.position() : 0;
         if (!dummyTickFails) {
             try {

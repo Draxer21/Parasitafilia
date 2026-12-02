@@ -34,10 +34,21 @@ public final class Mundo {
         if (ticks % 600 == 0 && Evolution.zonesEnabled())
             for (ServerLevel level : server.getAllLevels()) if (!Config.dimensionBlocked(level)) Zones.get(level).spread(level);
         if (ticks % 100 == 0) teams(server);
+        if (ticks % 100 == 0) Clima.tickBloodMoon(server.overworld());
+        if (ticks % 20 == 0) Asedios.tickSieges(server);
+        if (ticks % 600 == 0 && Config.get(Config.HORDES, true)) for (ServerLevel level : server.getAllLevels()) Hordas.tick(level, ticks);
+        if (ticks % 1200 == 0) for (ServerLevel level : server.getAllLevels()) Red.sampleTrends(level);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (ticks % 20 == 0 && player.level() instanceof ServerLevel l)
+                Red.tickPlayer(l, player, Clima.bloodMoon(l), Clima.acidRainAt(l, player));
             if (!(player.level() instanceof ServerLevel level) || Config.dimensionBlocked(level) || player.isSpectator()) continue;
             int phase = Evolution.phaseAt(level, player.blockPosition());
             if (ticks % 40 == 0) playerContagion(level, player);
+            if (ticks % 40 == 0) Clima.tickAcidRain(level, player);
+            if (ticks % 40 == 0) Clima.tickBiomes(level, player);
+            if (ticks % 40 == 0) Capturas.tickJar(level, player);
+            if (ticks % 1200 == 0) Clima.tickVillages(level, player);
+            if (ticks % 200 == 0) Asedios.tickPlayer(level, player, phase);
             if (ticks % 6000 == 0 && Config.get(Config.RANDOM_EVENTS, true) && phase >= 1 && level.getRandom().nextInt(3) == 0)
                 randomEvent(level, player, phase);
             if (ticks % 12000 == 0 && phase >= 4 && level.getRandom().nextInt(4) == 0
@@ -169,6 +180,11 @@ public final class Mundo {
             || !level.getEntitiesOfClass(CapulloFusion.class, player.getBoundingBox().inflate(64)).isEmpty()) return;
         CapulloFusion.begin(level, swimmers.subList(0, Math.min(8, swimmers.size())), CapulloFusion.RESULT_LEVIATAN);
         player.sendSystemMessage(Component.translatable("parasitafilia.leviathan.forming").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+    }
+
+    @SubscribeEvent
+    public static void startTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof ServerPlayer target) Red.startTracking(viewer, target);
     }
 
     // ---- Dimensión de la colmena ----

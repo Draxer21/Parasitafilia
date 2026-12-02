@@ -81,6 +81,42 @@ def rugido(v):
     shriek = np.sin(2 * np.pi * np.cumsum(900 + 400 * np.sin(2 * np.pi * 2 * tt)) / SR) * 0.4 * (tt > 0.6)
     return np.tanh(1.8 * (x + shriek)) * env(len(tt), 0.15, 0.9)
 
+# ---- Música (stream) ----
+def nota(f, dur, tt0, a=0.3):
+    return np.sin(2 * np.pi * f * tt0) * np.exp(-tt0 / dur) * a
+
+def pista(sec, root, scale, bpm, dark, perc, seed):
+    r = np.random.default_rng(seed)
+    tt = t(sec); x = np.zeros(len(tt))
+    # dron grave con batido
+    x += 0.25 * np.sin(2 * np.pi * root / 2 * tt) + 0.18 * np.sin(2 * np.pi * (root / 2 * 1.006) * tt)
+    x += 0.10 * np.sin(2 * np.pi * root * 1.5 * tt) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.05 * tt))
+    beat = 60 / bpm
+    n = int(sec / beat)
+    for i in range(n):
+        start = int(i * beat * SR)
+        if r.random() < 0.55:
+            f = root * 2 ** (scale[r.integers(len(scale))] / 12) * (2 if r.random() < 0.3 else 1)
+            seg = t(min(beat * 3, sec - i * beat))
+            x[start:start + len(seg)] += nota(f, beat * (1.5 if dark else 0.8), seg, 0.22)
+        if perc and i % 2 == 0:
+            seg = t(min(0.35, sec - i * beat))
+            kick = np.sin(2 * np.pi * (50 + 80 * np.exp(-seg * 20)) * seg) * np.exp(-seg * 9) * perc
+            x[start:start + len(seg)] += kick
+        if perc and i % 4 == 3:
+            seg = t(min(0.2, sec - i * beat))
+            x[start:start + len(seg)] += r.normal(0, 1, len(seg)) * np.exp(-seg * 25) * perc * 0.3
+    x += lowpass(r.normal(0, 1, len(tt)), 60) * (0.15 if dark else 0.05)
+    x = lowpass(x, 3)
+    return np.tanh(1.3 * x) * env(len(tt), 2.0, 3.0)
+
+MIN = [0, 3, 5, 7, 10]; PHRYG = [0, 1, 3, 7, 8]; DIM = [0, 3, 6, 9]
+def m_calma(v): return pista(48, 110, MIN, 50, False, 0, 11)
+def m_tension(v): return pista(48, 98, PHRYG, 70, True, 0.25, 12)
+def m_combate(v): return pista(40, 82, PHRYG, 132, True, 0.6, 13)
+def m_luna(v): return pista(48, 73, DIM, 90, True, 0.45, 14)
+MUSIC = {'musica.calma': m_calma, 'musica.tension': m_tension, 'musica.combate': m_combate, 'musica.luna_sangre': m_luna}
+
 SOUNDS = {
     'parasito.chirrido': (chirrido, 3), 'parasito.grunido': (grunido, 3), 'parasito.dolor': (dolor, 2),
     'parasito.muerte': (muerte, 2), 'parasito.escupitajo': (escupitajo, 2), 'parasito.estallido': (estallido, 1),
@@ -108,6 +144,16 @@ for name, (fn, variants) in SOUNDS.items():
             os.unlink(tmp.name)
         files.append(f'parasitafilia:{fname}')
     index[name] = {'sounds': files, 'subtitle': f'subtitles.parasitafilia.{name}'}
+for name, fn in MUSIC.items():
+    x = norm(fn(0), 0.7).astype(np.float32)
+    pcm = (x * 32767).astype(np.int16)
+    fname = name.replace('.', '_')
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
+        with wave.open(tmp.name, 'wb') as wf:
+            wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes(pcm.tobytes())
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp.name, '-c:a', 'libvorbis', '-q:a', '1', f'{OUT}/{fname}.ogg'], check=True)
+        os.unlink(tmp.name)
+    index[name] = {'sounds': [{'name': f'parasitafilia:{fname}', 'stream': True}]}
 with open('src/main/resources/assets/parasitafilia/sounds.json', 'w', encoding='utf-8') as f:
     json.dump(index, f, indent=2, ensure_ascii=False)
 for lang in ('es_cl', 'es_es', 'es_mx', 'en_us'):
