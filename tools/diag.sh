@@ -8,8 +8,8 @@ done
 echo "JAR: $JAR"
 [ -z "$JAR" ] && exit 0
 NFJAR=""
-for j in $(find ~/.gradle/caches build/moddev -name '*.jar' 2>/dev/null | grep -i neoforge | grep -v sources); do
-  if unzip -Z1 "$j" 2>/dev/null | grep -q 'net/neoforged/neoforge/client/event/RegisterGuiLayersEvent.class'; then NFJAR="$j"; break; fi
+for j in $(find ~/.gradle/caches build/moddev build -name '*.jar' 2>/dev/null | grep -v sources); do
+  if unzip -Z1 "$j" 2>/dev/null | grep -q 'net/neoforged/neoforge/network/PacketDistributor.class'; then NFJAR="$j"; echo "NeoForge en: $j"; break; fi
 done
 echo "NFJAR: $NFJAR"
 CP="$JAR:$NFJAR"
