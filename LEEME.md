@@ -57,6 +57,23 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.6.0
+
+- **Asedios a la base:** si construyes una base (80+ bloques en un chunk), la colmena puede asediarla en luna de sangre o en fase 4+. Te avisa 10 minutos antes; llegan 3 oleadas con Excavadores, Alados y un Comandante de asedio. Matar al comandante rompe el asedio. Si no estás, siembra biomasa en tu base.
+- **Luna de sangre** (cada 8 noches): doble evolución, más aparición, mente colmena en cualquier fase y niebla roja.
+- **Lluvia ácida** en zonas de fase 3+: daña sin casco de quitina, desgasta armadura y pudre cultivos.
+- **Biomas infectados:** en fase 3+ la colmena cambia el bioma real (hierba y agua rojizas) y levanta agujas de carne. El dispersor los restaura.
+- **Hordas migratorias** entre colmenas cercanas (salen como "H" en el mapa).
+- **Aldeas colmena:** una aldea con 3+ aldeanos infectados y ninguno sano cae y crece un nodo. Un simbionte puede comerciar en el mercado oscuro: 4 carnes parasitarias a un aldeano infectado a cambio de algo robado.
+- **Evolución por especie:** cada parásito pasa de primitivo a adaptado y a puro con el tiempo y comiendo; los puros tienen una habilidad propia.
+- **Conversión visible:** el cadáver infectado se levanta del suelo en ~3,5 s; si lo quemas antes, no se levanta.
+- **Contagio visible:** los otros jugadores ven el tejido extenderse sobre tu skin según la etapa (violeta si eres simbionte).
+- **Rastro de sangre y sigilo:** con 40 % de vida o menos te huelen a 48 bloques; agachado solo te notan a 7, y con el neutralizador de olor a 5.
+- **Nuevos parásitos:** Excavador (rompe bloques blandos para llegar a ti) y Recolector (roba de tus cofres y lo lleva al nodo).
+- **Ítems:** frasco de captura (atrapa un Rastrero herido, vibra cerca de parásitos y da 20 de investigación), escáner de campo, diario del brote y neutralizador de olor.
+- **Dispersor atmosférico (cura global):** requiere investigación 4. Se carga con núcleos (+1) y vacunas III (+2) hasta 8 y se activa con la mano vacía. Durante 2 minutos libera vacuna y después disuelve la colmena entera de esa zona.
+- **Presentación de jefes**, **aviso al cambiar de zona**, **HUD de fase y tendencia**, **música dinámica** (calma, tensión, combate y luna de sangre) y **rendimiento** (los parásitos lejos de jugadores quedan en reposo).
+
 ## Comandos
 - `/parasitafilia fase` — fase, puntos y colmena de tu zona · `fase <0-5>` (op, tu zona) · `fase global <0-5>` (op)
 - `/parasitafilia puntos <n>` (op) · `mapa` · `zonas` · `adaptacion [reiniciar]` · `investigacion` · `bestiario` · `simbionte` · `guia`
