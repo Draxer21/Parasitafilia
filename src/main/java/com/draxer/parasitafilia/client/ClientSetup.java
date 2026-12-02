@@ -28,7 +28,8 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         bind(event, ParasiteEntities.RASTRERO.get(), "rastrero", Meshes.rastrero(), Models.Rastrero::new, 1.0f, 0.4f);
-        bind(event, ParasiteEntities.ASIMILADO_HUMANO.get(), "asimilado_humano", Meshes.asimiladoHumano(), Models.AsimiladoHumano::new, 1.0f, 0.5f);
+        event.registerEntityRenderer(ParasiteEntities.ASIMILADO_HUMANO.get(),
+            ctx -> new AsimiladoRenderer(ctx, Parasitafilia.id("textures/entity/asimilado_humano.png")));
         bind(event, ParasiteEntities.ASIMILADO_BESTIA.get(), "asimilado_bestia", Meshes.asimiladoBestia(), Models.AsimiladoBestia::new, 1.0f, 0.6f);
         bind(event, ParasiteEntities.ESCUPIDOR.get(), "escupidor", Meshes.escupidor(), Models.Escupidor::new, 1.0f, 0.6f);
         bind(event, ParasiteEntities.BRUTO.get(), "bruto", Meshes.bruto(), Models.Bruto::new, 1.5f, 1.1f);
@@ -55,8 +56,14 @@ public final class ClientSetup {
     public static void layers(EntityRenderersEvent.AddLayers event) {
         for (EntityType<?> type : event.getEntityTypes()) {
             var key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-            if (!key.getNamespace().equals("minecraft") || !InfectedRoster.MOBS.containsKey(key.getPath())) continue;
+            boolean mannequin = key.getNamespace().equals("minecraft") && key.getPath().equals("mannequin");
+            if (!mannequin && (!key.getNamespace().equals("minecraft") || !InfectedRoster.MOBS.containsKey(key.getPath()))) continue;
             var renderer = event.getRenderer(type);
+            if (renderer instanceof LivingEntityRenderer<?, ?, ?> living) attach(living);
+        }
+        // Los maniquíes (dobles de jugador de los Asimilados) usan los renderizadores de jugador por tipo de modelo
+        for (var skin : event.getSkins()) {
+            var renderer = event.getPlayerRenderer(skin);
             if (renderer instanceof LivingEntityRenderer<?, ?, ?> living) attach(living);
         }
     }

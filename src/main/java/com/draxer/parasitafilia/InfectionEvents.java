@@ -105,6 +105,7 @@ public final class InfectionEvents {
                         .withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.BOLD));
             }
             if (victim instanceof Player player) {
+                if (mob instanceof Asimilado asimilado && player instanceof net.minecraft.server.level.ServerPlayer sp) asimilado.setOwner(sp);
                 mob.setCustomName(Component.translatable("entity.parasitafilia.asimilado_de", player.getName()));
                 mob.setPersistenceRequired();
                 // El Asimilado se lleva tu equipo puesto: mátalo para recuperarlo

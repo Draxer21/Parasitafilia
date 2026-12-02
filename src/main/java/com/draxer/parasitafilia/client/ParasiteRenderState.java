@@ -9,5 +9,7 @@ public final class ParasiteRenderState extends LivingEntityRenderState {
     /** Temblor de la fusión (0..1) y valores extra para modelos especiales (capullo). */
     public float shake, pulse;
     public int mass;
+    /** Estado del doble vanilla (Asimilado con skin de jugador). */
+    public net.minecraft.client.renderer.entity.state.EntityRenderState inner;
     public java.util.List<net.minecraft.world.phys.Vec3> segments;
 }
