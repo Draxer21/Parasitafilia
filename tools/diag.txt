@@ -1,1 +1,7 @@
-
+Mannequin|public|protected
+Avatar|public|protected
+ResolvableProfile|public static|public
+EntityDataSerializers|PROFILE|COMPONENT
+PlayerSkin|public
+AvatarRenderer|public
+AvatarRenderState|public
