@@ -48,6 +48,7 @@ public final class ParasiteEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Fusionado>> FUSIONADO = mob("fusionado", Fusionado::new, 1.8f, 2.4f);
     public static final DeferredHolder<EntityType<?>, EntityType<Reina>> REINA = mob("reina", Reina::new, 2.6f, 4.2f);
     public static final DeferredHolder<EntityType<?>, EntityType<Excavador>> EXCAVADOR = mob("excavador", Excavador::new, 1.0f, 1.2f);
+    public static final DeferredHolder<EntityType<?>, EntityType<Carronero>> CARRONERO = mob("carronero", Carronero::new, 1.1f, 1.0f);
     public static final DeferredHolder<EntityType<?>, EntityType<Recolector>> RECOLECTOR = mob("recolector", Recolector::new, 0.7f, 0.5f);
 
     public static final DeferredHolder<EntityType<?>, EntityType<CapulloFusion>> CAPULLO = TYPES.register("capullo_fusion", key ->
@@ -127,7 +128,7 @@ public final class ParasiteEntities {
         if (type == ESCUPIDOR.get()) return 2;
         if (type == BRUTO.get() || type == FUSIONADO.get()) return 3;
         if (type == EMBOSCADOR.get()) return 1;
-        if (type == RECOLECTOR.get()) return 2;
+        if (type == RECOLECTOR.get() || type == CARRONERO.get()) return 2;
         if (type == EXCAVADOR.get()) return 3;
         if (type == ALADO.get()) return 2;
         if (type == NODO.get() || type == REINA.get() || type == GUSANO.get() || type == LEVIATAN.get()
@@ -162,6 +163,7 @@ public final class ParasiteEntities {
         event.put(EMBOSCADOR.get(), stats(22, 0.3, 7, 4, 24, 0.3));
         event.put(FUSIONADO.get(), stats(120, 0.22, 14, 10, 40, 0.9));
         event.put(EXCAVADOR.get(), stats(40, 0.28, 8, 6, 40, 0.5));
+        event.put(CARRONERO.get(), stats(36, 0.2, 0, 3, 24, 0.4));
         event.put(RECOLECTOR.get(), stats(14, 0.38, 2, 1, 24, 0));
         event.put(REINA.get(), stats(1000, 0.24, 20, 14, 64, 1.0));
         event.put(GUSANO.get(), stats(400, 0.3, 14, 10, 48, 1.0));
@@ -207,6 +209,7 @@ public final class ParasiteEntities {
         place(event, FUSIONADO.get());
         place(event, EXCAVADOR.get());
         place(event, RECOLECTOR.get());
+        place(event, CARRONERO.get());
         place(event, ALADO.get(), SpawnPlacementTypes.NO_RESTRICTIONS);
         INFECTED.forEach((id, holder) -> {
             SpawnPlacementType where = InfectedRoster.has(id, InfectedRoster.SWIM) ? SpawnPlacementTypes.IN_WATER

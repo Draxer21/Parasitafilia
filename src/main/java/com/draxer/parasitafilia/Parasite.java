@@ -97,6 +97,71 @@ public abstract class Parasite extends Monster {
             key, value, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
 
+    // ---- Alimentarse de la colmena: heridos, buscan biomasa y la absorben para curarse ----
+    private net.minecraft.core.BlockPos feedPos;
+    private int feedTicks, feedCooldown;
+    public static final int FEED_TICKS = 40;
+
+    /** ¿Puede esta forma curarse comiendo biomasa? (los jefes no). */
+    protected boolean canFeed() { return canEvolve(); }
+    public boolean isFeeding() { return feedTicks > 0; }
+
+    /** Busca el bloque de biomasa más cercano (radio horizontal r, ±4 en altura). */
+    protected net.minecraft.core.BlockPos findBiomass(ServerLevel level, int r) {
+        net.minecraft.core.BlockPos best = null;
+        double bestD = Double.MAX_VALUE;
+        var o = blockPosition();
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(o.offset(-r, -4, -r), o.offset(r, 4, r))) {
+            if (!BiomasaBlock.isHiveBlock(level.getBlockState(p))) continue;
+            double d = p.distSqr(o);
+            if (d < bestD) { bestD = d; best = p.immutable(); }
+        }
+        return best;
+    }
+
+    /** Lógica de alimentación. Devuelve true mientras esté ocupado comiendo (bloquea el resto de su IA). */
+    protected boolean tickFeeding(ServerLevel level, boolean wants) {
+        if (feedTicks > 0) {
+            if (feedPos == null || !BiomasaBlock.isHiveBlock(level.getBlockState(feedPos))) { feedTicks = 0; feedPos = null; return false; }
+            getNavigation().stop();
+            getLookControl().setLookAt(feedPos.getX() + 0.5, feedPos.getY() + 0.5, feedPos.getZ() + 0.5);
+            if (feedTicks % 5 == 0) {
+                level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, level.getBlockState(feedPos)),
+                    feedPos.getX() + 0.5, feedPos.getY() + 1, feedPos.getZ() + 0.5, 8, 0.3, 0.2, 0.3, 0.1);
+                playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT.value(), 0.8f, 0.6f + random.nextFloat() * 0.2f);
+            }
+            if (--feedTicks == 0) {
+                // En la dimensión colmena el suelo se regenera: no se gasta
+                if (!level.dimension().equals(Colmena.DIMENSION)) level.setBlock(feedPos, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
+                onBiomassEaten(level);
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, getX(), getY(1.0), getZ(), 2, 0.3, 0.2, 0.3, 0);
+                feedPos = null;
+                feedCooldown = 40;
+            }
+            return true;
+        }
+        if (!wants || --feedCooldown > 0) { if (!wants) feedPos = null; return false; }
+        if (feedPos == null || !BiomasaBlock.isHiveBlock(level.getBlockState(feedPos))) {
+            feedPos = findBiomass(level, 12);
+            if (feedPos == null) { feedCooldown = 60; return false; }
+        }
+        if (distanceToSqr(feedPos.getX() + 0.5, feedPos.getY() + 1, feedPos.getZ() + 0.5) <= 4.5) {
+            feedTicks = FEED_TICKS;
+            return true;
+        }
+        if (tickCount % 10 == 0) getNavigation().moveTo(feedPos.getX() + 0.5, feedPos.getY() + 1, feedPos.getZ() + 0.5, 1.15);
+        setTarget(null);
+        return true;
+    }
+
+    /** Qué pasa al terminar de absorber un bloque. Por defecto: recupera el 30 % de su vida. */
+    protected void onBiomassEaten(ServerLevel level) { heal(getMaxHealth() * 0.3f); }
+
+    /** Herido (≤40 %) y sin jugadores a menos de 8 bloques: se va a comer. */
+    private boolean wantsToFeed(ServerLevel level) {
+        return canFeed() && getHealth() <= getMaxHealth() * 0.4f && !isFusing() && level.getNearestPlayer(this, 8) == null;
+    }
+
     /** Habilidad de la forma pura (cada ~5 s con objetivo). Por defecto: aura de contagio. */
     protected void pureAbility(ServerLevel level, LivingEntity target) {
         for (var e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3), e -> !(e instanceof Parasite) && e.isAlive()))
@@ -373,6 +438,7 @@ public abstract class Parasite extends Monster {
             for (var pl : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, getBoundingBox().inflate(40), pl -> !pl.isSpectator()))
                 Avisos.bossIntro(pl, this);
         if (!nearPlayer && !(this instanceof JefeBase) && !(this instanceof Nodo)) return;
+        if (tickFeeding(level, wantsToFeed(level))) return;
         if (tickCount % 2400 == 0) addEvoXp(1);
         if (evoStage() >= 2 && getTarget() != null && --abilityCooldown <= 0) {
             abilityCooldown = 100 + random.nextInt(40);

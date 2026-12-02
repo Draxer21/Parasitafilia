@@ -22,6 +22,8 @@ import org.slf4j.Logger;
 public final class SelfTest {
     private static final Logger LOG = LogUtils.getLogger();
     private static int ticks = -1;
+    private static Parasite FEED_TEST;
+    private static BlockPos FEED_BLOCK;
     private static int spawned;
     private static boolean fusionTest;
 
@@ -53,7 +55,7 @@ public final class SelfTest {
         // Formas propias del mod
         var own = java.util.List.of(ParasiteEntities.RASTRERO, ParasiteEntities.ESCUPIDOR, ParasiteEntities.BRUTO, ParasiteEntities.NODO,
             ParasiteEntities.ALADO, ParasiteEntities.EMBOSCADOR, ParasiteEntities.FUSIONADO, ParasiteEntities.REINA,
-            ParasiteEntities.GUSANO, ParasiteEntities.LEVIATAN, ParasiteEntities.CORAZON, ParasiteEntities.EXCAVADOR, ParasiteEntities.RECOLECTOR);
+            ParasiteEntities.GUSANO, ParasiteEntities.LEVIATAN, ParasiteEntities.CORAZON, ParasiteEntities.EXCAVADOR, ParasiteEntities.RECOLECTOR, ParasiteEntities.CARRONERO);
         int j = 0;
         for (var holder : own) {
             BlockPos column = origin.offset(j * 6 - 24, 0, 36);
@@ -105,6 +107,13 @@ public final class SelfTest {
             living.addEffect(new MobEffectInstance(Parasitafilia.CONTAGIO, 200, 0));
             living.hurtServer(level, level.damageSources().magic(), 1000);
         }
+        // Alimentarse de biomasa: un rastrero herido junto a un bloque de biomasa
+        var feedPos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.offset(12, 0, -20));
+        level.setBlock(feedPos.below(), Parasitafilia.BIOMASA.get().defaultBlockState(), 3);
+        var hungry = ParasiteEntities.RASTRERO.get().spawn(level, feedPos, EntitySpawnReason.COMMAND);
+        if (hungry != null) hungry.setHealth(2);
+        FEED_TEST = hungry;
+        FEED_BLOCK = feedPos.below();
         LOG.info("[Parasitafilia selftest] infectados creados: {}/{}", spawned, ParasiteEntities.INFECTED.size());
         ticks = 0;
     }
@@ -146,6 +155,8 @@ public final class SelfTest {
                 var biome = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(Clima.BIOMA_INFECTADO);
                 LOG.info("[Parasitafilia selftest] bioma infectado cargado: {}", biome.isPresent());
                 LOG.info("[Parasitafilia selftest] luna de sangre ahora: {}, hordas: {}", Clima.bloodMoon(level), Hordas.get(level).positions().size());
+                LOG.info("[Parasitafilia selftest] alimentarse de biomasa: vida {} (empezó en 2), bloque comido {}",
+                    FEED_TEST == null ? -1 : FEED_TEST.getHealth(), FEED_BLOCK != null && !BiomasaBlock.isHiveBlock(level.getBlockState(FEED_BLOCK)));
                 LOG.info("[Parasitafilia selftest] logro cura: {}", event.getServer().getAdvancements().get(Parasitafilia.id("cura")) != null);
             } catch (Throwable t) {
                 LOG.error("[Parasitafilia selftest] error en pruebas 0.6.0", t);

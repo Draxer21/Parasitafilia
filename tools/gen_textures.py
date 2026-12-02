@@ -606,3 +606,21 @@ for y in range(18):
 for p in [(6, 7), (9, 6), (11, 9), (7, 11)]: put(img, *p, (230, 255, 250))
 save(img, f'{R}/mob_effect/sin_olor.png')
 print('0.6.0 texturas ok')
+
+# --- Carroñero (0.6.1): misma geometría que el escupidor, saco hinchado de biomasa ---
+entity('carronero', (64, 64), [
+    (0, 0, 12, 10, 12, 'flesh'), (48, 0, 3, 3, 3, 'sac'), (48, 6, 4, 4, 4, 'flesh'),
+    (0, 22, 4, 9, 4, 'fur'), (16, 22, 6, 5, 6, 'skin', eyes(3, (255, 200, 120))), (16, 33, 5, 1, 3, 'bone'),
+    (40, 22, 10, 6, 1, 'sac'), (0, 40, 2, 6, 2, 'fur'), (8, 40, 2, 8, 2, 'fur'),
+])
+def egg_carr(img):
+    for y in range(16):
+        for x in range(16):
+            ry = 6.5 if y < 9 else 5.2
+            d = ((x - 7.5) / 4.8) ** 2 + ((y - 8.8) / ry) ** 2
+            if d <= 1: put(img, x, y, noise_pick(PAL['flesh'], x, y, 7))
+            elif d <= 1.3: put(img, x, y, (25, 8, 14))
+    r = random.Random('carronero')
+    for _ in range(6): put(img, r.randint(5, 10), r.randint(5, 12), (255, 200, 120))
+item('carronero_spawn_egg', egg_carr)
+print('carroñero texturas ok')

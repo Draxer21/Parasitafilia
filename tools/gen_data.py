@@ -624,7 +624,7 @@ w(f'{D}/loot_table/entities/capullo_fusion.json', {'type': 'minecraft:entity', '
 print('capullo datos ok')
 
 # ===================== 0.6.0 =====================
-NEW6 = ['frasco_captura', 'frasco_rastrero', 'neutralizador_olor', 'escaner_campo', 'diario_brote', 'excavador_spawn_egg', 'recolector_spawn_egg']
+NEW6 = ['frasco_captura', 'frasco_rastrero', 'neutralizador_olor', 'escaner_campo', 'diario_brote', 'excavador_spawn_egg', 'recolector_spawn_egg', 'carronero_spawn_egg']
 for it in NEW6:
     w(f'{A}/items/{it}.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:item/{it}'}})
     w(f'{A}/models/item/{it}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/{it}'}})
@@ -652,7 +652,8 @@ w(f'{D}/recipe/diario_brote.json', {'type': 'minecraft:crafting_shapeless', 'cat
 shaped('dispersor', ['INI', 'IPI', 'DDD'], {'I': 'minecraft:iron_block', 'N': f'{M}:nucleo_evolutivo', 'P': f'{M}:purificador',
     'D': 'minecraft:diamond_block'}, f'{M}:dispersor', 1, 'building')
 # Aparición
-spawns('parasitos_06', '#minecraft:is_overworld', [('excavador', 4, 1, 1), ('recolector', 8, 1, 2)])
+spawns('parasitos_06', '#minecraft:is_overworld', [('excavador', 4, 1, 1), ('recolector', 8, 1, 2), ('carronero', 5, 1, 1)])
+w(f'{D}/loot_table/entities/carronero.json', {'type': 'minecraft:entity', 'pools': [drop(f'{M}:carne_parasitaria', 2, 5), drop(f'{M}:biomasa', 1, 3), drop(f'{M}:nucleo_evolutivo', 1, 1, 0.1)]})
 # Bioma infectado (solo lo aplica la colmena en fase 3+ sobre chunks existentes)
 w(f'{D}/worldgen/biome/infectado.json', {
     'attributes': {
@@ -668,12 +669,15 @@ w(f'{D}/worldgen/biome/infectado.json', {
                     {'type': f'{M}:escupidor', 'weight': 15, 'minCount': 1, 'maxCount': 2},
                     {'type': f'{M}:recolector', 'weight': 8, 'minCount': 1, 'maxCount': 2},
                     {'type': f'{M}:excavador', 'weight': 5, 'minCount': 1, 'maxCount': 1},
+                    {'type': f'{M}:carronero', 'weight': 6, 'minCount': 1, 'maxCount': 1},
                     {'type': f'{M}:bruto', 'weight': 4, 'minCount': 1, 'maxCount': 1}]},
     'temperature': 0.8})
 adv('cura', 'investigador', f'{M}:dispersor', IMPOSSIBLE, 'challenge')
 
 ES6 = {
     'entity.parasitafilia.excavador': 'Excavador', 'entity.parasitafilia.recolector': 'Recolector',
+    'entity.parasitafilia.carronero': 'Carroñero', 'item.parasitafilia.carronero_spawn_egg': 'Huevo de carroñero',
+    'parasitafilia.weakness.carronero': 'Debilidad: no pelea. Mátalo primero con fuego o a distancia; lleno revienta en contagio.',
     'item.parasitafilia.excavador_spawn_egg': 'Huevo de excavador', 'item.parasitafilia.recolector_spawn_egg': 'Huevo de recolector',
     'item.parasitafilia.frasco_captura': 'Frasco de captura', 'item.parasitafilia.frasco_rastrero': 'Frasco con rastrero',
     'item.parasitafilia.neutralizador_olor': 'Neutralizador de olor', 'item.parasitafilia.escaner_campo': 'Escáner de campo',
@@ -723,6 +727,8 @@ ES6 = {
 }
 EN6 = {
     'entity.parasitafilia.excavador': 'Digger', 'entity.parasitafilia.recolector': 'Gatherer',
+    'entity.parasitafilia.carronero': 'Scavenger', 'item.parasitafilia.carronero_spawn_egg': 'Scavenger Spawn Egg',
+    'parasitafilia.weakness.carronero': 'Weakness: it does not fight. Kill it first with fire or from range; when full it bursts into contagion.',
     'item.parasitafilia.excavador_spawn_egg': 'Digger Spawn Egg', 'item.parasitafilia.recolector_spawn_egg': 'Gatherer Spawn Egg',
     'item.parasitafilia.frasco_captura': 'Capture Jar', 'item.parasitafilia.frasco_rastrero': 'Jar with Crawler',
     'item.parasitafilia.neutralizador_olor': 'Scent Neutralizer', 'item.parasitafilia.escaner_campo': 'Field Scanner',

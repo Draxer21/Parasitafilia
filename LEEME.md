@@ -74,6 +74,11 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
 - **Dispersor atmosférico (cura global):** requiere investigación 4. Se carga con núcleos (+1) y vacunas III (+2) hasta 8 y se activa con la mano vacía. Durante 2 minutos libera vacuna y después disuelve la colmena entera de esa zona.
 - **Presentación de jefes**, **aviso al cambiar de zona**, **HUD de fase y tendencia**, **música dinámica** (calma, tensión, combate y luna de sangre) y **rendimiento** (los parásitos lejos de jugadores quedan en reposo).
 
+## Novedades 0.6.1
+
+- **Alimentarse de la colmena:** cualquier parásito o infectado (no los jefes) con 40 % de vida o menos y sin jugadores a 8 bloques corre a la biomasa más cercana (12 bloques), la absorbe en 2 s y recupera el 30 % de su vida. El bloque queda como tierra. Remata a los que huyen o quema la biomasa.
+- **Carroñero** (fase 2+): no ataca y huye de ti. Come biomasa para engordar (hasta 8 de masa) y la gasta curando a los parásitos heridos cercanos (se ve un hilo de fluido entre ambos). Si muere con 4+ de masa, revienta en una nube de contagio: mátalo primero, con fuego o a distancia.
+
 ## Comandos
 - `/parasitafilia fase` — fase, puntos y colmena de tu zona · `fase <0-5>` (op, tu zona) · `fase global <0-5>` (op)
 - `/parasitafilia puntos <n>` (op) · `mapa` · `zonas` · `adaptacion [reiniciar]` · `investigacion` · `bestiario` · `simbionte` · `guia`

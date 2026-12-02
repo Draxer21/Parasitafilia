@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "parasitafilia:item/carronero_spawn_egg"
+  }
+}

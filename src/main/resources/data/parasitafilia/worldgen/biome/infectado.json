@@ -85,6 +85,12 @@
         "maxCount": 1
       },
       {
+        "type": "parasitafilia:carronero",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
         "type": "parasitafilia:bruto",
         "weight": 4,
         "minCount": 1,

@@ -45,7 +45,7 @@ public final class HerramientasItems {
         static String weaknessKey(String id) {
             if (id.startsWith("infectado_")) return "parasitafilia.weakness.infectado";
             return switch (id) {
-                case "rastrero", "escupidor", "bruto", "nodo", "alado", "emboscador", "fusionado", "reina", "gusano", "leviatan", "corazon_colmena", "excavador", "recolector" -> "parasitafilia.weakness." + id;
+                case "rastrero", "escupidor", "bruto", "nodo", "alado", "emboscador", "fusionado", "reina", "gusano", "leviatan", "corazon_colmena", "excavador", "recolector", "carronero" -> "parasitafilia.weakness." + id;
                 default -> "parasitafilia.weakness.generic";
             };
         }

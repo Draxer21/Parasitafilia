@@ -37,6 +37,7 @@ public final class ClientSetup {
         bind(event, ParasiteEntities.ALADO.get(), "alado", Meshes.alado(), Models.Alado::new, 1.0f, 0.5f);
         bind(event, ParasiteEntities.EMBOSCADOR.get(), "emboscador", Meshes.emboscador(), Models.Emboscador::new, 1.0f, 0.6f);
         bind(event, ParasiteEntities.EXCAVADOR.get(), "excavador", Meshes.asimiladoBestia(), Models.AsimiladoBestia::new, 1.1f, 0.6f);
+        bind(event, ParasiteEntities.CARRONERO.get(), "carronero", Meshes.escupidor(), Models.Escupidor::new, 1.0f, 0.7f);
         bind(event, ParasiteEntities.RECOLECTOR.get(), "recolector", Meshes.rastrero(), Models.Rastrero::new, 1.15f, 0.4f);
         bind(event, ParasiteEntities.FUSIONADO.get(), "fusionado", Meshes.fusionado(), Models.Fusionado::new, 1.3f, 1.2f);
         bind(event, ParasiteEntities.REINA.get(), "reina", Meshes.reina(), Models.Reina::new, 1.6f, 2.0f);
