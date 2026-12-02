@@ -109,11 +109,12 @@ public final class SelfTest {
         }
         // Alimentarse de biomasa: un rastrero herido junto a un bloque de biomasa
         var feedPos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.offset(12, 0, -20));
-        level.setBlock(feedPos.below(), Parasitafilia.BIOMASA.get().defaultBlockState(), 3);
+        var biomassAt = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, feedPos.offset(4, 0, 0)).below();
+        level.setBlock(biomassAt, Parasitafilia.BIOMASA.get().defaultBlockState(), 3);
         var hungry = ParasiteEntities.RASTRERO.get().spawn(level, feedPos, EntitySpawnReason.COMMAND);
         if (hungry != null) hungry.setHealth(2);
         FEED_TEST = hungry;
-        FEED_BLOCK = feedPos.below();
+        FEED_BLOCK = biomassAt;
         LOG.info("[Parasitafilia selftest] infectados creados: {}/{}", spawned, ParasiteEntities.INFECTED.size());
         ticks = 0;
     }
