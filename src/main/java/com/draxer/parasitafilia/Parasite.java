@@ -433,12 +433,13 @@ public abstract class Parasite extends Monster {
         super.aiStep();
         if (!(level() instanceof ServerLevel level) || !isAlive()) return;
         if (tickFusion(level)) return;
+        // Comer biomasa va antes del reposo: un herido se cura aunque no haya nadie cerca
+        if (tickFeeding(level, wantsToFeed(level))) return;
         if (tickCount % 40 == 0) nearPlayer = level.getNearestPlayer(this, 64) != null;
         if (hasIntro() && tickCount % 20 == 0)
             for (var pl : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, getBoundingBox().inflate(40), pl -> !pl.isSpectator()))
                 Avisos.bossIntro(pl, this);
         if (!nearPlayer && !(this instanceof JefeBase) && !(this instanceof Nodo)) return;
-        if (tickFeeding(level, wantsToFeed(level))) return;
         if (tickCount % 2400 == 0) addEvoXp(1);
         if (evoStage() >= 2 && getTarget() != null && --abilityCooldown <= 0) {
             abilityCooldown = 100 + random.nextInt(40);
