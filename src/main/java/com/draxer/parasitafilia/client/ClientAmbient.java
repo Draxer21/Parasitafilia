@@ -102,7 +102,7 @@ public final class ClientAmbient {
     /** Indicador de zona: fase y tendencia arriba a la izquierda; aviso de luna de sangre y lluvia ácida. */
     static void hud(GuiGraphicsExtractor g, DeltaTracker delta) {
         var mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) return;
+        if (mc.player == null) return;
         int phase = Math.max(0, Math.min(5, com.draxer.parasitafilia.ClientBridge.phase));
         int trend = Math.max(-1, Math.min(1, com.draxer.parasitafilia.ClientBridge.trend));
         var font = mc.font;

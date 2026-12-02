@@ -134,7 +134,7 @@ public final class Clima {
         if (!level.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.AbstractVillager.class, area).isEmpty()) return;
         BlockPos center = infectedVillagers.get(0).blockPosition();
         var diary = Diario.get(level.getServer());
-        long key = net.minecraft.world.level.ChunkPos.asLong(center.getX() >> 4, center.getZ() >> 4);
+        long key = (((long) (center.getX() >> 4)) << 32) | ((center.getZ() >> 4) & 0xffffffffL);
         if (!diary.markVillage(key)) return;
         RandomSource r = level.getRandom();
         int converted = 0;

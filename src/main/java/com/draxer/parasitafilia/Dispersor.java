@@ -66,7 +66,7 @@ public final class Dispersor extends Block {
         level.setBlockAndUpdate(pos, state.setValue(ACTIVE, true).setValue(CHARGE, 0));
         level.scheduleTick(pos, this, 1);
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 3, 0.6f);
-        for (var p : ((ServerLevel) level).players()) if (p.distanceToSqr(pos.getCenter()) < 200 * 200)
+        for (var p : ((ServerLevel) level).players()) if (p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) < 200 * 200)
             p.sendSystemMessage(Component.translatable("parasitafilia.dispersor.start").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
         return InteractionResult.SUCCESS;
     }
@@ -102,7 +102,7 @@ public final class Dispersor extends Block {
             if (BiomasaBlock.isHiveBlock(level.getBlockState(b))) { level.setBlock(b, Blocks.DIRT.defaultBlockState(), 2); cleaned++; }
         Clima.restoreBiomes(level, pos, 4);
         level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 3, 1.2f);
-        for (var p : level.players()) if (p.distanceToSqr(pos.getCenter()) < 300 * 300) {
+        for (var p : level.players()) if (p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) < 300 * 300) {
             p.sendSystemMessage(Component.translatable("parasitafilia.dispersor.done").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             Logros.award(p, "cura");
         }
