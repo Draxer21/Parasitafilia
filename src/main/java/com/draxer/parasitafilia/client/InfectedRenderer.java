@@ -15,6 +15,14 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
  * de modo que conserva cuerpo y animaciones; la {@link InfectionLayer} añade la infección encima.
  */
 public final class InfectedRenderer extends EntityRenderer<InfectedMob, InfectedRenderState> {
+    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
+    private static final java.util.Set<String> REPORTED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Registra una sola vez por tipo y etapa por qué no se pudo dibujar el cuerpo vanilla. */
+    static void report(String where, Object type, Throwable t) {
+        if (REPORTED.add(where + ":" + type)) LOG.error("[Parasitafilia render] fallo en {} para {}", where, type, t);
+    }
+
     InfectedRenderer(EntityRendererProvider.Context ctx, float shadow) {
         super(ctx);
         this.shadowRadius = shadow;
@@ -28,7 +36,7 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
         state.bodyRot = mob.yBodyRot;
         state.rise = mob.riseProgress(partialTick);
         var dummy = mob.renderDummy;
-        if (dummy == null) return;
+        if (dummy == null) { if (mob.tickCount > 40) report("doble nulo", mob.getType(), new IllegalStateException("renderDummy == null")); return; }
         try {
             EntityRenderState inner = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(dummy, partialTick);
             inner.setRenderData(ClientSetup.INFECTED, Boolean.TRUE);
@@ -39,6 +47,7 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
             if (inner instanceof LivingEntityRenderState living) living.scale *= (1 - 0.65f * fuse) * (1 - 0.6f * birth);
             state.inner = inner;
         } catch (Throwable t) {
+            report("extract", dummy.getType(), t);
             state.inner = null;
         }
     }
@@ -51,7 +60,8 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
                 submitInner(state.inner, pose, collector, camera);
                 if (!(state.inner instanceof LivingEntityRenderState))
                     Growths.submitLoose(pose, collector, state.lightCoords, state.boundingBoxWidth, state.boundingBoxHeight, state.bodyRot, state.ageInTicks);
-            } catch (Throwable ignored) {
+            } catch (Throwable t) {
+                report("submit", state.inner.entityType, t);
                 // Si el renderizador vanilla no acepta el doble, al menos se ven los crecimientos.
                 Growths.submitLoose(pose, collector, state.lightCoords, state.boundingBoxWidth, state.boundingBoxHeight, state.bodyRot, state.ageInTicks);
             }

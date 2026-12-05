@@ -1,1 +1,1 @@
-GuiGraphicsExtractor|text|string|public void
+Screenshot|public static

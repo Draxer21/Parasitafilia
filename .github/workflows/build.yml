@@ -38,6 +38,35 @@ jobs:
           grep -E "selftest" servidor.log || true
           grep -E "Done \(" servidor.log && echo "SERVIDOR_OK" || (tail -40 servidor.log; exit 1)
           grep -q "selftest\] FIN" servidor.log || (echo "La prueba no termino"; tail -60 servidor.log; exit 1)
+      - name: Prueba visual del cliente
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 25
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers libglu1-mesa > /dev/null
+          printf 'online-mode=false\nlevel-seed=parasitos\ngamemode=creative\nforce-gamemode=true\nspawn-protection=0\n' > run/server.properties
+          printf 'pauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:6\nsimulationDistance:6\nskipMultiplayerWarning:true\njoinedFirstServer:true\nnarrator:0\nsoundDevice:""\n' > run/options.txt
+          ./gradlew runServer > servidor2.log 2>&1 &
+          for i in $(seq 1 80); do grep -q "Done (" servidor2.log && break; sleep 5; done
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -PpfClientTest > cliente.log 2>&1 || true
+          pkill -f devlaunch || true; pkill -f runServer || true
+          echo "---- cliente ----"
+          grep -E "clienttest|Parasitafilia render|OpenGL|Vulkan|Backend|GL version" cliente.log | head -60 || true
+          grep -A25 "Parasitafilia render\] fallo" cliente.log | head -120 || true
+          grep -iE "exception|error" cliente.log | grep -viE "^\s+at " | head -40 || true
+          tail -30 cliente.log
+          mkdir -p capturas && cp run/screenshots/*.png capturas/ 2>/dev/null || true
+          ls -la capturas
+      - name: Subir capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-cliente
+          path: |
+            capturas/
+            cliente.log
+          if-no-files-found: ignore
       - name: Diagnóstico de API
         if: always()
         run: bash tools/diag.sh || true

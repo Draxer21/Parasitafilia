@@ -10,7 +10,13 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 neoForge {
     version = '26.2.0.93'
     runs {
-        client { client() }
+        client {
+            client()
+            if (project.hasProperty('pfClientTest')) {
+                systemProperty 'parasitafilia.clienttest', 'true'
+                programArguments.addAll('--quickPlayMultiplayer', 'localhost:25565', '--username', 'Probador')
+            }
+        }
         server { server(); systemProperty 'parasitafilia.selftest', 'true' }
     }
     mods { parasitafilia { sourceSet sourceSets.main } }

@@ -261,7 +261,12 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
 
     private void tickRenderDummy() {
         if (renderDummy == null) {
-            renderDummy = sourceType().create(level(), EntitySpawnReason.LOAD);
+            try {
+                renderDummy = sourceType().create(level(), EntitySpawnReason.LOAD);
+            } catch (Throwable t) {
+                if (!dummyTickFails) com.mojang.logging.LogUtils.getLogger().error("[Parasitafilia render] no se pudo crear el doble de {}", sourceType(), t);
+                dummyTickFails = true;
+            }
             if (renderDummy == null) return;
             renderDummy.setPos(getX(), getY(), getZ());
             renderDummy.setOldPosAndRot();
@@ -281,6 +286,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
                 d.tick();
             } catch (Throwable t) {
                 dummyTickFails = true;
+                com.mojang.logging.LogUtils.getLogger().warn("[Parasitafilia render] el doble de {} no acepta tick(): {}", sourceType(), t.toString());
             }
         }
         syncDummy(d);

@@ -37,6 +37,7 @@ final class AsimiladoRenderer extends ClientSetup.Renderer<Asimilado> {
             }
             state.inner = inner;
         } catch (Throwable t) {
+            InfectedRenderer.report("asimilado", "mannequin", t);
             state.inner = null;
         }
     }
@@ -48,6 +49,7 @@ final class AsimiladoRenderer extends ClientSetup.Renderer<Asimilado> {
         try {
             submitInner(state.inner, pose, collector, camera);
         } catch (Throwable t) {
+            InfectedRenderer.report("asimilado", "mannequin", t);
             // Si el renderizador del jugador falla, vuelve al modelo propio
             if (shaking) pose.popPose();
             super.submit(state, pose, collector, camera);
