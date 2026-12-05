@@ -79,6 +79,11 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
 - **Alimentarse de la colmena:** cualquier parásito o infectado (no los jefes) con 40 % de vida o menos y sin jugadores a 8 bloques corre a la biomasa más cercana (12 bloques), la absorbe en 2 s y recupera el 30 % de su vida. El bloque queda como tierra. Remata a los que huyen o quema la biomasa.
 - **Carroñero** (fase 2+): no ataca y huye de ti. Come biomasa para engordar (hasta 8 de masa) y la gasta curando a los parásitos heridos cercanos (se ve un hilo de fluido entre ambos). Si muere con 4+ de masa, revienta en una nube de contagio: mátalo primero, con fuego o a distancia.
 
+## Novedades 0.6.3
+
+- **La azada limpia la colmena:** rompe biomasa, tendones, ojos y sacos casi al instante, y con clic derecho raspa la biomasa en 3×3 y la deja como tierra (gasta durabilidad por cada bloque extra). La pala también sirve como herramienta correcta.
+- Arreglo: las etiquetas de herramientas estaban mal ubicadas, así que ningún bloque del mod usaba su herramienta. Ahora el pico sirve para sensor, purificador, torreta, muro, trampa y dispersor, el hacha para el laboratorio, y los aldeanos ya pueden tomar el laboratorio como puesto de trabajo.
+
 ## Comandos
 - `/parasitafilia fase` — fase, puntos y colmena de tu zona · `fase <0-5>` (op, tu zona) · `fase global <0-5>` (op)
 - `/parasitafilia puntos <n>` (op) · `mapa` · `zonas` · `adaptacion [reiniciar]` · `investigacion` · `bestiario` · `simbionte` · `guia`

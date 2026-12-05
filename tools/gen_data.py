@@ -6,6 +6,7 @@ from infected_names import NAMES
 M = 'parasitafilia'
 A = f'src/main/resources/assets/{M}'
 D = f'src/main/resources/data/{M}'
+V = 'src/main/resources/data/minecraft'  # etiquetas vanilla (herramientas, puestos de trabajo)
 
 def w(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -172,9 +173,9 @@ for n in ('sensor_infeccion', 'purificador', 'laboratorio'):
     w(f'{A}/items/{n}.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:block/{n}'}})
     w(f'{D}/loot_table/blocks/{n}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
         'conditions': [{'condition': 'minecraft:survives_explosion'}], 'entries': [{'type': 'minecraft:item', 'name': f'{M}:{n}'}]}]})
-w(f'{D}/tags/block/mineable/pickaxe.json', {'values': [f'{M}:sensor_infeccion', f'{M}:purificador']})
-w(f'{D}/tags/block/mineable/axe.json', {'values': [f'{M}:laboratorio']})
-w(f'{D}/tags/block/mineable/shovel.json', {'values': [f'{M}:biomasa']})
+w(f'{V}/tags/block/mineable/pickaxe.json', {'values': [f'{M}:sensor_infeccion', f'{M}:purificador']})
+w(f'{V}/tags/block/mineable/axe.json', {'values': [f'{M}:laboratorio']})
+w(f'{V}/tags/block/mineable/shovel.json', {'values': [f'{M}:biomasa']})
 
 # Equipo
 w(f'{A}/equipment/quitina.json', {'layers': {'humanoid': [{'texture': f'{M}:quitina'}], 'humanoid_leggings': [{'texture': f'{M}:quitina'}]}})
@@ -298,9 +299,9 @@ w(f'{A}/models/block/trampa_acido.json', {'parent': 'minecraft:block/thin_block'
         'west': {'uv': [0, 14, 16, 16], 'texture': '#texture'}, 'east': {'uv': [0, 14, 16, 16], 'texture': '#texture'}}}]})
 simple_block('trampa_acido')
 # Biomasa y derivados: con pala (ya), tendones/ojo/saco con hacha o pala
-w(f'{D}/tags/block/mineable/shovel.json', {'values': [f'{M}:biomasa', f'{M}:tendones', f'{M}:saco_esporas', f'{M}:ojo_colmena']})
-w(f'{D}/tags/block/mineable/pickaxe.json', {'values': [f'{M}:sensor_infeccion', f'{M}:purificador', f'{M}:torreta', f'{M}:muro_contencion', f'{M}:trampa_acido']})
-w(f'{D}/tags/block/needs_iron_tool.json', {'values': [f'{M}:muro_contencion', f'{M}:torreta']})
+w(f'{V}/tags/block/mineable/shovel.json', {'values': [f'{M}:biomasa', f'{M}:tendones', f'{M}:saco_esporas', f'{M}:ojo_colmena']})
+w(f'{V}/tags/block/mineable/pickaxe.json', {'values': [f'{M}:sensor_infeccion', f'{M}:purificador', f'{M}:torreta', f'{M}:muro_contencion', f'{M}:trampa_acido']})
+w(f'{V}/tags/block/needs_iron_tool.json', {'values': [f'{M}:muro_contencion', f'{M}:torreta']})
 
 shaped('torreta', ['IBI', 'ILI', 'IRI'], {'I': 'minecraft:iron_ingot', 'B': 'minecraft:blaze_rod', 'L': f'{M}:lanzallamas', 'R': 'minecraft:redstone_block'}, f'{M}:torreta', 1, 'redstone')
 shaped('muro_contencion', ['IOI', 'OQO', 'IOI'], {'I': 'minecraft:iron_ingot', 'O': 'minecraft:obsidian', 'Q': Q}, f'{M}:muro_contencion', 4, 'building')
@@ -360,7 +361,7 @@ for lvl, trades in TRADES.items():
     w(f'{D}/trade_set/cazador/level_{lvl}.json', {'amount': 2.0, 'random_sequence': f'{M}:trade_set/cazador/level_{lvl}',
                                                   'trades': f'#{M}:cazador/level_{lvl}'})
 # Que los aldeanos puedan tomar el laboratorio como puesto de trabajo
-w(f'{D}/tags/point_of_interest_type/acquirable_job_site.json', {'replace': False, 'values': [f'{M}:laboratorio']})
+w(f'{V}/tags/point_of_interest_type/acquirable_job_site.json', {'replace': False, 'values': [f'{M}:laboratorio']})
 
 # Logros
 ADV = 'advancement'
@@ -635,7 +636,7 @@ for n, top in (('dispersor', 'dispersor_top'), ('dispersor_on', 'dispersor_top_o
     w(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
         'top': f'{M}:block/{top}', 'bottom': f'{M}:block/dispersor_top', 'side': f'{M}:block/dispersor_side'}})
 simple_block('dispersor')
-w(f'{D}/tags/block/mineable/pickaxe.json', {'values': [f'{M}:sensor_infeccion', f'{M}:purificador', f'{M}:torreta',
+w(f'{V}/tags/block/mineable/pickaxe.json', {'values': [f'{M}:sensor_infeccion', f'{M}:purificador', f'{M}:torreta',
     f'{M}:muro_contencion', f'{M}:trampa_acido', f'{M}:dispersor']})
 # Botín
 w(f'{D}/loot_table/entities/excavador.json', {'type': 'minecraft:entity', 'pools': [drop(f'{M}:quitina', 2, 4), drop('minecraft:cobblestone', 1, 4), drop(f'{M}:nucleo_evolutivo', 1, 1, 0.12)]})
@@ -780,3 +781,11 @@ for f, extra in (('es_cl', ES6), ('es_es', ES6), ('es_mx', ES6), ('en_us', EN6))
     path = f'{A}/lang/{f}.json'
     data = json.load(open(path, encoding='utf-8')); data.update(extra); w(path, data)
 print('0.6.0 datos ok')
+
+# ---- 0.6.3: la colmena se retira rápido con azada (y pala) ----
+HIVE_BLOCKS = [f'{M}:biomasa', f'{M}:tendones', f'{M}:saco_esporas', f'{M}:ojo_colmena']
+w(f'{V}/tags/block/mineable/hoe.json', {'replace': False, 'values': HIVE_BLOCKS})
+w(f'{V}/tags/block/mineable/shovel.json', {'replace': False, 'values': HIVE_BLOCKS})
+for f, txt in (('es_cl', None), ('es_es', None), ('es_mx', None), ('en_us', None)):
+    pass
+print('0.6.3 etiquetas ok')
