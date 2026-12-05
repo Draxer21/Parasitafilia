@@ -27,7 +27,6 @@ public final class ClientSelfTest {
         if (!ENABLED) return;
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
-        if (mc.screen != null && ticks > 0) mc.setScreen(null);
         ticks++;
         if (ticks == 1) LOG.info("[Parasitafilia clienttest] dentro del mundo");
         if (ticks >= 200 && ticks % 60 == 0 && shots < 6) {
@@ -40,8 +39,8 @@ public final class ClientSelfTest {
         if (ticks >= 220 && (ticks - 20) % 60 == 0 && shots < 6) {
             int n = shots++;
             try {
-                net.minecraft.client.Screenshot.grab(mc.gameDirectory, "parasitafilia_" + n + ".png", mc.getMainRenderTarget(), 1,
-                    msg -> LOG.info("[Parasitafilia clienttest] captura {}: {}", n, msg.getString()));
+                net.minecraft.client.Screenshot.grab(mc, false);
+                LOG.info("[Parasitafilia clienttest] captura {}", n);
             } catch (Throwable t) {
                 LOG.error("[Parasitafilia clienttest] no se pudo capturar", t);
             }
