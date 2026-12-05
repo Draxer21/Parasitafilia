@@ -83,6 +83,7 @@ public class Asimilado extends Parasite {
         if (renderDummy == null) {
             Entity created = EntityTypes.MANNEQUIN.create(level(), EntitySpawnReason.LOAD);
             if (!(created instanceof Mannequin m)) return;
+            m.setId(getId());
             m.setComponent(DataComponents.PROFILE, owner());
             m.setPos(getX(), getY(), getZ());
             m.setOldPosAndRot();

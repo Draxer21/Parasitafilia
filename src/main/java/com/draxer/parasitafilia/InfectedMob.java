@@ -268,6 +268,8 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
                 dummyTickFails = true;
             }
             if (renderDummy == null) return;
+            // El renderizador de 26.2 lee el ID de la entidad (modelos de ítems, animaciones): el doble usa el del infectado
+            renderDummy.setId(getId());
             renderDummy.setPos(getX(), getY(), getZ());
             renderDummy.setOldPosAndRot();
         }
