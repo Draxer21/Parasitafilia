@@ -105,7 +105,7 @@ public final class Focos extends SavedData {
     }
 
     private static void trySpawn(ServerLevel level, Focos data) {
-        long day = level.getDayTime() / 24000L;
+        long day = level.getOverworldClockTime() / 24000L;
         if (day < Config.get(Config.FOCO_FIRST_DAY, 2) || data.list.size() >= Config.get(Config.FOCO_MAX, 3)) return;
         var players = level.players().stream().filter(p -> !p.isSpectator()).toList();
         if (players.isEmpty()) return;

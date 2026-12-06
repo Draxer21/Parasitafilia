@@ -159,7 +159,8 @@ public final class SelfTest {
                 LOG.info("[Parasitafilia selftest] alimentarse de biomasa: vida {} (empezó en 2), bloque comido {}",
                     FEED_TEST == null ? -1 : FEED_TEST.getHealth(), FEED_BLOCK != null && !BiomasaBlock.isHiveBlock(level.getBlockState(FEED_BLOCK)));
                 // Foco subterráneo: nace bajo tierra, crece por la roca y abre un canal a la superficie
-                int fx = origin.getX() + 24, fz = origin.getZ() + 24;
+                BlockPos fo = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, level.getRespawnData().pos());
+                int fx = fo.getX() + 24, fz = fo.getZ() + 24;
                 int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, fx, fz);
                 BlockPos fspot = new BlockPos(fx, floor - 28, fz);
                 Focos.create(level, fspot);
