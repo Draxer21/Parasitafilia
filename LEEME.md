@@ -57,6 +57,15 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.7.0: la infección nace bajo tierra
+
+- **Ya no hay meteoritos ni lluvias de esporas.** La infección nace en **focos subterráneos**: desde el día 2, cerca de un jugador (a 48–128 bloques) aparece un foco en una cueva, o en roca maciza si no hay cuevas.
+- **Crece por las cuevas:** convierte en biomasa la piedra, la pizarra profunda, la tierra, la grava, la arena, la arcilla y la terracota, prefiriendo las paredes de las cuevas y subiendo. **Nunca toca las menas**, cofres ni bloques duros. Si estás a menos de 64 bloques oirás latidos bajo tus pies.
+- **Canal a la superficie:** a los ~10 minutos el foco empieza a abrir un canal vertical. Primero convierte la roca en biomasa y luego se la come, en un hueco de 1×1. Al llegar arriba avisa a los jugadores cercanos, y cada ~15 minutos el canal se ensancha (hasta 17 bloques de ancho por defecto) hasta partir la montaña. Las paredes del canal quedan forradas de carne, y desde la boca la infección sigue por la superficie.
+- **Bajo el océano:** el agua se tiñe por distancia y por tiempo: rosa al principio, después roja, rojo oscuro y, tras unos 6 días, **negra** junto al foco. Bajo el agua la niebla toma el mismo color.
+- **Cómo pararlo:** rompe el **Foco de la colmena** (el bloque latente en el fondo de la cámara) con un pico de hierro o mejor. El dispersor atmosférico también mata los focos a 64 bloques y limpia el agua.
+- Configuración en `focos.*` (activados, primer día, máximo, velocidad, radio máximo del canal). Comandos de op: `/parasitafilia focos` y `/parasitafilia focos crear`.
+
 ## Novedades 0.6.0
 
 - **Asedios a la base:** si construyes una base (80+ bloques en un chunk), la colmena puede asediarla en luna de sangre o en fase 4+. Te avisa 10 minutos antes; llegan 3 oleadas con Excavadores, Alados y un Comandante de asedio. Matar al comandante rompe el asedio. Si no estás, siembra biomasa en tu base.

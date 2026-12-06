@@ -86,7 +86,12 @@ public final class Clima {
         if (level.getBiome(probe).is(BIOMA_INFECTADO)) return;
         Holder<Biome> infected = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(BIOMA_INFECTADO);
         ChunkAccess chunk = level.getChunk(probe);
-        chunk.fillBiomesFromNoise((x, y, z, sampler) -> infected, level.getChunkSource().randomState().sampler());
+        // El agua (océanos, ríos y mareas de un foco) la tiñe el foco, no la zona
+        chunk.fillBiomesFromNoise((x, y, z, sampler) -> {
+            Holder<Biome> cur = chunk.getNoiseBiome(x, y, z);
+            return cur.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || cur.is(net.minecraft.tags.BiomeTags.IS_DEEP_OCEAN)
+                || cur.is(net.minecraft.tags.BiomeTags.IS_RIVER) || Focos.isWaterTier(cur) ? cur : infected;
+        }, level.getChunkSource().randomState().sampler());
         chunk.markUnsaved();
         level.getChunkSource().chunkMap.resendBiomesForChunks(List.of(chunk));
         if (r.nextInt(5) == 0) spire(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
@@ -100,7 +105,9 @@ public final class Clima {
         List<ChunkAccess> changed = new java.util.ArrayList<>();
         for (int dx = -chunkRadius; dx <= chunkRadius; dx++) for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
             BlockPos p = center.offset(dx * 16, 0, dz * 16);
-            if (!level.isLoaded(p) || !level.getBiome(p).is(BIOMA_INFECTADO)) continue;
+            if (!level.isLoaded(p)) continue;
+            var sea = level.getBiome(p.atY(level.getSeaLevel() - 1));
+            if (!level.getBiome(p).is(BIOMA_INFECTADO) && !sea.is(BIOMA_INFECTADO) && !Focos.isWaterTier(sea)) continue;
             ChunkAccess chunk = level.getChunk(p);
             chunk.fillBiomesFromNoise(source::getNoiseBiome, sampler);
             chunk.markUnsaved();

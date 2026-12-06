@@ -624,3 +624,17 @@ def egg_carr(img):
     for _ in range(6): put(img, r.randint(5, 10), r.randint(5, 12), (255, 200, 120))
 item('carronero_spawn_egg', egg_carr)
 print('carroñero texturas ok')
+
+# --- Foco subterráneo (0.7.0): núcleo latente con venas brillantes ---
+def foco_deco(img):
+    r = random.Random('foco')
+    for _ in range(5):
+        x, y = r.randint(2, 13), r.randint(2, 13)
+        for _ in range(7):
+            put(img, x, y, (255, 120, 90))
+            x = max(0, min(15, x + r.randint(-1, 1))); y = max(0, min(15, y + r.randint(-1, 1)))
+    for y in range(6, 10):
+        for x in range(6, 10):
+            put(img, x, y, (255, 200, 150) if (x + y) % 2 else (230, 80, 60))
+block('foco_colmena', 'flesh', 71, foco_deco)
+print('foco textura ok')

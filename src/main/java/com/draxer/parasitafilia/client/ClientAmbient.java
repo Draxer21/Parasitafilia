@@ -55,6 +55,17 @@ public final class ClientAmbient {
 
     @SubscribeEvent
     public static void fog(ViewportEvent.ComputeFogColor event) {
+        var mcw = Minecraft.getInstance();
+        if (mcw.player != null && mcw.level != null && mcw.player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)) {
+            var key = mcw.level.getBiome(mcw.player.blockPosition()).unwrapKey();
+            if (key.isPresent() && key.get().identifier().getPath().startsWith("marea_")) {
+                int tier = key.get().identifier().getPath().charAt(6) - '0';
+                float[][] c = {{0.55f, 0.35f, 0.45f}, {0.55f, 0.12f, 0.15f}, {0.30f, 0.04f, 0.06f}, {0.03f, 0.01f, 0.015f}};
+                float[] col = c[Math.max(0, Math.min(3, tier - 1))];
+                event.setRed(col[0]); event.setGreen(col[1]); event.setBlue(col[2]);
+                return;
+            }
+        }
         if (com.draxer.parasitafilia.ClientBridge.bloodMoon) {
             event.setRed(event.getRed() * 0.5f + 0.35f);
             event.setGreen(event.getGreen() * 0.35f);

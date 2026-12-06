@@ -97,6 +97,21 @@ public final class Comandos {
                 src.sendSuccess(() -> map(src.getLevel(), here(src)), false);
                 return 1;
             }))
+            .then(Commands.literal("focos").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(ctx -> {
+                    var src = ctx.getSource();
+                    var data = Focos.get(src.getLevel());
+                    src.sendSuccess(() -> Component.literal("Focos: " + data.origins().size() + data.describe(src.getLevel())), false);
+                    return 1;
+                })
+                .then(Commands.literal("crear").executes(ctx -> {
+                    var src = ctx.getSource();
+                    var spot = Focos.findSpot(src.getLevel(), here(src), src.getLevel().getRandom());
+                    if (spot == null) { src.sendFailure(Component.literal("No encontré roca bajo tierra cerca.")); return 0; }
+                    Focos.create(src.getLevel(), spot);
+                    src.sendSuccess(() -> Component.literal("Foco creado en " + spot.toShortString()), true);
+                    return 1;
+                })))
             .then(Commands.literal("zonas").executes(ctx -> {
                 var src = ctx.getSource();
                 var list = Zones.get(src.getLevel()).summary();

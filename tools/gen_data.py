@@ -789,3 +789,57 @@ w(f'{V}/tags/block/mineable/shovel.json', {'replace': False, 'values': HIVE_BLOC
 for f, txt in (('es_cl', None), ('es_es', None), ('es_mx', None), ('en_us', None)):
     pass
 print('0.6.3 etiquetas ok')
+
+# ===================== 0.7.0: focos subterráneos =====================
+w(f'{A}/blockstates/foco_colmena.json', {'variants': {'': {'model': f'{M}:block/foco_colmena'}}})
+w(f'{A}/models/block/foco_colmena.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{M}:block/foco_colmena'}})
+simple_block('foco_colmena')
+w(f'{D}/loot_table/blocks/foco_colmena.json', {'type': 'minecraft:block', 'pools': [drop(f'{M}:nucleo_evolutivo', 2, 4), drop(f'{M}:carne_parasitaria', 3, 6)]})
+w(f'{V}/tags/block/mineable/pickaxe.json', {'values': [f'{M}:sensor_infeccion', f'{M}:purificador', f'{M}:torreta',
+    f'{M}:muro_contencion', f'{M}:trampa_acido', f'{M}:dispersor', f'{M}:foco_colmena']})
+w(f'{V}/tags/block/needs_iron_tool.json', {'values': [f'{M}:muro_contencion', f'{M}:torreta', f'{M}:foco_colmena']})
+adv('foco', 'investigador', f'{M}:foco_colmena', IMPOSSIBLE, 'goal')
+# Mareas: el agua cerca de un foco marino pasa de rosa a rojo, a rojo oscuro y a negro
+MAREAS = [('marea_1', '#b0607a', '#8a5a70'), ('marea_2', '#a8202e', '#7a3040'), ('marea_3', '#4e0a12', '#3a1a20'), ('marea_4', '#0a0204', '#120608')]
+for name, water, fog in MAREAS:
+    w(f'{D}/worldgen/biome/{name}.json', {
+        'attributes': {'minecraft:visual/fog_color': fog,
+                       'minecraft:visual/ambient_particles': [{'particle': {'type': 'minecraft:crimson_spore'}, 'probability': 0.002}]},
+        'carvers': [], 'downfall': 0.5, 'effects': {'water_color': water},
+        'features': [[] for _ in range(11)], 'has_precipitation': True, 'spawn_costs': {},
+        'spawners': {'ambient': [], 'axolotls': [], 'creature': [], 'misc': [], 'underground_water_creature': [],
+            'water_ambient': [{'type': 'minecraft:cod', 'weight': 6, 'minCount': 2, 'maxCount': 4}],
+            'water_creature': [{'type': 'minecraft:squid', 'weight': 2, 'minCount': 1, 'maxCount': 2}],
+            'monster': [{'type': 'minecraft:drowned', 'weight': 5, 'minCount': 1, 'maxCount': 1},
+                        {'type': f'{M}:infectado_drowned', 'weight': 10, 'minCount': 1, 'maxCount': 2}]},
+        'temperature': 0.5})
+ES7 = {
+    'block.parasitafilia.foco_colmena': 'Foco de la colmena',
+    'parasitafilia.foco.heard': 'Algo late bajo tus pies...',
+    'parasitafilia.foco.surfaced': '☣ La colmena se abrió paso a la superficie en %s, %s',
+    'parasitafilia.foco.surfaced_ocean': '☣ La colmena se abrió paso al fondo del mar en %s, %s. El agua empieza a teñirse.',
+    'parasitafilia.foco.destroyed': '✦ Destruiste un foco de la colmena. Su crecimiento se detiene.',
+    'parasitafilia.diary.foco': 'algo empezó a latir bajo tierra.',
+    'parasitafilia.diary.foco_surfaced': 'la colmena salió a la superficie en %s, %s.',
+    'parasitafilia.diary.foco_destroyed': 'destruyeron el foco de %s, %s.',
+    'parasitafilia.event.spores': 'La tierra late... la colmena se agita.',
+    'advancements.parasitafilia.foco.title': 'Arrancado de raíz', 'advancements.parasitafilia.foco.description': 'Destruye un foco subterráneo de la colmena.',
+    'parasitafilia.weakness.foco': 'Debilidad: si destruyes su núcleo con un pico de hierro o mejor, deja de crecer.',
+}
+EN7 = {
+    'block.parasitafilia.foco_colmena': 'Hive Focus',
+    'parasitafilia.foco.heard': 'Something is beating beneath your feet...',
+    'parasitafilia.foco.surfaced': '☣ The hive broke through to the surface at %s, %s',
+    'parasitafilia.foco.surfaced_ocean': '☣ The hive broke through the seabed at %s, %s. The water begins to stain.',
+    'parasitafilia.foco.destroyed': '✦ You destroyed a hive focus. Its growth stops.',
+    'parasitafilia.diary.foco': 'something began to beat underground.',
+    'parasitafilia.diary.foco_surfaced': 'the hive surfaced at %s, %s.',
+    'parasitafilia.diary.foco_destroyed': 'the focus at %s, %s was destroyed.',
+    'parasitafilia.event.spores': 'The ground throbs... the hive stirs.',
+    'advancements.parasitafilia.foco.title': 'Uprooted', 'advancements.parasitafilia.foco.description': 'Destroy an underground hive focus.',
+    'parasitafilia.weakness.foco': 'Weakness: break its core with an iron pickaxe or better and it stops growing.',
+}
+for f, extra in (('es_cl', ES7), ('es_es', ES7), ('es_mx', ES7), ('en_us', EN7)):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data.update(extra); w(path, data)
+print('0.7.0 datos ok')

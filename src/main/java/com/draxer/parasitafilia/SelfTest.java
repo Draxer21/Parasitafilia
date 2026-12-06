@@ -158,6 +158,26 @@ public final class SelfTest {
                 LOG.info("[Parasitafilia selftest] luna de sangre ahora: {}, hordas: {}", Clima.bloodMoon(level), Hordas.get(level).positions().size());
                 LOG.info("[Parasitafilia selftest] alimentarse de biomasa: vida {} (empezó en 2), bloque comido {}",
                     FEED_TEST == null ? -1 : FEED_TEST.getHealth(), FEED_BLOCK != null && !BiomasaBlock.isHiveBlock(level.getBlockState(FEED_BLOCK)));
+                // Foco subterráneo: nace bajo tierra, crece por la roca y abre un canal a la superficie
+                int fx = origin.getX() + 24, fz = origin.getZ() + 24;
+                int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, fx, fz);
+                BlockPos fspot = new BlockPos(fx, floor - 28, fz);
+                Focos.create(level, fspot);
+                LOG.info("[Parasitafilia selftest] foco creado en {} (superficie {}): {}", fspot.toShortString(), floor, level.getBlockState(fspot).is(Parasitafilia.FOCO.get()));
+                LOG.info("[Parasitafilia selftest] foco tras crecer: {}", Focos.simulate(level, fspot, 0, 200));
+                LOG.info("[Parasitafilia selftest] foco abriendo canal: {}", Focos.simulate(level, fspot, Focos.CHANNEL_DELAY, 600));
+                LOG.info("[Parasitafilia selftest] foco ensanchando: {}", Focos.simulate(level, fspot, Focos.RADIUS_INTERVAL * 3L, 2500));
+                int hive = 0, ores = 0;
+                for (BlockPos b : BlockPos.betweenClosed(fspot.offset(-20, -6, -20), fspot.offset(20, 34, 20))) {
+                    var st = level.getBlockState(b);
+                    if (BiomasaBlock.isHiveBlock(st)) hive++;
+                    if (st.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) ores++;
+                }
+                LOG.info("[Parasitafilia selftest] foco: {} bloques de colmena, {} menas intactas, aire sobre el foco hasta la superficie: {}",
+                    hive, ores, level.getBlockState(new BlockPos(fx, floor - 3, fz)).isAir());
+                var marea = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(Focos.waterTier(4));
+                LOG.info("[Parasitafilia selftest] biomas de marea cargados: {}; tono a 0/60/150 bloques al día 8: {}/{}/{}", marea.isPresent(),
+                    Focos.tierAt(0, 8 * 24000), Focos.tierAt(60, 8 * 24000), Focos.tierAt(150, 8 * 24000));
                 LOG.info("[Parasitafilia selftest] logro cura: {}", event.getServer().getAdvancements().get(Parasitafilia.id("cura")) != null);
             } catch (Throwable t) {
                 LOG.error("[Parasitafilia selftest] error en pruebas 0.6.0", t);

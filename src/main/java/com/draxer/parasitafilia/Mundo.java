@@ -38,6 +38,7 @@ public final class Mundo {
         if (ticks % 20 == 0) Asedios.tickSieges(server);
         if (ticks % 600 == 0 && Config.get(Config.HORDES, true)) for (ServerLevel level : server.getAllLevels()) Hordas.tick(level, ticks);
         if (ticks % 1200 == 0) for (ServerLevel level : server.getAllLevels()) Red.sampleTrends(level);
+        if (ticks % 20 == 0) Focos.tick(server.overworld(), ticks);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (ticks % 20 == 0 && player.level() instanceof ServerLevel l)
                 Red.tickPlayer(l, player, Clima.bloodMoon(l), Clima.acidRainAt(l, player));
@@ -102,11 +103,9 @@ public final class Mundo {
 
     // ---- Eventos aleatorios ----
     private static void randomEvent(ServerLevel level, ServerPlayer player, int phase) {
-        switch (level.getRandom().nextInt(3)) {
-            case 0 -> villageHelp(level, player, phase);
-            case 1 -> refugees(level, player);
-            default -> meteor(level, player, phase);
-        }
+        // Sin meteoritos: la infección solo nace de los focos subterráneos
+        if (level.getRandom().nextBoolean()) villageHelp(level, player, phase);
+        else refugees(level, player);
     }
 
     private static void villageHelp(ServerLevel level, ServerPlayer player, int phase) {
@@ -136,29 +135,6 @@ public final class Mundo {
             }
         }
         player.sendSystemMessage(Component.translatable("parasitafilia.event.refugees", pos.getX(), pos.getZ()).withStyle(ChatFormatting.YELLOW));
-    }
-
-    private static void meteor(ServerLevel level, ServerPlayer player, int phase) {
-        double a = level.getRandom().nextDouble() * Math.PI * 2;
-        int dist = 40 + level.getRandom().nextInt(40);
-        BlockPos column = player.blockPosition().offset((int) (Math.cos(a) * dist), 0, (int) (Math.sin(a) * dist));
-        level.getChunkAt(column);
-        BlockPos impact = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-        for (BlockPos p : BlockPos.betweenClosed(impact.offset(-4, -3, -4), impact.offset(4, 3, 4))) {
-            double d = Math.sqrt(p.distSqr(impact));
-            if (d < 3.2) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
-            else if (d < 4.4 && !level.getBlockState(p).isAir()) level.setBlock(p, BiomasaBlock.decoration(level.getRandom(), 4), 2);
-        }
-        BlockPos core = impact.below(3);
-        level.setBlock(core, Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
-        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, impact.getX(), impact.getY(), impact.getZ(), 2, 1, 1, 1, 0);
-        level.playSound(null, impact, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 8, 0.5f);
-        var nodo = ParasiteEntities.NODO.get().spawn(level, core.above(), EntitySpawnReason.EVENT);
-        Evolution.addAt(level, impact, 100L * Math.max(1, phase));
-        player.sendSystemMessage(Component.translatable("parasitafilia.event.meteor", impact.getX(), impact.getZ()).withStyle(ChatFormatting.YELLOW));
-        var drop = new net.minecraft.world.entity.item.ItemEntity(level, core.getX() + 0.5, core.getY() + 1.5, core.getZ() + 0.5,
-            new net.minecraft.world.item.ItemStack(Parasitafilia.NUCLEO_EVOLUTIVO.get(), 2 + level.getRandom().nextInt(3)));
-        level.addFreshEntity(drop);
     }
 
     // ---- Jefes ambientales ----

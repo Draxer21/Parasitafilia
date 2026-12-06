@@ -38,6 +38,21 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue INFECTED_BIOMES = B
         .comment("Las zonas de fase 3+ cambian de bioma de verdad (pasto, hojas, agua, cielo y niebla) y crecen agujas de carne.")
         .define("mundo.biomas_infectados", true);
+    public static final ModConfigSpec.BooleanValue FOCOS = B
+        .comment("Focos subterráneos: la infección nace en cuevas, convierte piedra y tierra (no menas) en biomasa y abre un canal hacia la superficie.")
+        .define("focos.activados", true);
+    public static final ModConfigSpec.IntValue FOCO_FIRST_DAY = B
+        .comment("Día del mundo a partir del cual pueden nacer focos.")
+        .defineInRange("focos.primer_dia", 2, 0, 1000);
+    public static final ModConfigSpec.IntValue FOCO_MAX = B
+        .comment("Máximo de focos vivos a la vez por mundo.")
+        .defineInRange("focos.maximo", 3, 0, 50);
+    public static final ModConfigSpec.DoubleValue FOCO_SPEED = B
+        .comment("Velocidad de crecimiento subterráneo y del canal (1.0 = normal).")
+        .defineInRange("focos.velocidad", 1.0, 0.0, 10.0);
+    public static final ModConfigSpec.IntValue CHANNEL_MAX_RADIUS = B
+        .comment("Radio máximo del canal hacia la superficie (0 = 1x1; 8 = 17 bloques de ancho).")
+        .defineInRange("focos.radio_canal_maximo", 8, 0, 24);
     public static final ModConfigSpec.BooleanValue SIEGES = B
         .comment("Asedios: en fase 4+ la colmena ataca la base del jugador (donde más bloques ha colocado).")
         .define("eventos.asedios", true);

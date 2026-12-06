@@ -100,6 +100,7 @@ public final class Dispersor extends Block {
         int cleaned = 0;
         for (BlockPos b : BlockPos.betweenClosed(pos.offset(-24, -8, -24), pos.offset(24, 8, 24)))
             if (BiomasaBlock.isHiveBlock(level.getBlockState(b))) { level.setBlock(b, Blocks.DIRT.defaultBlockState(), 2); cleaned++; }
+        Focos.get(level).killNear(level, pos, 64);
         Clima.restoreBiomes(level, pos, 4);
         level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 3, 1.2f);
         for (var p : level.players()) if (p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) < 300 * 300) {

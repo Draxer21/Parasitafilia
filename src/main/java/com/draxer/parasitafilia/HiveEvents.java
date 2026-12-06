@@ -19,16 +19,9 @@ public final class HiveEvents {
     public static void phaseEvent(ServerLevel level, java.util.List<? extends net.minecraft.server.level.ServerPlayer> players, int phase) {
         if (!Config.get(Config.SPORE_EVENTS, true) || phase < 1 || Config.dimensionBlocked(level)) return;
         for (var player : java.util.List.copyOf(players)) {
+            // Sin lluvia de esporas: la colmena avisa con un latido y manda una oleada
             player.sendSystemMessage(Component.translatable("parasitafilia.event.spores").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.ITALIC));
             level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 2, 0.5f);
-            level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, player.getX(), player.getY() + 10, player.getZ(), 400, 24, 6, 24, 0);
-            // Lluvia de esporas: contagia a los mobs al aire libre cercanos
-            for (var living : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(48, 24, 48),
-                    e -> !(e instanceof Parasite) && e.isAlive() && level.canSeeSky(e.blockPosition()))) {
-                if (living instanceof Player p && (p.isCreative() || p.isSpectator())) continue;
-                if (living.getRandom().nextInt(3) == 0 || !(living instanceof Player))
-                    Parasitafilia.infect(living, null, 400 + phase * 200, living instanceof Player ? 0 : Math.min(2, phase / 2));
-            }
             // Oleada alrededor del jugador
             int count = 2 + phase;
             for (int i = 0; i < count; i++) {

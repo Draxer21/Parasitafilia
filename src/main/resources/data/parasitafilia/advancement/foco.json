@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "parasitafilia:foco_colmena"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.foco.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.foco.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "parasitafilia:investigador"
+}
