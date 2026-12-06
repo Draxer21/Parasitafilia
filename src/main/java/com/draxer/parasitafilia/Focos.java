@@ -46,7 +46,7 @@ public final class Focos extends SavedData {
 
     static final class Foco {
         BlockPos origin;
-        long born, surfacedAt = -1;
+        long born, surfacedAt = Long.MIN_VALUE;
         int digY, radius, top = Integer.MIN_VALUE, waterCursor;
         boolean ocean;
         final List<Long> frontier = new ArrayList<>();
@@ -64,7 +64,7 @@ public final class Focos extends SavedData {
         }));
 
         long age(ServerLevel level) { return level.getGameTime() - born; }
-        boolean surfaced() { return surfacedAt >= 0; }
+        boolean surfaced() { return surfacedAt != Long.MIN_VALUE; }
     }
 
     public static final Codec<Focos> CODEC = Foco.CODEC.listOf().xmap(l -> { Focos f = new Focos(); f.list.addAll(l); return f; }, f -> f.list);
