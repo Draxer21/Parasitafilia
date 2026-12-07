@@ -57,6 +57,10 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.8.1
+
+- **El creeper infectado es ahora un monstruo propio:** las patas se estiran hasta superar los 5 bloques de alto, el torso queda horizontal y de él salen 26 patas más (13 por lado) que se mueven en ola sin parar. La cabeza se parte en cuatro mandíbulas con dientes que se abren como una flor y dejan ver una garganta con lenguas-tentáculo. Está entreabierta en reposo, se abre al cazar y queda abierta de par en par justo antes de estallar.
+
 ## Novedades 0.8.0: modelos grotescos
 
 - **Infectados vanilla deformados según su especie:** a los aldeanos e illagers se les abre la cabeza en una flor de carne con tentáculos, a los creepers también; los esqueletos tienen la caja torácica rellena de carne que late; las arañas, patas extra de hueso; vacas, cerdos, ovejas y caballos, una boca dentada en el vientre; las gallinas, un cuello estirado con ojos; los lobos y zorros, la mandíbula desencajada.

@@ -64,6 +64,10 @@ public final class ClientSetup {
         event.registerEntityRenderer(ParasiteEntities.ACIDO.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ParasiteEntities.BOMBA.get(), ThrownItemRenderer::new);
         ParasiteEntities.INFECTED.forEach((id, holder) -> {
+            if (id.equals("creeper")) {
+                bind(event, holder.get(), "creeper_monstruo", MeshesG.creeper_monstruo(), Models.CreeperMonstruo::new, 1f, 1.4f);
+                return;
+            }
             float shadow = Math.min(4f, holder.get().getDimensions().width() * 0.5f);
             event.registerEntityRenderer(holder.get(), ctx -> new InfectedRenderer(ctx, shadow));
         });
@@ -119,6 +123,7 @@ public final class ClientSetup {
             if (visor != 0) state.outlineColor = visor;
             state.aggressive = mob.isAggressive();
             state.twitchSeed = mob.getId();
+            state.action = mob instanceof com.draxer.parasitafilia.InfectedMob im ? im.action() : 0;
             var viewer = net.minecraft.client.Minecraft.getInstance().player;
             if (viewer != null) {
                 var eye = viewer.getEyePosition(partialTick);

@@ -146,6 +146,48 @@ final class Models {
         }
     }
 
+    /** Creeper infectado: un zancudo de cinco bloques; la cabeza se abre en cuatro mandíbulas y las 26 patas del torso no paran. */
+    static final class CreeperMonstruo extends ParasiteModel {
+        CreeperMonstruo(ModelPart root) { super(root); }
+        @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
+            var body = root.getChild("body");
+            body.y = -57 + sin(walk * 0.6f) * 1.2f * speed + sin(age * 0.05f) * 0.6f;
+            body.zRot = sin(walk * 0.3f) * 0.05f * speed + Twitch.jerk(s, age) * 0.06f;
+            body.xRot = sin(age * 0.04f) * 0.03f;
+            var head = body.getChild("head");
+            head.yRot = Math.max(-0.7f, Math.min(0.7f, rad(s.yRot) * 0.6f));
+            head.xRot = Math.max(-0.5f, Math.min(0.9f, rad(s.xRot) * 0.6f + 0.25f));
+            float open = s.action == 1 ? 1.35f + sin(age * 0.9f) * 0.08f
+                : s.aggressive ? 0.75f + 0.35f * Math.abs(sin(age * 0.18f))
+                : 0.12f + 0.1f * (0.5f + 0.5f * sin(age * 0.06f));
+            head.getChild("jaw_top").xRot = -open;
+            head.getChild("jaw_bottom").xRot = open * 0.8f;
+            head.getChild("jaw_l").yRot = open;
+            head.getChild("jaw_r").yRot = -open;
+            for (int i = 0; i < 3; i++) {
+                var t = head.getChild("tongue" + i);
+                t.yRot = sin(age * 0.2f + i * 2) * 0.4f * open;
+                t.xRot = cos(age * 0.17f + i) * 0.3f * open;
+                t.getChild("tonguetip" + i).yRot = sin(age * 0.3f + i) * 0.6f;
+            }
+            float[] thigh = {0.2f, 0.2f, -0.2f, -0.2f};
+            for (int i = 0; i < 4; i++) {
+                float phase = walk * 0.6f + (i == 0 || i == 3 ? 0 : (float) Math.PI);
+                var leg = body.getChild("leg" + i);
+                leg.xRot = -thigh[i] + sin(phase) * 0.35f * speed;
+                leg.getChild("shin" + i).xRot = thigh[i] * 1.25f + Math.max(0, cos(phase)) * 0.3f * speed;
+            }
+            for (int i = 0; i < 26; i++) {
+                float sx = i % 2 == 0 ? -1 : 1;
+                var l = body.getChild("sleg" + i);
+                float w = sin(age * 0.35f + (i / 2) * 0.55f + (sx > 0 ? 1.5f : 0));
+                l.yRot = w * 0.35f;
+                l.zRot = sx * (0.6f + Math.max(0, w) * 0.35f);
+                l.getChild("slow" + i).zRot = -sx * (1.1f - Math.max(0, w) * 0.4f);
+            }
+        }
+    }
+
     /** Nodo: late, las raíces se tensan y el ojo te sigue. */
     static final class Nodo extends ParasiteModel {
         Nodo(ModelPart root) { super(root); }

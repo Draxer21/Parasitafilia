@@ -14,6 +14,8 @@ public final class ParasiteRenderState extends LivingEntityRenderState {
     /** Hacia dónde está el jugador respecto al cuerpo (ojos que siguen). */
     public float lookYaw, lookPitch;
     public int twitchSeed;
+    /** Acción especial de los infectados (1 = a punto de estallar). */
+    public int action;
     /** Estado del doble vanilla (Asimilado con skin de jugador). */
     public net.minecraft.client.renderer.entity.state.EntityRenderState inner;
     public java.util.List<net.minecraft.world.phys.Vec3> segments;

@@ -892,6 +892,7 @@ PAL.update({
     'membrane': [(96, 40, 52), (120, 52, 64), (140, 66, 76), (160, 84, 92), (176, 102, 108)],
     'egg': [(196, 186, 120), (214, 204, 140), (228, 220, 160), (238, 232, 180), (246, 242, 200)],
     'pupil': [(8, 2, 4), (14, 4, 6), (20, 6, 8), (26, 8, 10), (30, 10, 12)],
+    'creeper': [(14, 90, 20), (38, 128, 36), (62, 160, 52), (86, 190, 74), (120, 214, 104)],
 })
 
 def faces(u, v, w, h, d):
@@ -972,11 +973,27 @@ def deco_iris(img, r, fx, fy, fw, fh):
             if dd < fw * 0.36: put(img, x, y, (230, 160, 30) if dd > fw * 0.18 else (255, 210, 80))
             elif r.random() < 0.25: put(img, x, y, (200, 30, 40))
 
+def deco_infected(img, r, fx, fy, fw, fh):
+    for _ in range(max(1, fw * fh // 12)):
+        cx, cy = fx + r.randrange(max(1, fw)), fy + r.randrange(max(1, fh))
+        for _ in range(r.randint(2, 6)):
+            if fx <= cx < fx + fw and fy <= cy < fy + fh: put(img, cx, cy, (150, 26, 42) if r.random() < 0.7 else (200, 60, 70))
+            cx += r.choice((-1, 0, 1)); cy += r.choice((-1, 0, 1))
+    deco_pustules(img, r, fx, fy, fw, fh, n=max(1, fw * fh // 40))
+
+def deco_creeperface(img, r, fx, fy, fw, fh):
+    # la cara del creeper, rota, sobre la mandíbula superior
+    deco_infected(img, r, fx, fy, fw, fh)
+    cx, cy = fx + fw // 2, fy + fh // 2
+    for (dx, dy) in ((-3, -3), (-2, -3), (-3, -2), (-2, -2), (2, -3), (3, -3), (2, -2), (3, -2), (-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1), (1, 1), (-2, 2), (2, 2)):
+        if fx <= cx + dx < fx + fw and fy <= cy + dy < fy + fh: put(img, cx + dx, cy + dy, (10, 12, 10))
+
 DECOS = {'veins': (deco_veins, 'all'), 'plates': (deco_plates, 'all'), 'pustules': (deco_pustules, 'all'),
          'pustule': (lambda img, r, *f: deco_pustules(img, r, *f, n=2), 'all'), 'teeth': (deco_teeth, 'front'),
          'eyes4': (deco_eyes(4), 'front'), 'eyes2': (deco_eyes(2), 'front'), 'face': (deco_face, 'front'),
          'ribs': (deco_ribs, 'bottom'), 'tendons': (deco_tendons, 'all'), 'membrane': (deco_veins, 'all'),
-         'holes': (deco_holes, 'topbottom'), 'iris': (deco_iris, 'front')}
+         'holes': (deco_holes, 'topbottom'), 'iris': (deco_iris, 'front'),
+         'infected': (deco_infected, 'all'), 'creeperface': (deco_creeperface, 'top')}
 
 def paint_model(name):
     size, cubes = modelos.layout(name)
@@ -992,7 +1009,7 @@ def paint_model(name):
         if deco in DECOS:
             fn, where = DECOS[deco]
             fs = faces(u, v, W, H, D)
-            keys = {'all': list(fs), 'front': ['front'], 'bottom': ['bottom'], 'topbottom': ['top', 'bottom']}[where]
+            keys = {'all': list(fs), 'front': ['front'], 'bottom': ['bottom'], 'top': ['top'], 'topbottom': ['top', 'bottom']}[where]
             for k in keys:
                 fx, fy, fw, fh = fs[k]
                 if fw > 0 and fh > 0: fn(img, r, fx, fy, fw, fh)
