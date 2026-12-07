@@ -70,9 +70,9 @@ public final class Cicatrices extends SavedData {
             }
             grow.add(p);   // se aplica al final: así avanza como una ola, una capa cada 5 ticks
             level.sendParticles(ParticleTypes.SQUID_INK, p.getX() + 0.5, p.getY() + 1.05, p.getZ() + 0.5, 3, 0.3, 0.05, 0.3, 0.01);
-            if (level.random.nextInt(4) == 0) level.playSound(null, p, SoundEvents.SCULK_SPREAD, SoundSource.BLOCKS, 0.8f, 0.6f);
+            if (level.getRandom().nextInt(4) == 0) level.playSound(null, p, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.8f, 0.6f);
             // Desborde: la carne recuperada sigue avanzando un bloque sobre el terreno de al lado
-            Direction d = Direction.getRandom(level.random);
+            Direction d = Direction.getRandom(level.getRandom());
             BlockPos q = p.relative(d);
             if (BiomasaBlock.canConvert(level.getBlockState(q)) && !PurificadorBlock.isProtected(level, q)) back.add(q.asLong());
             it.remove();
