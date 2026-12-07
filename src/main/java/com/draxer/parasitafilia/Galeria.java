@@ -55,7 +55,7 @@ public final class Galeria {
             {ParasiteEntities.ALADO.get(), 0, 3.4}, {ParasiteEntities.NODO.get(), 0, 4.6},
             {ParasiteEntities.REINA.get(), 0, 10.0}, {ParasiteEntities.ASIMILADO_HUMANO.get(), 2, 2.8},
             {inf("villager"), 2, 2.8}, {inf("skeleton"), 2, 2.8}, {inf("creeper"), 0, 12.0, 0.6}, {inf("creeper"), 2, 8.0, 0.85},
-            {ParasiteEntities.REFORMA.get(), 0, 4.4}, {inf("creeper"), 0, 15.0, 0.6, 1}, {inf("creeper"), 0, 19.0, 0.6, 2},
+            {ParasiteEntities.REFORMA.get(), 0, 4.4}, {inf("creeper"), 0, 17.0, 0.6, 1}, {inf("creeper"), 0, 17.0, 0.6, 2},
             {inf("cow"), 2, 3.2}, {inf("spider"), 2, 3.2}, {inf("chicken"), 2, 2.2},
             {inf("wolf"), 2, 2.8}, {inf("zombie"), 0, 2.8}, {inf("zombie"), 1, 2.8}, {inf("zombie"), 2, 2.8},
         };
@@ -74,7 +74,11 @@ public final class Galeria {
             e.setInvulnerable(true);
             e.setNoGravity(true);
             if (e instanceof Parasite par) for (int k = 0; k < (int) portraits[i][1]; k++) par.evolve();
-            if (e instanceof InfectedMob im && portraits[i].length > 4) im.applyCreeperTier((int) portraits[i][4], 6 * (int) portraits[i][4]);
+            if (e instanceof InfectedMob im && portraits[i].length > 4) {
+                im.applyCreeperTier((int) portraits[i][4], 6 * (int) portraits[i][4]);
+                // De tres cuartos por detrás, para que se vean la boca trasera, las púas y las bocas del flanco
+                im.setYRot(320); im.setYHeadRot(320); im.yBodyRot = 320;
+            }
             if (e instanceof Reforma r) r.showcase(6);
             if (e instanceof Mob m && (int) portraits[i][1] == 2 && type == inf("creeper")) m.setAggressive(true);
             if (e instanceof InfectedMob im && type == inf("creeper")) im.showSpearPose((int) portraits[i][1] == 0);
