@@ -77,9 +77,8 @@ public final class ParasiteEntities {
     static {
         for (String id : InfectedRoster.MOBS.keySet()) {
             EntityType<?> vanilla = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id));
-            var dims = vanilla.getDimensions();
             // El creeper infectado es un zancudo de más de cinco bloques
-            if (id.equals("creeper")) dims = net.minecraft.world.entity.EntityDimensions.scalable(2.0f, 5.4f).withEyeHeight(4.6f);
+            var dims = id.equals("creeper") ? net.minecraft.world.entity.EntityDimensions.scalable(2.0f, 5.4f).withEyeHeight(4.6f) : vanilla.getDimensions();
             boolean boss = InfectedRoster.has(id, InfectedRoster.BOSS);
             EntityType.EntityFactory<InfectedMob> factory = boss ? InfectedBoss::new : InfectedMob::new;
             var holder = TYPES.register("infectado_" + id, key -> {
