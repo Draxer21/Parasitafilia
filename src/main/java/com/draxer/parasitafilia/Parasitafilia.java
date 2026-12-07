@@ -129,6 +129,7 @@ public final class Parasitafilia {
         bus.addListener(Parasitafilia::creative);
         NeoForge.EVENT_BUS.register(InfectionEvents.class);
         NeoForge.EVENT_BUS.register(SelfTest.class);
+        NeoForge.EVENT_BUS.register(Galeria.class);
         NeoForge.EVENT_BUS.register(Simbiosis.class);
         NeoForge.EVENT_BUS.register(Logros.class);
         NeoForge.EVENT_BUS.register(Comandos.class);

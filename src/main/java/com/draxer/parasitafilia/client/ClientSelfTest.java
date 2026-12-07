@@ -29,14 +29,12 @@ public final class ClientSelfTest {
         if (mc.player == null || mc.level == null) return;
         ticks++;
         if (ticks == 1) LOG.info("[Parasitafilia clienttest] dentro del mundo");
-        if (ticks >= 200 && ticks % 60 == 0 && shots < 6) {
-            var targets = mc.level.getEntitiesOfClass(InfectedMob.class, mc.player.getBoundingBox().inflate(48));
-            targets.sort(Comparator.comparingDouble(e -> e.distanceToSqr(mc.player)));
-            if (targets.size() > shots) look(mc, targets.get(shots * Math.max(1, targets.size() / 7)));
-            int withDummy = (int) targets.stream().filter(m -> m.renderDummy != null).count();
-            LOG.info("[Parasitafilia clienttest] infectados visibles: {}, con doble: {}", targets.size(), withDummy);
+        if (ticks == 150) {
+            var targets = mc.level.getEntitiesOfClass(InfectedMob.class, mc.player.getBoundingBox().inflate(64));
+            LOG.info("[Parasitafilia clienttest] infectados visibles: {}, con doble: {}", targets.size(), targets.stream().filter(m -> m.renderDummy != null).count());
         }
-        if (ticks >= 220 && (ticks - 20) % 60 == 0 && shots < 6) {
+        // El servidor nos lleva por la galería: una estación cada 80 ticks desde el tick 100; capturamos 60 ticks después
+        if (ticks >= 160 && (ticks - 160) % 80 == 0 && shots < 30) {
             int n = shots++;
             try {
                 net.minecraft.client.Screenshot.grab(mc, false);
@@ -45,7 +43,7 @@ public final class ClientSelfTest {
                 LOG.error("[Parasitafilia clienttest] no se pudo capturar", t);
             }
         }
-        if (ticks == 620) {
+        if (ticks == 160 + 80 * 30 + 40) {
             LOG.info("[Parasitafilia clienttest] FIN");
             mc.stop();
         }
