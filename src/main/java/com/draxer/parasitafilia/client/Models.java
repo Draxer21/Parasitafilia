@@ -182,8 +182,8 @@ final class Models {
                 var l = body.getChild("sleg" + i);
                 float w = sin(age * 0.35f + (i / 2) * 0.55f + (sx > 0 ? 1.5f : 0));
                 l.yRot = w * 0.35f;
-                l.zRot = sx * (0.6f + Math.max(0, w) * 0.35f);
-                l.getChild("slow" + i).zRot = -sx * (1.1f - Math.max(0, w) * 0.4f);
+                l.zRot = -sx * (0.6f + Math.max(0, w) * 0.35f);
+                l.getChild("slow" + i).zRot = sx * (0.3f - Math.max(0, w) * 0.25f);
             }
         }
     }

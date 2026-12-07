@@ -218,16 +218,16 @@ def creeper_monstruo():
         parts.append(P(f'tonguetip{i}', f'tongue{i}', (0, 0, -9), (0, 0, 0), [C(-0.4, -0.4, -5, 0.8, 0.8, 5, 'cavity')]))
     # Cuatro patas larguísimas (las del creeper, estiradas)
     for i, (sx, sz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-        parts.append(P(f'leg{i}', 'body', (sx * 5, 3.5, sz * 7), (sz * 0.2, 0, sx * 0.35), [C(-1.5, 0, -1.5, 3, 32, 3, 'creeper', 'infected')]))
-        parts.append(P(f'shin{i}', f'leg{i}', (0, 32, 0), (-sz * 0.25, 0, -sx * 0.5), [C(-1.2, 0, -1.2, 2.4, 46, 2.4, 'creeper', 'veins')]))
-        parts.append(P(f'foot{i}', f'shin{i}', (0, 46, 0), (0, 0, sx * 0.15), [C(-2, 0, -3, 4, 2.5, 5, 'creeper')]))
+        parts.append(P(f'leg{i}', 'body', (sx * 5, 3.5, sz * 7), (sz * 0.2, 0, -sx * 0.35), [C(-1.5, 0, -1.5, 3, 32, 3, 'creeper', 'infected')]))
+        parts.append(P(f'shin{i}', f'leg{i}', (0, 32, 0), (-sz * 0.25, 0, sx * 0.5), [C(-1.2, 0, -1.2, 2.4, 46, 2.4, 'creeper', 'veins')]))
+        parts.append(P(f'foot{i}', f'shin{i}', (0, 46, 0), (0, 0, -sx * 0.15), [C(-2, 0, -3, 4, 2.5, 5, 'creeper')]))
     # 26 patas más saliendo del torso, 13 por lado
     for i in range(26):
         sx = -1 if i % 2 == 0 else 1
         k = i // 2
-        parts.append(P(f'sleg{i}', 'body', (sx * 5.8, 1 + (k % 2) * 1.5, -8 + k * 1.33), (0, 0, sx * 0.6),
+        parts.append(P(f'sleg{i}', 'body', (sx * 5.8, 1 + (k % 2) * 1.5, -8 + k * 1.33), (0, 0, -sx * 0.6),
                        [C(-7 if sx < 0 else 0, -0.4, -0.4, 7, 0.8, 0.8, 'bone')]))
-        parts.append(P(f'slow{i}', f'sleg{i}', (sx * 7, 0, 0), (0, 0, -sx * 1.1), [C(-0.35, 0, -0.35, 0.7, 9, 0.7, 'flesh')]))
+        parts.append(P(f'slow{i}', f'sleg{i}', (sx * 7, 0, 0), (0, 0, sx * 0.3), [C(-0.35, 0, -0.35, 0.7, 9, 0.7, 'flesh')]))
     return parts
 
 

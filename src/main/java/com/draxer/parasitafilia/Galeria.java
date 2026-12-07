@@ -54,7 +54,7 @@ public final class Galeria {
             {ParasiteEntities.ESCUPIDOR.get(), 0, 3.6}, {ParasiteEntities.BRUTO.get(), 0, 6.0},
             {ParasiteEntities.ALADO.get(), 0, 3.4}, {ParasiteEntities.NODO.get(), 0, 4.6},
             {ParasiteEntities.REINA.get(), 0, 10.0}, {ParasiteEntities.ASIMILADO_HUMANO.get(), 2, 2.8},
-            {inf("villager"), 2, 2.8}, {inf("skeleton"), 2, 2.8}, {inf("creeper"), 0, 13.0}, {inf("creeper"), 2, 7.0},
+            {inf("villager"), 2, 2.8}, {inf("skeleton"), 2, 2.8}, {inf("creeper"), 0, 12.0, 0.6}, {inf("creeper"), 2, 8.0, 0.85},
             {inf("cow"), 2, 3.2}, {inf("spider"), 2, 3.2}, {inf("chicken"), 2, 2.2},
             {inf("wolf"), 2, 2.8}, {inf("zombie"), 0, 2.8}, {inf("zombie"), 1, 2.8}, {inf("zombie"), 2, 2.8},
         };
@@ -76,8 +76,9 @@ public final class Galeria {
             if (e instanceof Mob m && (int) portraits[i][1] == 2 && type == inf("creeper")) m.setAggressive(true);
             double dist = (double) portraits[i][2] * 0.75;
             double h = e.getBbHeight();
-            double eyeY = Y + Math.max(1.0, h * 0.75);
-            double pitch = Math.toDegrees(Math.atan2(eyeY + 1.62 - (Y + h * 0.5), dist));
+            double aim = portraits[i].length > 3 ? Y + h * (double) portraits[i][3] : Y + h * 0.5;
+            double eyeY = portraits[i].length > 3 ? aim + 1.0 - 1.62 : Y + Math.max(1.0, h * 0.75);
+            double pitch = Math.toDegrees(Math.atan2(eyeY + 1.62 - aim, dist));
             STATIONS.add(new double[]{x + 0.5, eyeY, zp + 0.5 - dist, 0, pitch, 0});
         }
         // Muerte con restos: una fila de infectados y tres revientan frente a la cámara
