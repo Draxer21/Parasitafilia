@@ -4,27 +4,30 @@ import net.minecraft.client.model.geom.ModelPart;
 
 /** Animaciones de cada parásito. */
 final class Models {
+    /** Ciempiés: patas en ola, mandíbulas que se abren y antenas que tantean. */
     static final class Rastrero extends ParasiteModel {
         Rastrero(ModelPart root) { super(root); }
         @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
             var head = root.getChild("head");
-            head.yRot = rad(s.yRot) * 0.6f;
+            head.yRot = rad(s.yRot) * 0.6f + Twitch.jerk(s, age) * 0.5f;
             head.xRot = rad(s.xRot) * 0.5f;
-            float open = s.aggressive ? 0.25f + 0.35f * Math.abs(sin(age * 0.6f)) : 0.1f * sin(age * 0.2f);
+            float open = s.aggressive ? 0.3f + 0.4f * Math.abs(sin(age * 0.7f)) : 0.12f + 0.08f * sin(age * 0.25f);
             head.getChild("mandible_l").yRot = -open;
             head.getChild("mandible_r").yRot = open;
-            var s1 = root.getChild("seg1");
-            float wave = sin(walk * 1.2f) * 0.35f * speed + sin(age * 0.15f) * 0.05f;
-            s1.yRot = wave * 0.4f;
-            var s2 = s1.getChild("seg2");
-            s2.yRot = -wave;
-            s2.getChild("seg3").yRot = -wave * 1.3f;
-            for (int i = 0; i < 3; i++) {
-                float phase = walk * 1.6f + i * 2.1f;
-                root.getChild("leg_l" + i).yRot = sin(phase) * 0.6f * speed;
-                root.getChild("leg_r" + i).yRot = -sin(phase) * 0.6f * speed;
-                root.getChild("leg_l" + i).zRot = -0.55f + Math.max(0, cos(phase)) * 0.4f * speed;
-                root.getChild("leg_r" + i).zRot = 0.55f - Math.max(0, -cos(phase)) * 0.4f * speed;
+            head.getChild("antenna_l").xRot = -0.6f + sin(age * 0.3f) * 0.25f;
+            head.getChild("antenna_r").xRot = -0.6f + sin(age * 0.3f + 1.7f) * 0.25f;
+            ModelPart seg = root.getChild("seg0");
+            for (int i = 0; i < 6; i++) {
+                if (i > 0) seg = seg.getChild("seg" + i);
+                seg.yRot = sin(walk * 0.9f - i * 0.8f) * 0.18f * speed + sin(age * 0.12f - i * 0.6f) * 0.05f;
+                for (int side = 0; side < 2; side++) {
+                    String k = (side == 0 ? "l" : "r") + i;
+                    float sx = side == 0 ? -1 : 1;
+                    float phase = walk * 2.2f + i * 1.05f + side * (float) Math.PI;
+                    var leg = seg.getChild("leg_" + k);
+                    leg.yRot = sin(phase) * 0.55f * speed;
+                    leg.zRot = sx * (0.45f - Math.max(0, cos(phase)) * 0.35f * speed);
+                }
             }
         }
     }
@@ -79,19 +82,29 @@ final class Models {
         }
     }
 
+    /** Escupidor: el saco se hincha mientras prepara el disparo y se vacía al escupir; las mejillas se rasgan hacia los lados. */
     static final class Escupidor extends ParasiteModel {
         Escupidor(ModelPart root) { super(root); }
         @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
             var sac = root.getChild("sac");
-            float pulse = 1 + sin(age * 0.15f) * 0.04f + (s.aggressive ? Math.abs(sin(age * 0.3f)) * 0.06f : 0);
-            sac.xScale = sac.yScale = sac.zScale = pulse;
+            float charge = s.aggressive ? (0.5f + 0.5f * sin(age * 0.12f)) : 0;
+            float pulse = 1 + sin(age * 0.15f) * 0.04f + charge * 0.22f - s.attack * 0.25f;
+            sac.xScale = sac.zScale = pulse;
+            sac.yScale = 1 + (pulse - 1) * 0.7f;
+            for (int i = 1; i <= 3; i++) {
+                var pu = sac.getChild("pustule" + i);
+                float b = 1 + Math.max(0, sin(age * 0.4f + i * 2)) * 0.25f;
+                pu.xScale = pu.yScale = pu.zScale = b;
+            }
             var neck = root.getChild("neck");
-            neck.yRot = rad(s.yRot) * 0.7f;
+            neck.yRot = rad(s.yRot) * 0.7f + Twitch.jerk(s, age) * 0.4f;
             neck.xRot = 0.35f + rad(s.xRot) * 0.5f + sin(age * 0.08f) * 0.05f;
             var head = neck.getChild("head");
-            float open = s.aggressive ? 0.3f + 0.4f * Math.max(0, sin(age * 0.4f)) : 0.05f;
+            float open = s.aggressive ? 0.3f + 0.5f * Math.max(0, sin(age * 0.4f)) + s.attack * 0.5f : 0.05f;
             head.getChild("lip_top").xRot = -open;
             head.getChild("lip_bottom").xRot = open;
+            head.getChild("cheek_l").yRot = open * 1.2f;
+            head.getChild("cheek_r").yRot = -open * 1.2f;
             head.getChild("frill").xRot = -0.3f - (s.aggressive ? 0.6f : 0);
             for (int i = 0; i < 4; i++) {
                 var leg = root.getChild("leg" + i);
@@ -101,29 +114,39 @@ final class Models {
         }
     }
 
+    /** Bruto: arrastra la garra gigante; la cabeza del pecho muerde; las costillas respiran. */
     static final class Bruto extends ParasiteModel {
         Bruto(ModelPart root) { super(root); }
         @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
             var body = root.getChild("body");
-            body.xRot = 0.35f + sin(age * 0.06f) * 0.03f;
-            body.yRot = sin(walk * 0.33f) * 0.12f * speed;
+            body.xRot = 0.3f + sin(age * 0.06f) * 0.03f;
+            body.yRot = sin(walk * 0.33f) * 0.12f * speed + Twitch.jerk(s, age) * 0.15f;
+            body.zRot = -0.08f;
             var head = body.getChild("head");
-            head.yRot = rad(s.yRot) * 0.6f;
-            head.xRot = -0.35f + rad(s.xRot) * 0.5f;
-            head.getChild("jaw").xRot = s.aggressive ? 0.35f + 0.2f * Math.abs(sin(age * 0.3f)) : 0.1f;
+            head.yRot = rad(s.yRot) * 0.3f;
+            head.getChild("jaw").xRot = s.aggressive ? 0.35f + 0.35f * Math.abs(sin(age * 0.35f)) : 0.1f + 0.05f * sin(age * 0.1f);
+            float breath = 1 + sin(age * 0.1f) * 0.06f;
+            body.getChild("cavity").zScale = breath;
+            for (int i = 0; i < 4; i++) body.getChild("rib" + i).z = -5.9f - (breath - 1) * 6;
+            var hump = body.getChild("hump");
+            hump.xScale = hump.zScale = 1 + Math.max(0, sin(age * 0.18f)) * 0.06f;
             float step = cos(walk * 0.6662f) * 1.0f * speed;
             root.getChild("leg_r").xRot = step;
             root.getChild("leg_l").xRot = -step;
             float swing = sin(s.attack * (float) Math.PI);
             var armR = root.getChild("arm_r");
+            armR.xRot = -step * 0.3f - swing * 2.2f + 0.15f;
+            armR.zRot = 0.2f;
+            var fore = armR.getChild("forearm");
+            fore.xRot = -0.3f - swing * 0.6f;
+            for (int i = 0; i < 3; i++) fore.getChild("claw" + i).xRot = -0.35f - (s.aggressive ? 0.4f + 0.2f * sin(age * 0.5f + i) : 0);
             var armL = root.getChild("arm_l");
-            armR.xRot = -step * 0.6f - swing * 2.0f;
-            armL.xRot = step * 0.6f - swing * 2.0f;
-            armR.zRot = 0.15f;
-            armL.zRot = -0.15f;
+            armL.xRot = step * 0.6f + sin(age * 0.2f) * 0.15f;
+            armL.zRot = -0.25f + sin(age * 0.33f) * 0.1f;
         }
     }
 
+    /** Nodo: late, las raíces se tensan y el ojo te sigue. */
     static final class Nodo extends ParasiteModel {
         Nodo(ModelPart root) { super(root); }
         @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
@@ -132,30 +155,54 @@ final class Models {
             core.xScale = core.zScale = pulse;
             core.yScale = 2 - pulse;
             var heart = core.getChild("heart");
-            float beat = 1 + Math.max(0, sin(age * 0.35f)) * 0.15f;
+            float beat = 1 + Math.max(0, sin(age * 0.35f)) * 0.15f + Math.max(0, sin(age * 0.35f - 0.7f)) * 0.08f;
             heart.xScale = heart.yScale = heart.zScale = beat;
+            var eye = heart.getChild("eye");
+            eye.yRot = Math.max(-1.2f, Math.min(1.2f, rad(s.lookYaw)));
+            eye.xRot = Math.max(-0.8f, Math.min(0.8f, rad(s.lookPitch)));
+            var pupil = eye.getChild("pupil");
+            float blink = (age % 90) < 4 ? 0.1f : 1;
+            pupil.yScale = blink;
+            for (int i = 0; i < 8; i++) {
+                var r = core.getChild("root" + i);
+                r.xRot = 0.25f + Math.max(0, sin(age * 0.35f - i * 0.3f)) * 0.08f;
+                r.getChild("roottip" + i).xRot = 0.5f + sin(age * 0.05f + i) * 0.1f;
+            }
             for (int i = 0; i < 6; i++) {
                 var t = core.getChild("tendril" + i);
                 t.yRot = sin(age * 0.05f + i) * 0.3f;
-                t.getChild("tip").xRot = 0.3f + sin(age * 0.09f + i * 1.3f) * 0.5f;
+                t.getChild("tip" + i).xRot = 0.3f + sin(age * 0.09f + i * 1.3f) * 0.5f;
             }
         }
     }
 
+    /** Alado: alas rotas que baten, vísceras que cuelgan y se balancean. */
     static final class Alado extends ParasiteModel {
         Alado(ModelPart root) { super(root); }
         @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
             var body = root.getChild("body");
-            body.y = 18 + sin(age * 0.2f) * 1.5f;
+            body.y = 16 + sin(age * 0.2f) * 1.5f;
             body.xRot = rad(s.xRot) * 0.5f;
             float flap = sin(age * 0.7f) * 0.7f;
-            body.getChild("wing_l").zRot = flap;
-            body.getChild("wing_r").zRot = -flap;
-            body.getChild("wing_l").getChild("tip").zRot = flap * 0.6f;
-            body.getChild("wing_r").getChild("tip").zRot = -flap * 0.6f;
+            var wl = body.getChild("wing_l");
+            var wr = body.getChild("wing_r");
+            wl.zRot = flap; wr.zRot = -flap;
+            wl.getChild("tip_l").zRot = flap * 0.6f;
+            wr.getChild("tip_r").zRot = -flap * 0.6f;
+            var head = body.getChild("head");
+            head.yRot = rad(s.yRot) * 0.5f + Twitch.jerk(s, age) * 0.6f;
+            head.getChild("jaw").xRot = s.aggressive ? 0.4f + 0.3f * Math.abs(sin(age * 0.6f)) : 0.15f;
             var tail = body.getChild("tail");
             tail.xRot = sin(age * 0.15f) * 0.2f;
             tail.getChild("stinger").xRot = 0.4f + (s.aggressive ? 0.6f : 0);
+            for (int g = 0; g < 2; g++) {
+                ModelPart p = body.getChild("gut" + g + "_0");
+                for (int k = 0; k < 3; k++) {
+                    if (k > 0) p = p.getChild("gut" + g + "_" + k);
+                    p.xRot = sin(age * 0.2f + g + k * 0.7f) * 0.3f - rad(s.xRot) * 0.3f;
+                    p.zRot = cos(age * 0.17f + g * 2 + k) * 0.25f;
+                }
+            }
         }
     }
 
@@ -194,6 +241,7 @@ final class Models {
         }
     }
 
+    /** Reina: el saco de huevos late, tres cabezas que muerden por su cuenta y larvas que reptan por el abdomen. */
     static final class Reina extends ParasiteModel {
         Reina(ModelPart root) { super(root); }
         @Override void animate(ParasiteRenderState s, float walk, float speed, float age) {
@@ -205,11 +253,32 @@ final class Models {
             head.getChild("jaw").xRot = open;
             head.getChild("mandible_l").yRot = 0.4f + open;
             head.getChild("mandible_r").yRot = -0.4f - open;
+            var hl = thorax.getChild("head_l");
+            var hr = thorax.getChild("head_r");
+            hl.yRot = 0.5f + sin(age * 0.07f) * 0.4f + Twitch.jerk(s, age) * 0.5f;
+            hr.yRot = -0.5f + sin(age * 0.06f + 2) * 0.4f;
+            hl.getChild("jaw_l").xRot = 0.2f + Math.abs(sin(age * 0.33f)) * 0.5f;
+            hr.getChild("jaw_r").xRot = 0.2f + Math.abs(sin(age * 0.29f + 1)) * 0.5f;
             var abdomen = root.getChild("abdomen");
             abdomen.xRot = sin(age * 0.05f) * 0.05f;
+            float swell = 1 + sin(age * 0.1f) * 0.04f;
+            abdomen.xScale = abdomen.zScale = swell;
             var sac = abdomen.getChild("sac");
-            float pulse = 1 + sin(age * 0.2f) * 0.08f;
+            float pulse = 1 + sin(age * 0.2f) * 0.1f;
             sac.xScale = sac.yScale = sac.zScale = pulse;
+            for (int i = 0; i < 8; i++) {
+                var egg = abdomen.getChild("egg" + i);
+                float e = 1 + Math.max(0, sin(age * 0.25f + i * 1.3f)) * 0.3f;
+                egg.xScale = egg.yScale = egg.zScale = e;
+            }
+            for (int i = 0; i < 4; i++) {
+                var l = abdomen.getChild("larva" + i);
+                float t = ((age * 0.05f + i * 0.25f) % 1f);
+                l.z = 2 + t * 22;
+                l.x = sin(age * 0.08f + i * 1.6f) * 6;
+                l.yRot = cos(age * 0.08f + i * 1.6f) * 0.6f;
+                l.zScale = 1 + sin(age * 0.6f + i) * 0.2f;
+            }
             float swing = sin(s.attack * (float) Math.PI);
             thorax.getChild("arm_l").xRot = -0.4f - swing * 1.5f + sin(age * 0.08f) * 0.1f;
             thorax.getChild("arm_r").xRot = -0.4f - swing * 1.5f + cos(age * 0.08f) * 0.1f;

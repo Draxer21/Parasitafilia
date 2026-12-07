@@ -40,13 +40,29 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
         try {
             EntityRenderState inner = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(dummy, partialTick);
             inner.setRenderData(ClientSetup.INFECTED, Boolean.TRUE);
+            inner.setRenderData(ClientSetup.SOURCE, mob.sourceId());
+            inner.setRenderData(ClientSetup.EVO, mob.evoStage());
+            inner.setRenderData(ClientSetup.SEED, mob.getId());
+            inner.setRenderData(ClientSetup.LOOK, ClientSetup.lookAt(mob, partialTick));
             inner.nameTag = null;
             inner.lightCoords = state.lightCoords;
             int visor = ClientSetup.visorOutline(mob);
             if (visor != 0) { inner.outlineColor = visor; state.outlineColor = visor; }
             float fuse = mob.fuseProgress(partialTick), birth = mob.birthProgress(partialTick);
             state.shake = Math.max(fuse, birth * 0.6f);
-            if (inner instanceof LivingEntityRenderState living) living.scale *= (1 - 0.65f * fuse) * (1 - 0.6f * birth);
+            if (inner instanceof LivingEntityRenderState living) {
+                living.scale *= (1 - 0.65f * fuse) * (1 - 0.6f * birth);
+                // Movimiento antinatural: tirones, la cabeza que gira de golpe hacia atrás y un andar a trompicones
+                float age = mob.tickCount + partialTick;
+                float jerk = Twitch.jerk(mob.getId(), age);
+                if (jerk != 0) {
+                    living.yRot += jerk * 70;
+                    state.shake = Math.max(state.shake, Math.abs(jerk) * 0.12f);
+                }
+                float spin = (age + Math.floorMod(mob.getId() * 53, 400)) % 400;
+                if (spin < 25) living.yRot += 180 * (float) Math.sin(Math.min(1, spin / 6f) * Math.PI / 2) * (spin > 19 ? (25 - spin) / 6f : 1);
+                living.walkAnimationPos += (float) Math.sin(age * 0.9f + mob.getId()) * 0.35f * living.walkAnimationSpeed;
+            }
             state.inner = inner;
         } catch (Throwable t) {
             report("extract", dummy.getType(), t);

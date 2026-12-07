@@ -880,3 +880,183 @@ def hacha(img):
 item('espada_quitina', espada)
 item('hacha_quitina', hacha)
 print('armas de quitina ok')
+
+# ===================== 0.8.0: modelos grotescos (misma disposición UV que tools/modelos.py) =====================
+import math, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import modelos
+
+PAL.update({
+    'eye': [(220, 210, 170), (236, 226, 190), (246, 238, 210), (250, 244, 224), (255, 250, 236)],
+    'cavity': [(26, 4, 10), (40, 6, 16), (58, 10, 22), (74, 16, 28), (90, 22, 34)],
+    'membrane': [(96, 40, 52), (120, 52, 64), (140, 66, 76), (160, 84, 92), (176, 102, 108)],
+    'egg': [(196, 186, 120), (214, 204, 140), (228, 220, 160), (238, 232, 180), (246, 242, 200)],
+    'pupil': [(8, 2, 4), (14, 4, 6), (20, 6, 8), (26, 8, 10), (30, 10, 12)],
+})
+
+def faces(u, v, w, h, d):
+    """Rectángulos (x, y, w, h) de las caras de un cubo en su red UV: arriba, abajo, der., frente, izq., atrás."""
+    return {'top': (u + d, v, w, d), 'bottom': (u + d + w, v, w, d), 'right': (u, v + d, d, h),
+            'front': (u + d, v + d, w, h), 'left': (u + d + w, v + d, d, h), 'back': (u + 2 * d + w, v + d, w, h)}
+
+def deco_veins(img, r, fx, fy, fw, fh):
+    for _ in range(max(1, fw * fh // 18)):
+        x, y = fx + r.randrange(max(1, fw)), fy + r.randrange(max(1, fh))
+        for _ in range(r.randint(3, 8)):
+            if fx <= x < fx + fw and fy <= y < fy + fh: put(img, x, y, (60, 4, 30) if r.random() < 0.7 else (150, 20, 60))
+            x += r.choice((-1, 0, 1)); y += r.choice((-1, 0, 1, 1))
+
+def deco_plates(img, r, fx, fy, fw, fh):
+    for y in range(fy, fy + fh):
+        if (y - fy) % 3 == 0:
+            for x in range(fx, fx + fw): put(img, x, y, (150, 112, 140))
+        elif (y - fy) % 3 == 2:
+            for x in range(fx, fx + fw): put(img, x, y, (24, 10, 20))
+
+def deco_pustules(img, r, fx, fy, fw, fh, n=None):
+    for _ in range(n or max(1, fw * fh // 10)):
+        x, y = fx + r.randrange(max(1, fw)), fy + r.randrange(max(1, fh))
+        put(img, x, y, (240, 220, 80)); put(img, x + 1, y, (190, 150, 40)) if x + 1 < fx + fw else None
+
+def deco_teeth(img, r, fx, fy, fw, fh):
+    for x in range(fx, fx + fw):
+        if (x - fx) % 2 == 0: put(img, x, fy + fh - 1, (238, 232, 210)); put(img, x, fy, (238, 232, 210))
+        else: put(img, x, fy + fh - 1, (30, 2, 8))
+
+def deco_eyes(n):
+    def d(img, r, fx, fy, fw, fh):
+        for i in range(n):
+            ex = fx + (i + 1) * fw // (n + 1); ey = fy + max(0, fh // 3) + (i % 2)
+            put(img, ex, ey, (255, 210, 60)); put(img, ex - 1, ey, (255, 250, 190)); put(img, ex, ey + 1, (90, 0, 10))
+    return d
+
+def deco_face(img, r, fx, fy, fw, fh):
+    # cara desgarrada: media cara sin piel (músculo y hueso), ojos desparejos
+    for y in range(fy, fy + fh):
+        for x in range(fx + fw // 2, fx + fw):
+            if r.random() < 0.85: put(img, x, y, (150, 30, 46) if (x + y) % 3 else (110, 16, 30))
+    for y in range(fy + 1, fy + fh - 1):
+        put(img, fx + fw // 2, y, (220, 210, 180))
+    put(img, fx + fw // 4, fy + fh // 3, (255, 70, 40)); put(img, fx + fw // 4 + 1, fy + fh // 3, (255, 200, 180))
+    put(img, fx + 3 * fw // 4, fy + fh // 3, (240, 236, 220)); put(img, fx + 3 * fw // 4, fy + fh // 3 + 1, (20, 0, 4))
+    deco_teeth(img, r, fx + 1, fy + fh - 2, max(1, fw - 2), 2)
+
+def deco_ribs(img, r, fx, fy, fw, fh):
+    for y in range(fy, fy + fh, 2):
+        for x in range(fx, fx + fw): put(img, x, y, (226, 216, 190) if (x - fx) not in (0, fw - 1) else (180, 170, 140))
+        for x in range(fx, fx + fw): put(img, x, y + 1, (40, 6, 16)) if y + 1 < fy + fh else None
+
+def deco_tendons(img, r, fx, fy, fw, fh):
+    for x in range(fx, fx + fw, 2):
+        for y in range(fy, fy + fh): put(img, x, y, (190, 120, 110) if (y + x) % 3 else (120, 40, 50))
+
+def deco_holes(img, r, fx, fy, fw, fh):
+    # membrana rota: agujeros transparentes de bordes oscuros
+    for _ in range(max(2, fw * fh // 14)):
+        cx, cy, rad = fx + r.randrange(max(1, fw)), fy + r.randrange(max(1, fh)), r.choice((1, 1, 2))
+        for y in range(cy - rad - 1, cy + rad + 2):
+            for x in range(cx - rad - 1, cx + rad + 2):
+                if not (fx <= x < fx + fw and fy <= y < fy + fh): continue
+                dd = math.hypot(x - cx, y - cy)
+                if dd <= rad: put(img, x, y, (0, 0, 0, 0))
+                elif dd <= rad + 1: put(img, x, y, (50, 12, 20))
+    for x in range(fx, fx + fw, 3):
+        for y in range(fy, fy + fh): 
+            if img.getpixel((x, y))[3] != 0: put(img, x, y, (80, 26, 36))
+
+def deco_iris(img, r, fx, fy, fw, fh):
+    cx, cy = fx + fw / 2 - 0.5, fy + fh / 2 - 0.5
+    for y in range(fy, fy + fh):
+        for x in range(fx, fx + fw):
+            dd = math.hypot(x - cx, y - cy)
+            if dd < fw * 0.36: put(img, x, y, (230, 160, 30) if dd > fw * 0.18 else (255, 210, 80))
+            elif r.random() < 0.25: put(img, x, y, (200, 30, 40))
+
+DECOS = {'veins': (deco_veins, 'all'), 'plates': (deco_plates, 'all'), 'pustules': (deco_pustules, 'all'),
+         'pustule': (lambda img, r, *f: deco_pustules(img, r, *f, n=2), 'all'), 'teeth': (deco_teeth, 'front'),
+         'eyes4': (deco_eyes(4), 'front'), 'eyes2': (deco_eyes(2), 'front'), 'face': (deco_face, 'front'),
+         'ribs': (deco_ribs, 'bottom'), 'tendons': (deco_tendons, 'all'), 'membrane': (deco_veins, 'all'),
+         'holes': (deco_holes, 'topbottom'), 'iris': (deco_iris, 'front')}
+
+def paint_model(name):
+    size, cubes = modelos.layout(name)
+    img = Image.new('RGBA', size, (0, 0, 0, 0))
+    r = random.Random(name)
+    for i, (u, v, w, h, d, mat, deco) in enumerate(cubes):
+        W, H, D = math.ceil(w), math.ceil(h), math.ceil(d)
+        fill(img, u + D, v, W * 2, D, mat, i)
+        fill(img, u, v + D, 2 * (W + D), H, mat, i + 1)
+        shade(img, u + D, v, W, D, 1.18); shade(img, u + D + W, v, W, D, 0.62)
+        shade(img, u, v + D, D, H, 0.86); shade(img, u + D, v + D, W, H, 1.0)
+        shade(img, u + D + W, v + D, D, H, 0.86); shade(img, u + 2 * D + W, v + D, W, H, 0.74)
+        if deco in DECOS:
+            fn, where = DECOS[deco]
+            fs = faces(u, v, W, H, D)
+            keys = {'all': list(fs), 'front': ['front'], 'bottom': ['bottom'], 'topbottom': ['top', 'bottom']}[where]
+            for k in keys:
+                fx, fy, fw, fh = fs[k]
+                if fw > 0 and fh > 0: fn(img, r, fx, fy, fw, fh)
+    save(img, f'{R}/entity/{name}.png')
+
+for n in list(modelos.MODELS) + list(modelos.VARIANTS) + ['deformaciones']:
+    paint_model(n)
+print('modelos grotescos: texturas ok')
+
+# --- 0.8.0: piel infectada más cruda (músculo expuesto, hueso, racimos de ojos) y venas que laten ---
+ov = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+orng = random.Random(4242)
+def opix(x, y, c, a=255):
+    ov.putpixel((x % 64, y % 64), c + (a,))
+for _ in range(22):   # desgarros con músculo fibroso
+    cx, cy, rx, ry = orng.randrange(64), orng.randrange(64), orng.randint(3, 7), orng.randint(2, 5)
+    for y in range(cy - ry - 1, cy + ry + 2):
+        for x in range(cx - rx - 1, cx + rx + 2):
+            d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + orng.random() * 0.25
+            if d < 0.8:
+                fiber = (x + 2 * y) % 3
+                opix(x, y, (168, 36, 52) if fiber == 0 else ((128, 22, 38) if fiber == 1 else (196, 70, 80)))
+            elif d < 1.15:
+                opix(x, y, (64, 6, 18), 230)            # borde de piel desgarrada
+for _ in range(10):   # astillas de hueso
+    x, y = orng.randrange(64), orng.randrange(64)
+    for k in range(orng.randint(2, 4)):
+        opix(x + k, y, (226, 216, 186)); opix(x + k, y + 1, (170, 160, 130))
+for _ in range(7):    # racimos de ojos
+    x, y = orng.randrange(62), orng.randrange(62)
+    for (dx, dy) in ((0, 0), (2, 1), (1, 2)):
+        opix(x + dx, y + dy, (240, 232, 200)); opix(x + dx + 1, y + dy, (220, 150, 30)); opix(x + dx + 1, y + dy + 1, (20, 2, 6))
+for _ in range(26):   # pústulas
+    x, y = orng.randrange(64), orng.randrange(64)
+    opix(x, y, (240, 218, 72)); opix(x + 1, y, (200, 160, 40)); opix(x, y + 1, (150, 110, 30), 200)
+save(ov, f'{R}/entity/infeccion_overlay.png')
+
+vn = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+vrng = random.Random(777)
+for _ in range(16):   # red de venas ramificadas
+    x, y = vrng.randrange(64), vrng.randrange(64)
+    dx, dy = vrng.choice((-1, 1)), vrng.choice((-1, 0, 1))
+    for step in range(vrng.randint(10, 26)):
+        vn.putpixel((x % 64, y % 64), (210, 30, 70, 255) if step % 5 else (255, 90, 120, 255))
+        if vrng.random() < 0.12:   # rama
+            bx, by = x, y
+            for _ in range(vrng.randint(3, 7)):
+                bx += vrng.choice((-1, 0, 1)); by += vrng.choice((-1, 1))
+                vn.putpixel((bx % 64, by % 64), (170, 20, 60, 255))
+        x += dx if vrng.random() < 0.7 else 0
+        y += dy if vrng.random() < 0.6 else vrng.choice((-1, 1))
+save(vn, f'{R}/entity/infeccion_venas.png')
+print('piel infectada 0.8.0 ok')
+
+# --- Restos de carne (mancha en el suelo) ---
+def restos_deco(img):
+    r = random.Random('restos')
+    for y in range(16):
+        for x in range(16):
+            if r.random() < 0.18: put(img, x, y, (0, 0, 0, 0))
+    for _ in range(4):
+        x, y = r.randrange(14), r.randrange(15)
+        for k in range(3): put(img, x + k, y, (226, 216, 186))
+    for _ in range(5):
+        x, y = r.randrange(16), r.randrange(16); put(img, x, y, (240, 218, 72))
+block('restos', 'flesh', 81, restos_deco)
+print('restos ok')

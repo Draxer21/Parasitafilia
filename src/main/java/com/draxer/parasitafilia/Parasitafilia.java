@@ -94,6 +94,8 @@ public final class Parasitafilia {
     public static final DeferredItem<?> TENDONES_ITEM = ITEMS.registerSimpleBlockItem(TENDONES);
     public static final DeferredItem<?> OJO_ITEM = ITEMS.registerSimpleBlockItem(OJO);
     public static final DeferredItem<?> SACO_ITEM = ITEMS.registerSimpleBlockItem(SACO);
+    public static final DeferredBlock<Restos.Bloque> RESTOS = BLOCKS.registerBlock("restos", Restos.Bloque::new,
+        p -> p.mapColor(MapColor.COLOR_RED).strength(0.1f).sound(SoundType.SLIME_BLOCK).noOcclusion().randomTicks().replaceable().noLootTable());
     public static final DeferredBlock<Focos.Bloque> FOCO = BLOCKS.registerBlock("foco_colmena", Focos.Bloque::new,
         p -> p.mapColor(MapColor.COLOR_RED).strength(20f, 1200f).sound(SoundType.SCULK_CATALYST).lightLevel(s -> 9).requiresCorrectToolForDrops());
     public static final DeferredItem<?> FOCO_ITEM = ITEMS.registerSimpleBlockItem(FOCO);

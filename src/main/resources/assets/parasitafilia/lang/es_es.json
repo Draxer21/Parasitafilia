@@ -476,14 +476,5 @@
   "parasitafilia.weakness.foco": "Debilidad: si destruyes su núcleo con un pico de hierro o mejor, deja de crecer.",
   "item.parasitafilia.visor_colmena": "Visor de colmena",
   "parasitafilia.scanner.pulse": "Pulso: %s parásitos marcados durante 10 s",
-  "subtitles.parasitafilia.parasito.chirrido": "Parásito chirría",
-  "subtitles.parasitafilia.parasito.grunido": "Parásito gruñe",
-  "subtitles.parasitafilia.parasito.dolor": "Parásito herido",
-  "subtitles.parasitafilia.parasito.muerte": "Parásito muere",
-  "subtitles.parasitafilia.parasito.escupitajo": "Escupitajo de ácido",
-  "subtitles.parasitafilia.parasito.estallido": "Estallido de carne",
-  "subtitles.parasitafilia.colmena.latido": "Latido de la colmena",
-  "subtitles.parasitafilia.colmena.susurro": "Susurros de la colmena",
-  "subtitles.parasitafilia.colmena.ambiente": "Zumbido de la colmena",
-  "subtitles.parasitafilia.reina.rugido": "La Reina ruge"
+  "block.parasitafilia.restos": "Restos de carne"
 }

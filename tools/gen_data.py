@@ -857,3 +857,12 @@ for f, extra in (('es_cl', ES73), ('es_es', ES73), ('es_mx', ES73), ('en_us', EN
     path = f'{A}/lang/{f}.json'
     data = json.load(open(path, encoding='utf-8')); data.update(extra); w(path, data)
 print('0.7.3 datos ok')
+
+# ===================== 0.8.0: restos de carne =====================
+w(f'{A}/blockstates/restos.json', {'variants': {'': {'model': f'{M}:block/restos'}}})
+w(f'{A}/models/block/restos.json', {'parent': 'minecraft:block/carpet', 'render_type': 'minecraft:cutout', 'textures': {'wool': f'{M}:block/restos'}})
+w(f'{V}/tags/block/mineable/hoe.json', {'replace': False, 'values': HIVE_BLOCKS + [f'{M}:restos']})
+for f, nm in (('es_cl', 'Restos de carne'), ('es_es', 'Restos de carne'), ('es_mx', 'Restos de carne'), ('en_us', 'Flesh Remains')):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data['block.parasitafilia.restos'] = nm; w(path, data)
+print('0.8.0 datos ok')

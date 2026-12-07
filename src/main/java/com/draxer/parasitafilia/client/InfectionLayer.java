@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
  * Cubre el modelo original con tejido parasitario y le hace brotar crecimientos.
  */
 final class InfectionLayer<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
+    private static final Identifier VEINS = Parasitafilia.id("textures/entity/infeccion_venas.png");
     static final Identifier OVERLAY = Parasitafilia.id("textures/entity/infeccion_overlay.png");
 
     InfectionLayer(RenderLayerParent<S, M> parent) { super(parent); }
@@ -29,7 +30,20 @@ final class InfectionLayer<S extends LivingEntityRenderState, M extends EntityMo
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0);
         // En 26.2 la versión corta de submitModel recibe el color de CONTORNO, no el tinte: usar la completa (tinte, sprite, contorno)
         collector.submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(OVERLAY), light, overlay, 0xFFFFFFFF, null, state.outlineColor, null);
-        Growths.submit(pose, collector, light, overlay, state.boundingBoxWidth, state.boundingBoxHeight, state.scale, state.ageInTicks);
+        // Venas que laten: una segunda capa cuya opacidad sube y baja con el pulso
+        int pulse = (int) (90 + 150 * Math.max(0, Math.sin(state.ageInTicks * 0.25f)));
+        collector.submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(VEINS), light, overlay, (pulse << 24) | 0xFFFFFF, null, state.outlineColor, null);
+        String source = state.getRenderData(ClientSetup.SOURCE);
+        Integer evo = state.getRenderData(ClientSetup.EVO), seed = state.getRenderData(ClientSetup.SEED);
+        float[] look = state.getRenderData(ClientSetup.LOOK);
+        try {
+            getParentModel().setupAnim(state);
+            Deformaciones.submit(pose, collector, light, overlay, getParentModel(), source == null ? "" : source,
+                evo == null ? 0 : evo, seed == null ? 0 : seed, state.ageInTicks, look == null ? 0 : look[0], look == null ? 0 : look[1]);
+        } catch (Throwable t) {
+            InfectedRenderer.report("deformaciones", source, t);
+            Growths.submit(pose, collector, light, overlay, state.boundingBoxWidth, state.boundingBoxHeight, state.scale, state.ageInTicks);
+        }
     }
 
     /** Contagio visible en jugadores: el tejido se extiende por la piel según la etapa; los simbiontes, en violeta. */

@@ -30,6 +30,10 @@ final class AsimiladoRenderer extends ClientSetup.Renderer<Asimilado> {
         try {
             EntityRenderState inner = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(mob.renderDummy, partialTick);
             inner.setRenderData(ClientSetup.INFECTED, Boolean.TRUE);
+            inner.setRenderData(ClientSetup.SOURCE, "asimilado");
+            inner.setRenderData(ClientSetup.EVO, mob.evoStage());
+            inner.setRenderData(ClientSetup.SEED, mob.getId());
+            inner.setRenderData(ClientSetup.LOOK, ClientSetup.lookAt(mob, partialTick));
             inner.nameTag = state.nameTag;
             inner.nameTagAttachment = state.nameTagAttachment;
             inner.outlineColor = state.outlineColor;

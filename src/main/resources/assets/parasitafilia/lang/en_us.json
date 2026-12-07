@@ -476,14 +476,5 @@
   "parasitafilia.weakness.foco": "Weakness: break its core with an iron pickaxe or better and it stops growing.",
   "item.parasitafilia.visor_colmena": "Hive Visor",
   "parasitafilia.scanner.pulse": "Pulse: %s parasites marked for 10 s",
-  "subtitles.parasitafilia.parasito.chirrido": "Parásito chirría",
-  "subtitles.parasitafilia.parasito.grunido": "Parásito gruñe",
-  "subtitles.parasitafilia.parasito.dolor": "Parásito herido",
-  "subtitles.parasitafilia.parasito.muerte": "Parásito muere",
-  "subtitles.parasitafilia.parasito.escupitajo": "Escupitajo de ácido",
-  "subtitles.parasitafilia.parasito.estallido": "Estallido de carne",
-  "subtitles.parasitafilia.colmena.latido": "Latido de la colmena",
-  "subtitles.parasitafilia.colmena.susurro": "Susurros de la colmena",
-  "subtitles.parasitafilia.colmena.ambiente": "Zumbido de la colmena",
-  "subtitles.parasitafilia.reina.rugido": "La Reina ruge"
+  "block.parasitafilia.restos": "Flesh Remains"
 }

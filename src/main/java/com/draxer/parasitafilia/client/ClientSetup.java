@@ -24,23 +24,38 @@ import com.draxer.parasitafilia.InfectedRoster;
 public final class ClientSetup {
     /** Marca en el estado de render del doble vanilla de un infectado. */
     public static final ContextKey<Boolean> INFECTED = new ContextKey<>(Parasitafilia.id("infected"));
+    /** Datos para las deformaciones: especie de origen, etapa evolutiva, semilla del individuo y hacia dónde mira el jugador. */
+    public static final ContextKey<String> SOURCE = new ContextKey<>(Parasitafilia.id("source"));
+    public static final ContextKey<Integer> EVO = new ContextKey<>(Parasitafilia.id("evo"));
+    public static final ContextKey<Integer> SEED = new ContextKey<>(Parasitafilia.id("seed"));
+    public static final ContextKey<float[]> LOOK = new ContextKey<>(Parasitafilia.id("look"));
+
+    /** Ángulos (relativos al cuerpo) hacia el jugador local: {yaw, pitch}. */
+    static float[] lookAt(net.minecraft.world.entity.LivingEntity mob, float partialTick) {
+        var viewer = net.minecraft.client.Minecraft.getInstance().player;
+        if (viewer == null) return new float[]{0, 0};
+        var eye = viewer.getEyePosition(partialTick);
+        double dx = eye.x - mob.getX(), dz = eye.z - mob.getZ(), dy = eye.y - mob.getY(0.8);
+        float yaw = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90f;
+        return new float[]{net.minecraft.util.Mth.wrapDegrees(yaw - mob.yBodyRot), (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)))};
+    }
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        bind(event, ParasiteEntities.RASTRERO.get(), "rastrero", Meshes.rastrero(), Models.Rastrero::new, 1.0f, 0.4f);
+        bind(event, ParasiteEntities.RASTRERO.get(), "rastrero", MeshesG.rastrero(), Models.Rastrero::new, 1.0f, 0.4f);
         event.registerEntityRenderer(ParasiteEntities.ASIMILADO_HUMANO.get(),
             ctx -> new AsimiladoRenderer(ctx, Parasitafilia.id("textures/entity/asimilado_humano.png")));
         bind(event, ParasiteEntities.ASIMILADO_BESTIA.get(), "asimilado_bestia", Meshes.asimiladoBestia(), Models.AsimiladoBestia::new, 1.0f, 0.6f);
-        bind(event, ParasiteEntities.ESCUPIDOR.get(), "escupidor", Meshes.escupidor(), Models.Escupidor::new, 1.0f, 0.6f);
-        bind(event, ParasiteEntities.BRUTO.get(), "bruto", Meshes.bruto(), Models.Bruto::new, 1.5f, 1.1f);
-        bind(event, ParasiteEntities.NODO.get(), "nodo", Meshes.nodo(), Models.Nodo::new, 1.0f, 1.0f);
-        bind(event, ParasiteEntities.ALADO.get(), "alado", Meshes.alado(), Models.Alado::new, 1.0f, 0.5f);
+        bind(event, ParasiteEntities.ESCUPIDOR.get(), "escupidor", MeshesG.escupidor(), Models.Escupidor::new, 1.0f, 0.6f);
+        bind(event, ParasiteEntities.BRUTO.get(), "bruto", MeshesG.bruto(), Models.Bruto::new, 1.5f, 1.1f);
+        bind(event, ParasiteEntities.NODO.get(), "nodo", MeshesG.nodo(), Models.Nodo::new, 1.0f, 1.0f);
+        bind(event, ParasiteEntities.ALADO.get(), "alado", MeshesG.alado(), Models.Alado::new, 1.0f, 0.5f);
         bind(event, ParasiteEntities.EMBOSCADOR.get(), "emboscador", Meshes.emboscador(), Models.Emboscador::new, 1.0f, 0.6f);
         bind(event, ParasiteEntities.EXCAVADOR.get(), "excavador", Meshes.asimiladoBestia(), Models.AsimiladoBestia::new, 1.1f, 0.6f);
-        bind(event, ParasiteEntities.CARRONERO.get(), "carronero", Meshes.escupidor(), Models.Escupidor::new, 1.0f, 0.7f);
-        bind(event, ParasiteEntities.RECOLECTOR.get(), "recolector", Meshes.rastrero(), Models.Rastrero::new, 1.15f, 0.4f);
+        bind(event, ParasiteEntities.CARRONERO.get(), "carronero", MeshesG.escupidor(), Models.Escupidor::new, 1.0f, 0.7f);
+        bind(event, ParasiteEntities.RECOLECTOR.get(), "recolector", MeshesG.rastrero(), Models.Rastrero::new, 1.15f, 0.4f);
         bind(event, ParasiteEntities.FUSIONADO.get(), "fusionado", Meshes.fusionado(), Models.Fusionado::new, 1.3f, 1.2f);
-        bind(event, ParasiteEntities.REINA.get(), "reina", Meshes.reina(), Models.Reina::new, 1.6f, 2.0f);
+        bind(event, ParasiteEntities.REINA.get(), "reina", MeshesG.reina(), Models.Reina::new, 1.6f, 2.0f);
         bind(event, ParasiteEntities.CAPULLO.get(), "capullo_fusion", Meshes.capullo(), Models.Capullo::new, 1.0f, 0.8f);
         bind(event, ParasiteEntities.LEVIATAN.get(), "leviatan", Meshes.leviatan(), Models.Leviatan::new, 1.6f, 2.0f);
         bind(event, ParasiteEntities.CORAZON.get(), "corazon_colmena", Meshes.corazon(), Models.Corazon::new, 1.6f, 3.0f);
@@ -103,6 +118,15 @@ public final class ClientSetup {
             int visor = visorOutline(mob);
             if (visor != 0) state.outlineColor = visor;
             state.aggressive = mob.isAggressive();
+            state.twitchSeed = mob.getId();
+            var viewer = net.minecraft.client.Minecraft.getInstance().player;
+            if (viewer != null) {
+                var eye = viewer.getEyePosition(partialTick);
+                double dx = eye.x - mob.getX(), dz = eye.z - mob.getZ(), dy = eye.y - mob.getY(0.8);
+                float yaw = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90f;
+                state.lookYaw = net.minecraft.util.Mth.wrapDegrees(yaw - mob.yBodyRot);
+                state.lookPitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+            }
             state.attack = mob.getAttackAnim(partialTick);
             state.seed = mob.getUUID().getLeastSignificantBits();
             state.scale *= modelScale;

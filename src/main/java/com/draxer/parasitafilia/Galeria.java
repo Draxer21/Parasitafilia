@@ -53,11 +53,27 @@ public final class Galeria {
         for (var h : List.of(ParasiteEntities.REINA, ParasiteEntities.GUSANO, ParasiteEntities.LEVIATAN, ParasiteEntities.CORAZON)) bosses.add(h.get());
         int len = normal.size() * SPACING;
         row(level, normal, x0, z0, SPACING, len);
-        row(level, bosses, x0, z0 + 40, BOSS_SPACING, bosses.size() * BOSS_SPACING);
+        row(level, bosses, x0, z0 + 60, BOSS_SPACING, bosses.size() * BOSS_SPACING);
         for (int s = 0; s * PER_STATION < normal.size(); s++)
             STATIONS.add(new double[]{x0 + s * PER_STATION * SPACING + (PER_STATION - 1) * SPACING / 2.0, Y + 2.5, z0 - 9, 0, 12, 0});
         for (int s = 0; s < bosses.size(); s++)
-            STATIONS.add(new double[]{x0 + s * BOSS_SPACING, Y + 7, z0 + 40 - 20, 0, 12, 0});
+            STATIONS.add(new double[]{x0 + s * BOSS_SPACING, Y + 7, z0 + 60 - 20, 0, 12, 0});
+        // Etapas evolutivas: las mismas especies en forma adaptada y pura
+        int ze = z0 + 18;
+        List<EntityType<?>> evoTypes = new ArrayList<>();
+        for (String id : new String[]{"zombie", "villager", "skeleton", "cow", "spider", "chicken", "creeper", "wolf"}) {
+            var h = ParasiteEntities.INFECTED.get(id);
+            if (h != null) evoTypes.add(h.get());
+        }
+        row(level, evoTypes, x0, ze, SPACING + 1, evoTypes.size() * (SPACING + 1));
+        row(level, evoTypes, x0, ze + 8, SPACING + 1, evoTypes.size() * (SPACING + 1));
+        for (var e : level.getEntitiesOfClass(Parasite.class, new net.minecraft.world.phys.AABB(x0 - 2, Y - 1, ze - 2, x0 + 40, Y + 4, ze + 10)))
+            for (int k = 0; k < (e.getZ() > ze + 4 ? 2 : 1); k++) e.evolve();
+        STATIONS.add(new double[]{x0 + 6, Y + 3.5, ze - 8, 0, 18, 0});
+        STATIONS.add(new double[]{x0 + 22, Y + 3.5, ze - 8, 0, 18, 0});
+        // Muerte con restos: se matan tres infectados frente a la cámara
+        STATIONS.add(new double[]{x0 + 7.5, Y + 2.5, z0 - 7, 0, 25, 4});
+        STATIONS.add(new double[]{x0 + 7.5, Y + 2.5, z0 - 7, 0, 25, 0});
         // Set de quitina en soportes de armadura, y el visor de colmena
         int za = z0 - 40;
         for (BlockPos p : BlockPos.betweenClosed(x0 - 4, Y - 1, za - 6, x0 + 12, Y - 1, za + 4)) level.setBlock(p, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 2);
@@ -117,10 +133,21 @@ public final class Galeria {
     public static void tick(ServerTickEvent.Post event) {
         if (ticks < 0 || viewer == null || viewer.isRemoved()) return;
         ticks++;
+        // La galería se queda quieta aunque los infectados evolucionen (evolucionar libera su IA)
+        if (ticks % 10 == 0 && viewer.level() instanceof ServerLevel sl)
+            for (var e : sl.getEntitiesOfClass(Mob.class, viewer.getBoundingBox().inflate(120), m -> m.isInvulnerable())) e.setNoAi(true);
         if (ticks >= 100 && (ticks - 100) % 80 == 0 && ticks > 0 && station < STATIONS.size()) {
             double[] s = STATIONS.get(station++);
             if (s[5] == 2) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Parasitafilia.ESPADA_QUITINA.get()));
             if (s[5] == 3) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Parasitafilia.HACHA_QUITINA.get()));
+            if (s[5] == 4) {
+                var victims = viewer.level().getEntitiesOfClass(Parasite.class, new net.minecraft.world.phys.AABB(s[0] - 6, Y - 1, s[2] + 5, s[0] + 6, Y + 5, s[2] + 12));
+                for (int k = 0; k < Math.min(3, victims.size()); k++) {
+                    var v = victims.get(k);
+                    v.setInvulnerable(false);
+                    v.hurtServer((ServerLevel) v.level(), v.damageSources().genericKill(), Float.MAX_VALUE);
+                }
+            }
             if (s[5] == 1) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(Parasitafilia.VISOR.get()));
             viewer.getAbilities().flying = true;
             viewer.onUpdateAbilities();
