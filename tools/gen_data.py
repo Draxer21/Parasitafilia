@@ -913,3 +913,21 @@ for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
     data['parasitafilia.creeper.devour_trait'] = '%s devoured %s and grew its %s' if en else '%s devoró a %s y le salieron %s'
     w(path, data)
 print('0.8.6 datos ok')
+
+# ===================== 0.8.7 =====================
+L87 = {
+    'es': {'parasitafilia.end.cross': 'Un enderman infectado se desvaneció hacia el End... y se llevó la colmena con él.',
+           'parasitafilia.end.dragon': 'Dragón Infectado',
+           'parasitafilia.end.enraged': 'La colmena despierta dentro del dragón.',
+           'parasitafilia.end.dead': 'El Dragón Infectado cae, pero la carne sigue cubriendo la isla.',
+           'parasitafilia.diary.end': 'Un enderman infectado cruzó al End desde cerca de %s, %s. El dragón ya no es el mismo.'},
+    'en': {'parasitafilia.end.cross': 'An infected enderman faded toward the End... and took the hive with it.',
+           'parasitafilia.end.dragon': 'Infected Dragon',
+           'parasitafilia.end.enraged': 'The hive awakens inside the dragon.',
+           'parasitafilia.end.dead': 'The Infected Dragon falls, but the flesh still covers the island.',
+           'parasitafilia.diary.end': 'An infected enderman crossed into the End from near %s, %s. The dragon is not the same anymore.'},
+}
+for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data.update(L87['en' if f == 'en_us' else 'es']); w(path, data)
+print('0.8.7 datos ok')

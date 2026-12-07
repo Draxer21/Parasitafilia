@@ -40,6 +40,7 @@ public final class Mundo {
         if (ticks % 1200 == 0) for (ServerLevel level : server.getAllLevels()) Red.sampleTrends(level);
         if (ticks % 20 == 0) Focos.tick(server.overworld(), ticks);
         if (ticks % 5 == 0) for (ServerLevel level : server.getAllLevels()) Cicatrices.tick(level);
+        EndInfeccion.tick(server, ticks);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (ticks % 20 == 0 && player.level() instanceof ServerLevel l)
                 Red.tickPlayer(l, player, Clima.bloodMoon(l), Clima.acidRainAt(l, player));
@@ -71,6 +72,16 @@ public final class Mundo {
         if (effect == null || effect.getAmplifier() < 1) return;
         for (var other : level.getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(2), o -> o != player && !o.isCreative()))
             if (level.getRandom().nextInt(6) == 0) Parasitafilia.infect(other, player, 400, 0);
+    }
+
+    @SubscribeEvent
+    public static void dragonHit(LivingIncomingDamageEvent event) {
+        EndInfeccion.onDragonHit(event.getEntity(), event.getSource());
+    }
+
+    @SubscribeEvent
+    public static void dragonDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity().level() instanceof ServerLevel level) EndInfeccion.onDragonDeath(level, event.getEntity());
     }
 
     @SubscribeEvent

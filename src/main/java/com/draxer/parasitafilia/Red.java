@@ -32,12 +32,21 @@ public final class Red {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Si la colmena llegó al End (el dragón se dibuja infectado). */
+    public record Dragon(boolean infected) implements CustomPacketPayload {
+        public static final Type<Dragon> TYPE = new Type<>(Parasitafilia.id("dragon"));
+        public static final StreamCodec<ByteBuf, Dragon> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Dragon::infected, Dragon::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+    private static final Map<UUID, Boolean> LAST_DRAGON = new HashMap<>();
+
     static void register(IEventBus bus) { bus.addListener(Red::payloads); }
 
     private static void payloads(RegisterPayloadHandlersEvent event) {
         var reg = event.registrar("1").optional();
         reg.playToClient(Estado.TYPE, Estado.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.apply(p)));
         reg.playToClient(Contagio.TYPE, Contagio.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.STAGES.put(p.entityId(), p.stage())));
+        reg.playToClient(Dragon.TYPE, Dragon.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.dragonInfected = p.infected()));
     }
 
     // ---- Lado servidor ----
@@ -64,6 +73,9 @@ public final class Red {
             trend = TREND.getOrDefault(root, 0);
         }
         PacketDistributor.sendToPlayer(player, new Estado(phase, trend, size, bloodMoon, acidRain));
+        boolean dragon = EndInfeccion.infected(level.getServer());
+        Boolean lastDragon = LAST_DRAGON.put(player.getUUID(), dragon);
+        if (lastDragon == null || lastDragon != dragon || level.getGameTime() % 200 < 20) PacketDistributor.sendToPlayer(player, new Dragon(dragon));
         // Aviso al cambiar de zona
         long[] last = LAST_ZONE.get(player.getUUID());
         long dim = level.dimension().identifier().hashCode();

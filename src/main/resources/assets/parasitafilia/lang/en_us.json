@@ -495,5 +495,10 @@
   "parasitafilia.trait.8": "membrane wings",
   "parasitafilia.trait.9": "iron plates",
   "parasitafilia.creeper.devour": "%s devoured %s",
-  "parasitafilia.creeper.devour_trait": "%s devoured %s and grew its %s"
+  "parasitafilia.creeper.devour_trait": "%s devoured %s and grew its %s",
+  "parasitafilia.end.cross": "An infected enderman faded toward the End... and took the hive with it.",
+  "parasitafilia.end.dragon": "Infected Dragon",
+  "parasitafilia.end.enraged": "The hive awakens inside the dragon.",
+  "parasitafilia.end.dead": "The Infected Dragon falls, but the flesh still covers the island.",
+  "parasitafilia.diary.end": "An infected enderman crossed into the End from near %s, %s. The dragon is not the same anymore."
 }

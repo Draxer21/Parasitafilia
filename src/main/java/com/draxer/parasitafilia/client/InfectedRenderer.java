@@ -90,6 +90,9 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
     }
 
     private static <S extends EntityRenderState> void submitInner(S inner, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(inner).submit(inner, pose, collector, camera);
+        boolean dragon = inner.entityType == net.minecraft.world.entity.EntityType.ENDER_DRAGON;
+        if (dragon) DragonInfectadoRenderer.force = true;
+        try { Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(inner).submit(inner, pose, collector, camera); }
+        finally { if (dragon) DragonInfectadoRenderer.force = false; }
     }
 }

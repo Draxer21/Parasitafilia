@@ -1091,3 +1091,47 @@ entity('reforma', (128, 128), [
     (0, 0, 18, 18, 18, 'flesh', eyes(9, (120, 255, 90))), (0, 36, 20, 20, 20, 'flesh'), (80, 0, 2, 16, 2, 'bone'), (88, 0, 3, 3, 8, 'flesh'),
 ])
 print('reforma ok')
+
+# ===================== 0.8.7 =====================
+# Dragón Infectado: capas que se dibujan encima de la piel vanilla (no copiamos la textura de Mojang:
+# son manchas, venas y pústulas propias repartidas por toda la hoja de 256x256 del dragón)
+def dragon_layers():
+    import random as _r
+    rnd = _r.Random(8787)
+    W = H = 256
+    skin = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    px = skin.load()
+    # manchas de biomasa
+    for _ in range(170):
+        cx, cy, r = rnd.randrange(W), rnd.randrange(H), rnd.randint(3, 11)
+        for y in range(cy - r, cy + r + 1):
+            for x in range(cx - r, cx + r + 1):
+                if 0 <= x < W and 0 <= y < H:
+                    d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 / r
+                    if d < 1 - rnd.random() * 0.25:
+                        shade = rnd.randint(0, 40)
+                        px[x, y] = (90 + shade, 8 + shade // 3, 18 + shade // 3, 235 if d < 0.7 else 170)
+    # pústulas amarillentas
+    for _ in range(260):
+        x, y = rnd.randrange(W - 2), rnd.randrange(H - 2)
+        px[x, y] = (214, 190, 70, 255); px[x + 1, y] = (170, 150, 50, 255); px[x, y + 1] = (150, 120, 40, 255)
+    # ojos sueltos
+    for _ in range(40):
+        x, y = rnd.randrange(1, W - 3), rnd.randrange(1, H - 3)
+        for dx in range(3):
+            for dy in range(2): px[x + dx, y + dy] = (230, 220, 200, 255)
+        px[x + 1, y] = (200, 20, 20, 255); px[x + 1, y + 1] = (20, 0, 0, 255)
+    save(skin, f'{R}/entity/dragon_infectado.png')
+    veins = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    pv = veins.load()
+    for _ in range(90):
+        x, y = rnd.uniform(0, W), rnd.uniform(0, H)
+        ang = rnd.uniform(0, 6.283)
+        import math as _m
+        for step in range(rnd.randint(15, 45)):
+            ang += rnd.uniform(-0.5, 0.5)
+            x += _m.cos(ang); y += _m.sin(ang)
+            if 0 <= x < W and 0 <= y < H: pv[int(x), int(y)] = (255, 40, 40, 255)
+    save(veins, f'{R}/entity/dragon_infectado_venas.png')
+dragon_layers()
+print('dragon ok')

@@ -495,5 +495,10 @@
   "parasitafilia.trait.8": "alas de membrana",
   "parasitafilia.trait.9": "placas de hierro",
   "parasitafilia.creeper.devour": "%s devoró a %s",
-  "parasitafilia.creeper.devour_trait": "%s devoró a %s y le salieron %s"
+  "parasitafilia.creeper.devour_trait": "%s devoró a %s y le salieron %s",
+  "parasitafilia.end.cross": "Un enderman infectado se desvaneció hacia el End... y se llevó la colmena con él.",
+  "parasitafilia.end.dragon": "Dragón Infectado",
+  "parasitafilia.end.enraged": "La colmena despierta dentro del dragón.",
+  "parasitafilia.end.dead": "El Dragón Infectado cae, pero la carne sigue cubriendo la isla.",
+  "parasitafilia.diary.end": "Un enderman infectado cruzó al End desde cerca de %s, %s. El dragón ya no es el mismo."
 }

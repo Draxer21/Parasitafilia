@@ -57,6 +57,19 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.8.7: la colmena llega al End
+- **El enderman infectado se va al End en cuanto puede:** unos 20 segundos después de infectarse se desvanece en partículas de portal y lleva la colmena al End. Todos los jugadores reciben un aviso (y queda en el diario). Los endermen infectados que crucen después también se van, y aparecen en la isla cuando alguien llega.
+- **Desde ese momento el Dragón del End está infectado** (también los que se invoquen de nuevo):
+  - Su barra de jefe se vuelve roja con el nombre "Dragón Infectado", oscurece el cielo y trae niebla.
+  - Su piel se cubre de biomasa, pústulas, ojos sueltos y venas rojas que laten (también se aplica al jefe Dragón del End infectado que ya existía).
+  - Tiene 2,5 veces más vida, +8 de armadura y se regenera poco a poco.
+  - Contagia todo lo que golpea.
+  - Deja caer lluvias de esporas (nubes de Contagio) sobre el jugador y escupe ráfagas de ácido.
+  - Suelta Rastreros y endermites infectadas cerca del jugador.
+  - **Fase de furia** bajo el 40 % de vida: llama a cuatro endermen infectados, se cura más y ataca el doble de seguido.
+  - Al morir suelta 16 núcleos evolutivos. La pelea termina como siempre (portal, huevo, portales de enlace).
+- **La isla central se infecta:** mientras haya jugadores en el End, la piedra del End de la superficie (110 bloques alrededor del centro) se va volviendo biomasa. No toca obsidiana, bedrock ni portales. Los cristales del End sueltan Rastreros cada tanto, y la isla cuenta como zona infectada (el creeper se reforma allí).
+
 ## Novedades 0.8.6: el creeper devora a los suyos y toma sus rasgos
 - Desde la Abominación (etapa 1), el creeper **caza a otros infectados y asimilados** a 24 bloques. Si hay un jugador al que atacar, lo prefiere; si no, va por ellos.
 - Los ensarta con las patas-lanza o los muerde con la boca-flor. Si mueren, **se los come**: suma masa (su poder sube al momento, como con la biomasa), se cura y le sale el rasgo de lo que devoró.

@@ -63,6 +63,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ParasiteEntities.GUSANO.get(), GusanoRenderer::new);
         event.registerEntityRenderer(ParasiteEntities.INFECTADO_EXTERNO.get(), ctx -> new InfectedRenderer(ctx, 0.5f));
         event.registerEntityRenderer(ParasiteEntities.ACIDO.get(), ThrownItemRenderer::new);
+        DragonInfectadoRenderer.register(event);
         event.registerEntityRenderer(ParasiteEntities.BOMBA.get(), ThrownItemRenderer::new);
         ParasiteEntities.INFECTED.forEach((id, holder) -> {
             if (id.equals("creeper")) {

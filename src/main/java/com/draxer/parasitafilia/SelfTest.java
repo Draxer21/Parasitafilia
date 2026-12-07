@@ -265,6 +265,28 @@ public final class SelfTest {
                         }
                     }
                 } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en reforma", t); }
+                // El End: un enderman infectado cruza, la isla se cubre y el dragón se infecta
+                try {
+                    var srv = level.getServer();
+                    boolean before = EndInfeccion.infected(srv);
+                    var en = ParasiteEntities.INFECTED.get("enderman").get().spawn(level, rp.offset(12, 0, 12), EntitySpawnReason.COMMAND);
+                    if (en != null) EndInfeccion.cross(level, en);
+                    var end = srv.getLevel(net.minecraft.world.level.Level.END);
+                    for (int cx = -4; cx <= 4; cx++) for (int cz = -4; cz <= 4; cz++) end.getChunk(cx, cz);
+                    int conv = EndInfeccion.spreadIsland(end, 4000);
+                    var dragon = net.minecraft.world.entity.EntityType.ENDER_DRAGON.create(end, EntitySpawnReason.COMMAND);
+                    float hp0 = -1;
+                    if (dragon != null) {
+                        dragon.snapTo(0, 100, 0, 0, 0);
+                        end.addFreshEntity(dragon);
+                        hp0 = dragon.getMaxHealth();
+                        EndInfeccion.infectDragon(end, dragon);
+                    }
+                    LOG.info("[Parasitafilia selftest] end: infectado antes {} despues {} (cruzaron {}), bloques de la isla convertidos {}, dragon vida {} -> {} infectado {} nombre '{}'",
+                        before, EndInfeccion.infected(srv), EndInfeccion.get(srv).arrived(), conv, hp0,
+                        dragon == null ? -1 : dragon.getMaxHealth(), dragon != null && EndInfeccion.isInfectedDragon(dragon),
+                        dragon == null ? "" : dragon.getName().getString());
+                } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en el End", t); }
                 var marea = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(Focos.waterTier(4));
                 LOG.info("[Parasitafilia selftest] biomas de marea cargados: {}; tono a 0/60/150 bloques al día 8: {}/{}/{}", marea.isPresent(),
                     Focos.tierAt(0, 8 * 24000), Focos.tierAt(60, 8 * 24000), Focos.tierAt(150, 8 * 24000));

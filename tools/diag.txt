@@ -2,3 +2,6 @@ SubmitNodeCollector|submitModel
 OrderedSubmitNodeCollector|submitModel
 RenderLayer|renderColoredCutoutModel|coloredCutout
 Options|hide|public boolean
+EntityRenderers|Map|register
+EnderDragonRenderer|public|submit
+EndDragonFight|Boss|Dragon

@@ -423,6 +423,12 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         if (!(level() instanceof ServerLevel server)) return;
         if (isFusing() || birthTicks() > 0) return;
         LivingEntity target = getTarget();
+        // El enderman infectado se lleva la colmena al End en cuanto puede
+        if (sourceId().equals("enderman") && !isNoAi() && tickCount % 20 == 0) {
+            if (server.dimension().equals(Level.END)) EndInfeccion.fromWithin(server, this);
+            else if (tickCount > 400 && !EndInfeccion.infected(server.getServer())) { EndInfeccion.cross(server, this); return; }
+            else if (tickCount > 400 && random.nextInt(30) == 0) { EndInfeccion.cross(server, this); return; }
+        }
         if (sourceId().equals("creeper")) {
             LivingEntity spearAt = target;
             if (creeperTier() > 0 && !isNoAi()) {

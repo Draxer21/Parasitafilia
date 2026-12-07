@@ -350,6 +350,8 @@ public final class Focos extends SavedData {
     /** ¿Hay infección aquí? Zona en fase 1+, bioma infectado o teñido, dimensión colmena, o a menos de 96 bloques de un foco. */
     public static boolean infectedHere(ServerLevel level, BlockPos pos) {
         if (level.dimension().equals(Colmena.DIMENSION)) return true;
+        if (level.dimension().equals(net.minecraft.world.level.Level.END) && EndInfeccion.infected(level.getServer())
+            && (long) pos.getX() * pos.getX() + (long) pos.getZ() * pos.getZ() < (long) EndInfeccion.RADIUS * EndInfeccion.RADIUS) return true;
         if (Evolution.phaseAt(level, pos) >= 1) return true;
         var b = level.getBiome(pos);
         if (b.is(Clima.BIOMA_INFECTADO) || isWaterTier(b)) return true;

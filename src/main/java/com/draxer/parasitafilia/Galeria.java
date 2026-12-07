@@ -32,6 +32,7 @@ public final class Galeria {
         if (!SelfTest.enabled() || !(event.getEntity() instanceof ServerPlayer p)) return;
         if (STATIONS.isEmpty()) build(p.level().getServer().overworld());
         viewer = p;
+        p.getAbilities().invulnerable = true;   // el Dragón Infectado no debe matar a la cámara
         // Sin presentaciones de jefe en las capturas
         var seen = p.getPersistentData().getCompoundOrEmpty("pf_jefes_vistos");
         for (String id : new String[]{"reina", "gusano", "leviatan", "corazon_colmena", "infectado_wither", "infectado_ender_dragon", "bruto"}) seen.putBoolean(id, true);
@@ -46,6 +47,7 @@ public final class Galeria {
                 "gamerule advance_weather false", "gamerule doWeatherCycle false", "gamerule spawn_mobs false", "gamerule doMobSpawning false"})
             try { server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd); } catch (Throwable ignored) {}
         BlockPos spawn = level.getRespawnData().pos();
+        EndInfeccion.force(server);   // para ver al Dragón Infectado y la isla del End
         // Lejos de la zona de pruebas para que no se vean las barras de jefe de los infectados del suelo
         int x0 = spawn.getX() + 300, z0 = spawn.getZ() + 300;
         // Retratos: cada uno en su sitio, con la cámara cerca. {tipo, etapa evolutiva, distancia de cámara}
@@ -57,7 +59,7 @@ public final class Galeria {
             {inf("villager"), 2, 2.8}, {inf("skeleton"), 2, 2.8}, {inf("creeper"), 0, 12.0, 0.6}, {inf("creeper"), 2, 8.0, 0.85},
             {ParasiteEntities.REFORMA.get(), 0, 4.4}, {inf("creeper"), 0, 17.0, 0.6, 1}, {inf("creeper"), 0, 17.0, 0.6, 2},
             {inf("creeper"), 0, 13.0, 0.75, 2, 0b0000011111}, {inf("creeper"), 0, 13.0, 0.75, 2, 0b1111100000},
-            {inf("cow"), 2, 3.2}, {inf("spider"), 2, 3.2}, {inf("chicken"), 2, 2.2},
+            {EntityType.ENDER_DRAGON, 0, 30.0}, {inf("cow"), 2, 3.2}, {inf("spider"), 2, 3.2}, {inf("chicken"), 2, 2.2},
             {inf("wolf"), 2, 2.8}, {inf("zombie"), 0, 2.8}, {inf("zombie"), 1, 2.8}, {inf("zombie"), 2, 2.8},
         };
         int zp = z0;
@@ -83,6 +85,7 @@ public final class Galeria {
                 im.setYRot(320); im.setYHeadRot(320); im.yBodyRot = 320;
             }
             if (e instanceof Reforma r) r.showcase(6);
+            if (type == EntityType.ENDER_DRAGON && e instanceof Mob m) { m.setYRot(0); m.setYHeadRot(0); m.yBodyRot = 0; }
             if (e instanceof Mob m && (int) portraits[i][1] == 2 && type == inf("creeper")) m.setAggressive(true);
             if (e instanceof InfectedMob im && type == inf("creeper")) im.showSpearPose((int) portraits[i][1] == 0);
             double dist = (double) portraits[i][2] * 0.75;
@@ -101,6 +104,10 @@ public final class Galeria {
         STATIONS.add(new double[]{x0 + 6, Y + 2.5, zd - 7, 0, 25, 0});
         // Con el visor de colmena puesto, frente a los retratos de los asimilados
         STATIONS.add(new double[]{x0 + 7 * 14 + 0.5, Y + 2.5, zp - 9, 0, 12, 1});
+        // El End infectado: la isla central cubriéndose de biomasa y el dragón
+        STATIONS.add(new double[]{0.5, 100, 80.5, 180, 22, 5});
+        STATIONS.add(new double[]{0.5, 100, 80.5, 180, 22, 0});
+        STATIONS.add(new double[]{60.5, 92, 60.5, 135, 15, 0});
         if (!STATIONS.isEmpty()) STATIONS.add(0, STATIONS.get(0).clone());   // la primera captura suele salir cargando el terreno
         LOG.info("[Parasitafilia galeria] {} estaciones", STATIONS.size());
     }
@@ -172,7 +179,8 @@ public final class Galeria {
             if (s[5] == 1) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(Parasitafilia.VISOR.get()));
             viewer.getAbilities().flying = true;
             viewer.onUpdateAbilities();
-            viewer.teleportTo(viewer.level(), s[0], s[1], s[2], java.util.Set.of(), (float) s[3], (float) s[4], true);
+            var dest = s[5] == 5 ? viewer.level().getServer().getLevel(net.minecraft.world.level.Level.END) : (ServerLevel) viewer.level();
+            viewer.teleportTo(dest, s[0], s[1], s[2], java.util.Set.of(), (float) s[3], (float) s[4], true);
             LOG.info("[Parasitafilia galeria] estación {}", station);
         }
     }
