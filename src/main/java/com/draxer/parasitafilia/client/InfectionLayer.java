@@ -27,7 +27,8 @@ final class InfectionLayer<S extends LivingEntityRenderState, M extends EntityMo
             return;
         }
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0);
-        collector.submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(OVERLAY), light, overlay, 0xFFFFFFFF, null);
+        // En 26.2 la versión corta de submitModel recibe el color de CONTORNO, no el tinte: usar la completa (tinte, sprite, contorno)
+        collector.submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(OVERLAY), light, overlay, 0xFFFFFFFF, null, state.outlineColor, null);
         Growths.submit(pose, collector, light, overlay, state.boundingBoxWidth, state.boundingBoxHeight, state.scale, state.ageInTicks);
     }
 
@@ -38,7 +39,7 @@ final class InfectionLayer<S extends LivingEntityRenderState, M extends EntityMo
         if (stage == null || stage <= 0) return;
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0);
         int color = stage == 9 ? 0xB09040C0 : ((Math.min(255, 50 + stage * 40)) << 24) | 0xFFFFFF;
-        collector.submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(OVERLAY), light, overlay, color, null);
+        collector.submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(OVERLAY), light, overlay, color, null, state.outlineColor, null);
         if (stage >= 4 && stage != 9)
             Growths.submit(pose, collector, light, overlay, state.boundingBoxWidth, state.boundingBoxHeight, state.scale * 0.5f, state.ageInTicks);
     }

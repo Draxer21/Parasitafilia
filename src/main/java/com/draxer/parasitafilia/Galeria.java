@@ -87,7 +87,7 @@ public final class Galeria {
     public static void tick(ServerTickEvent.Post event) {
         if (ticks < 0 || viewer == null || viewer.isRemoved()) return;
         ticks++;
-        if (ticks >= 100 && (ticks - 100) % 80 == 0 && station < STATIONS.size()) {
+        if (ticks >= 100 && (ticks - 100) % 80 == 0 && ticks > 0 && station < STATIONS.size()) {
             double[] s = STATIONS.get(station++);
             viewer.getAbilities().flying = true;
             viewer.onUpdateAbilities();
