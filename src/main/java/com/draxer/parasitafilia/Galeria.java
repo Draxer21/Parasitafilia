@@ -32,6 +32,10 @@ public final class Galeria {
         if (!SelfTest.enabled() || !(event.getEntity() instanceof ServerPlayer p)) return;
         if (STATIONS.isEmpty()) build(p.level().getServer().overworld());
         viewer = p;
+        // Sin presentaciones de jefe en las capturas
+        var seen = p.getPersistentData().getCompoundOrEmpty("pf_jefes_vistos");
+        for (String id : new String[]{"reina", "gusano", "leviatan", "corazon_colmena", "infectado_wither", "infectado_ender_dragon", "bruto"}) seen.putBoolean(id, true);
+        p.getPersistentData().put("pf_jefes_vistos", seen);
         ticks = 0;
         station = 0;
     }
@@ -42,51 +46,55 @@ public final class Galeria {
                 "gamerule advance_weather false", "gamerule doWeatherCycle false", "gamerule spawn_mobs false", "gamerule doMobSpawning false"})
             try { server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd); } catch (Throwable ignored) {}
         BlockPos spawn = level.getRespawnData().pos();
-        int x0 = spawn.getX() + 40, z0 = spawn.getZ() + 40;
-        List<EntityType<?>> normal = new ArrayList<>(), bosses = new ArrayList<>();
-        for (var e : ParasiteEntities.INFECTED.entrySet())
-            (InfectedRoster.has(e.getKey(), InfectedRoster.BOSS) ? bosses : normal).add(e.getValue().get());
-        for (var h : List.of(ParasiteEntities.RASTRERO, ParasiteEntities.ESCUPIDOR, ParasiteEntities.BRUTO, ParasiteEntities.NODO,
-                ParasiteEntities.ALADO, ParasiteEntities.EMBOSCADOR, ParasiteEntities.FUSIONADO, ParasiteEntities.EXCAVADOR,
-                ParasiteEntities.RECOLECTOR, ParasiteEntities.CARRONERO, ParasiteEntities.ASIMILADO_HUMANO, ParasiteEntities.ASIMILADO_BESTIA))
-            normal.add(h.get());
-        for (var h : List.of(ParasiteEntities.REINA, ParasiteEntities.GUSANO, ParasiteEntities.LEVIATAN, ParasiteEntities.CORAZON)) bosses.add(h.get());
-        int len = normal.size() * SPACING;
-        row(level, normal, x0, z0, SPACING, len);
-        row(level, bosses, x0, z0 + 60, BOSS_SPACING, bosses.size() * BOSS_SPACING);
-        for (int s = 0; s * PER_STATION < normal.size(); s++)
-            STATIONS.add(new double[]{x0 + s * PER_STATION * SPACING + (PER_STATION - 1) * SPACING / 2.0, Y + 2.5, z0 - 9, 0, 12, 0});
-        for (int s = 0; s < bosses.size(); s++)
-            STATIONS.add(new double[]{x0 + s * BOSS_SPACING, Y + 7, z0 + 60 - 20, 0, 12, 0});
-        // Etapas evolutivas: las mismas especies en forma adaptada y pura
-        int ze = z0 + 18;
-        List<EntityType<?>> evoTypes = new ArrayList<>();
-        for (String id : new String[]{"zombie", "villager", "skeleton", "cow", "spider", "chicken", "creeper", "wolf"}) {
-            var h = ParasiteEntities.INFECTED.get(id);
-            if (h != null) evoTypes.add(h.get());
+        // Lejos de la zona de pruebas para que no se vean las barras de jefe de los infectados del suelo
+        int x0 = spawn.getX() + 300, z0 = spawn.getZ() + 300;
+        // Retratos: cada uno en su sitio, con la cámara cerca. {tipo, etapa evolutiva, distancia de cámara}
+        Object[][] portraits = {
+            {ParasiteEntities.RASTRERO.get(), 0, 2.6}, {ParasiteEntities.RECOLECTOR.get(), 0, 2.6},
+            {ParasiteEntities.ESCUPIDOR.get(), 0, 3.6}, {ParasiteEntities.BRUTO.get(), 0, 6.0},
+            {ParasiteEntities.ALADO.get(), 0, 3.4}, {ParasiteEntities.NODO.get(), 0, 4.6},
+            {ParasiteEntities.REINA.get(), 0, 10.0}, {ParasiteEntities.ASIMILADO_HUMANO.get(), 2, 2.8},
+            {inf("villager"), 2, 2.8}, {inf("skeleton"), 2, 2.8}, {inf("creeper"), 2, 2.8},
+            {inf("cow"), 2, 3.2}, {inf("spider"), 2, 3.2}, {inf("chicken"), 2, 2.2},
+            {inf("wolf"), 2, 2.8}, {inf("zombie"), 0, 2.8}, {inf("zombie"), 1, 2.8}, {inf("zombie"), 2, 2.8},
+        };
+        int zp = z0;
+        for (int i = 0; i < portraits.length; i++) {
+            var type = (EntityType<?>) portraits[i][0];
+            if (type == null) continue;
+            int x = x0 + i * 14;
+            for (int cx = (x - 8) >> 4; cx <= (x + 8) >> 4; cx++) for (int cz = (zp - 16) >> 4; cz <= (zp + 8) >> 4; cz++) level.setChunkForced(cx, cz, true);
+            for (BlockPos q : BlockPos.betweenClosed(x - 6, Y - 1, zp - 12, x + 6, Y - 1, zp + 6))
+                level.setBlock(q, (q.getX() + q.getZ()) % 2 == 0 ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : Blocks.DEEPSLATE_TILES.defaultBlockState(), 2);
+            var e = type.spawn(level, new BlockPos(x, Y, zp), EntitySpawnReason.COMMAND);
+            if (e == null) continue;
+            e.setYRot(180); e.setYHeadRot(180);
+            if (e instanceof Mob m) { m.setNoAi(true); m.setPersistenceRequired(); m.yBodyRot = 180; }
+            e.setInvulnerable(true);
+            e.setNoGravity(true);
+            if (e instanceof Parasite par) for (int k = 0; k < (int) portraits[i][1]; k++) par.evolve();
+            double dist = (double) portraits[i][2];
+            double h = e.getBbHeight();
+            double eyeY = Y + Math.max(1.0, h * 0.75);
+            double pitch = Math.toDegrees(Math.atan2(eyeY + 1.62 - (Y + h * 0.5), dist));
+            STATIONS.add(new double[]{x + 0.5, eyeY, zp + 0.5 - dist, 0, pitch, 0});
         }
-        row(level, evoTypes, x0, ze, SPACING + 1, evoTypes.size() * (SPACING + 1));
-        row(level, evoTypes, x0, ze + 8, SPACING + 1, evoTypes.size() * (SPACING + 1));
-        for (var e : level.getEntitiesOfClass(Parasite.class, new net.minecraft.world.phys.AABB(x0 - 2, Y - 1, ze - 2, x0 + 40, Y + 4, ze + 10)))
-            for (int k = 0; k < (e.getZ() > ze + 4 ? 2 : 1); k++) e.evolve();
-        STATIONS.add(new double[]{x0 + 6, Y + 3.5, ze - 8, 0, 18, 0});
-        STATIONS.add(new double[]{x0 + 22, Y + 3.5, ze - 8, 0, 18, 0});
-        // Muerte con restos: se matan tres infectados frente a la cámara
-        STATIONS.add(new double[]{x0 + 7.5, Y + 2.5, z0 - 7, 0, 25, 4});
-        STATIONS.add(new double[]{x0 + 7.5, Y + 2.5, z0 - 7, 0, 25, 0});
-        // Set de quitina en soportes de armadura, y el visor de colmena
-        int za = z0 - 40;
-        for (BlockPos p : BlockPos.betweenClosed(x0 - 4, Y - 1, za - 6, x0 + 12, Y - 1, za + 4)) level.setBlock(p, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 2);
-        for (int cx = (x0 - 8) >> 4; cx <= (x0 + 16) >> 4; cx++) for (int cz = (za - 16) >> 4; cz <= (za + 8) >> 4; cz++) level.setChunkForced(cx, cz, true);
-        stand(level, x0 + 2, za, true, false);
-        stand(level, x0 + 4, za, true, true);
-        stand(level, x0 + 6, za, false, true);
-        STATIONS.add(0, new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 3});
-        STATIONS.add(0, new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 2});
-        STATIONS.add(0, new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 2});
-        // Con el visor puesto, de vuelta a la primera fila: contornos rojos
-        STATIONS.add(new double[]{STATIONS.get(4)[0], Y + 2.5, z0 - 9, 0, 12, 1});
-        LOG.info("[Parasitafilia galeria] {} formas y {} jefes en {} estaciones", normal.size(), bosses.size(), STATIONS.size());
+        // Muerte con restos: una fila de infectados y tres revientan frente a la cámara
+        int zd = z0 + 40;
+        List<EntityType<?>> victims = new ArrayList<>();
+        for (String id : new String[]{"zombie", "cow", "pig", "sheep", "villager"}) if (inf(id) != null) victims.add(inf(id));
+        row(level, victims, x0, zd, SPACING, victims.size() * SPACING);
+        STATIONS.add(new double[]{x0 + 6, Y + 2.5, zd - 7, 0, 25, 4});
+        STATIONS.add(new double[]{x0 + 6, Y + 2.5, zd - 7, 0, 25, 0});
+        // Con el visor de colmena puesto, frente a los retratos de los asimilados
+        STATIONS.add(new double[]{x0 + 7 * 14 + 0.5, Y + 2.5, zp - 9, 0, 12, 1});
+        if (!STATIONS.isEmpty()) STATIONS.add(0, STATIONS.get(0).clone());   // la primera captura suele salir cargando el terreno
+        LOG.info("[Parasitafilia galeria] {} estaciones", STATIONS.size());
+    }
+
+    private static EntityType<?> inf(String id) {
+        var h = ParasiteEntities.INFECTED.get(id);
+        return h == null ? null : h.get();
     }
 
     private static void stand(ServerLevel level, int x, int z, boolean chitin, boolean visor) {

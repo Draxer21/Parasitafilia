@@ -14,7 +14,7 @@ neoForge {
             client()
             if (project.hasProperty('pfClientTest')) {
                 systemProperty 'parasitafilia.clienttest', 'true'
-                programArguments.addAll('--quickPlayMultiplayer', 'localhost:25565', '--username', 'Probador')
+                programArguments.addAll('--quickPlayMultiplayer', 'localhost:25565', '--username', 'Probador', '--width', '1280', '--height', '720')
             }
         }
         server { server(); systemProperty 'parasitafilia.selftest', 'true' }

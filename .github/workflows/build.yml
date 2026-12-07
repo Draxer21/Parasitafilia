@@ -45,7 +45,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers libglu1-mesa > /dev/null
           printf 'online-mode=false\nlevel-seed=parasitos\ngamemode=creative\nforce-gamemode=true\nspawn-protection=0\n' > run/server.properties
-          printf 'pauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:6\nsimulationDistance:6\nskipMultiplayerWarning:true\njoinedFirstServer:true\nnarrator:0\nsoundDevice:""\n' > run/options.txt
+          printf 'pauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:6\nsimulationDistance:6\nskipMultiplayerWarning:true\njoinedFirstServer:true\nnarrator:0\nchatVisibility:2\nfov:0.0\nguiScale:2\nsoundDevice:""\n' > run/options.txt
           ./gradlew runServer > servidor2.log 2>&1 &
           for i in $(seq 1 80); do grep -q "Done (" servidor2.log && break; sleep 5; done
           export LIBGL_ALWAYS_SOFTWARE=1
@@ -58,9 +58,10 @@ jobs:
           tail -30 cliente.log
           mkdir -p capturas && cp run/screenshots/*.png capturas/ 2>/dev/null || true
           echo "---- capturas en base64 ----"
+          python3 -m pip install -q pillow --break-system-packages >/dev/null 2>&1 || python3 -m pip install -q pillow >/dev/null 2>&1 || true
           for f in capturas/*.png; do
             [ -f "$f" ] || continue
-            if command -v convert >/dev/null; then convert "$f" -resize 960x540 -quality 80 /tmp/c.jpg; else cp "$f" /tmp/c.jpg; fi
+            python3 -c "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').save('/tmp/c.jpg', quality=82)" "$f" 2>/dev/null || cp "$f" /tmp/c.jpg
             echo "===IMG $(basename "$f")"; base64 -w 200 /tmp/c.jpg; echo "===END"
           done
           ls -la capturas
