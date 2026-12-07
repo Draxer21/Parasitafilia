@@ -476,5 +476,21 @@
   "parasitafilia.weakness.foco": "Weakness: break its core with an iron pickaxe or better and it stops growing.",
   "item.parasitafilia.visor_colmena": "Hive Visor",
   "parasitafilia.scanner.pulse": "Pulse: %s parasites marked for 10 s",
-  "block.parasitafilia.restos": "Flesh Remains"
+  "block.parasitafilia.restos": "Flesh Remains",
+  "entity.parasitafilia.reforma": "Reforming Flesh",
+  "parasitafilia.creeper.tier1": "Abomination",
+  "parasitafilia.creeper.tier2": "Flesh Colossus",
+  "parasitafilia.reforma.start": "The creeper's flesh won't stay still... it is pulling itself back together.",
+  "parasitafilia.reforma.born": "It reformed after devouring %s biomass blocks",
+  "parasitafilia.diary.reforma": "A creeper burst and its flesh reformed into something worse near %s, %s",
+  "subtitles.parasitafilia.parasito.chirrido": "Parásito chirría",
+  "subtitles.parasitafilia.parasito.grunido": "Parásito gruñe",
+  "subtitles.parasitafilia.parasito.dolor": "Parásito herido",
+  "subtitles.parasitafilia.parasito.muerte": "Parásito muere",
+  "subtitles.parasitafilia.parasito.escupitajo": "Escupitajo de ácido",
+  "subtitles.parasitafilia.parasito.estallido": "Estallido de carne",
+  "subtitles.parasitafilia.colmena.latido": "Latido de la colmena",
+  "subtitles.parasitafilia.colmena.susurro": "Susurros de la colmena",
+  "subtitles.parasitafilia.colmena.ambiente": "Zumbido de la colmena",
+  "subtitles.parasitafilia.reina.rugido": "La Reina ruge"
 }

@@ -221,6 +221,26 @@ def creeper_monstruo():
         parts.append(P(f'leg{i}', 'body', (sx * 5, 3.5, sz * 7), (sz * 0.2, 0, -sx * 0.35), [C(-1.5, 0, -1.5, 3, 32, 3, 'creeper', 'infected')]))
         parts.append(P(f'shin{i}', f'leg{i}', (0, 32, 0), (-sz * 0.25, 0, sx * 0.5), [C(-1.2, 0, -1.2, 2.4, 46, 2.4, 'creeper', 'veins')]))
         parts.append(P(f'foot{i}', f'shin{i}', (0, 46, 0), (0, 0, -sx * 0.15), [C(-2, 0, -3, 4, 2.5, 5, 'creeper')]))
+    # Etapa 1 (Abominación): una segunda boca en la grupa y púas dorsales
+    parts.append(P('head2', 'body', (0, 0, 9), (0, math.pi, 0), [C(-4, -4, -6, 8, 8, 6, 'cavity', 'veins')]))
+    parts.append(P('jaw2_top', 'head2', (0, -6, 0), (0, 0, 0), [C(-6, 0, -12, 12, 1.5, 12, 'creeper', 'infected')]))
+    parts.append(P('jaw2_bottom', 'head2', (0, 6, 0), (0, 0, 0), [C(-6, -1.5, -12, 12, 1.5, 12, 'creeper', 'infected')]))
+    parts.append(P('jaw2_l', 'head2', (-6, 0, 0), (0, 0, 0), [C(0, -4.5, -12, 1.5, 9, 12, 'creeper', 'infected')]))
+    parts.append(P('jaw2_r', 'head2', (6, 0, 0), (0, 0, 0), [C(-1.5, -4.5, -12, 1.5, 9, 12, 'creeper', 'infected')]))
+    for i in range(5):
+        x = -4.8 + i * 2.4
+        parts.append(P(f'tooth2_t{i}', 'jaw2_top', (x, 1.5, -11 + (i % 2) * 2.5), (0, 0, 0), [C(-0.5, 0, -0.5, 1, 3, 1, 'bone')]))
+        parts.append(P(f'tooth2_b{i}', 'jaw2_bottom', (x, -1.5, -11 + ((i + 1) % 2) * 2.5), (0, 0, 0), [C(-0.5, -3, -0.5, 1, 3, 1, 'bone')]))
+    for i in range(6):
+        parts.append(P(f'dspike{i}', 'body', ((i % 2) * 2 - 1, -4, -7.5 + i * 3), (-0.3 + (i % 3) * 0.15, 0, ((i % 2) * 2 - 1) * 0.25),
+                       [C(-0.8, -7 - (i % 3) * 2, -0.8, 1.6, 7 + (i % 3) * 2, 1.6, 'bone')]))
+    # Etapa 2 (Coloso): bocas en los flancos y tumores enormes en el lomo
+    for side, sx in (('l', -1), ('r', 1)):
+        parts.append(P(f'fmouth_{side}', 'body', (sx * 6, 0, 0), (0, -sx * math.pi / 2, 0), [C(-3, -3, -1, 6, 6, 1, 'cavity', 'veins')]))
+        parts.append(P(f'fjaw_{side}_t', f'fmouth_{side}', (0, -3, 0), (0, 0, 0), [C(-3.5, 0, -6, 7, 1, 6, 'flesh', 'teeth')]))
+        parts.append(P(f'fjaw_{side}_b', f'fmouth_{side}', (0, 3, 0), (0, 0, 0), [C(-3.5, -1, -6, 7, 1, 6, 'flesh', 'teeth')]))
+    for i in range(3):
+        parts.append(P(f'tumor{i}', 'body', (-3 + i * 3, -4.5, -4 + i * 4), (0, 0, 0), [C(-2.5, -4, -2.5, 5, 5, 5, 'sac', 'pustules')]))
     # Hasta 6 patas extra por lado (cada individuo muestra de 2 a 6): zancos de araña que suben y bajan hasta el suelo
     body_y, attach_y = -57, 1
     for i in range(12):

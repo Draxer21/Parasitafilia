@@ -34,7 +34,7 @@ public final class ClientSelfTest {
             LOG.info("[Parasitafilia clienttest] infectados visibles: {}, con doble: {}", targets.size(), targets.stream().filter(m -> m.renderDummy != null).count());
         }
         // El servidor nos lleva por la galería: una estación cada 80 ticks desde el tick 100; capturamos 60 ticks después
-        if (ticks >= 160 && (ticks - 160) % 80 == 0 && shots < 24) {
+        if (ticks >= 160 && (ticks - 160) % 80 == 0 && shots < 27) {
             int n = shots++;
             try {
                 net.minecraft.client.Screenshot.grab(mc, false);
@@ -43,7 +43,7 @@ public final class ClientSelfTest {
                 LOG.error("[Parasitafilia clienttest] no se pudo capturar", t);
             }
         }
-        if (ticks == 160 + 80 * 24 + 40) {
+        if (ticks == 160 + 80 * 27 + 40) {
             LOG.info("[Parasitafilia clienttest] FIN");
             mc.stop();
         }

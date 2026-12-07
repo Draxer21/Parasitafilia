@@ -866,3 +866,22 @@ for f, nm in (('es_cl', 'Restos de carne'), ('es_es', 'Restos de carne'), ('es_m
     path = f'{A}/lang/{f}.json'
     data = json.load(open(path, encoding='utf-8')); data['block.parasitafilia.restos'] = nm; w(path, data)
 print('0.8.0 datos ok')
+
+# ===================== 0.8.4 =====================
+L84 = {
+    'es': {'entity.parasitafilia.reforma': 'Carne reformante',
+           'parasitafilia.creeper.tier1': 'Abominación', 'parasitafilia.creeper.tier2': 'Coloso de carne',
+           'parasitafilia.reforma.start': 'La carne del creeper no se queda quieta... se está juntando otra vez.',
+           'parasitafilia.reforma.born': 'Se reformó tras devorar %s bloques de biomasa',
+           'parasitafilia.diary.reforma': 'Un creeper estalló y su carne se reformó en algo peor cerca de %s, %s'},
+    'en': {'entity.parasitafilia.reforma': 'Reforming Flesh',
+           'parasitafilia.creeper.tier1': 'Abomination', 'parasitafilia.creeper.tier2': 'Flesh Colossus',
+           'parasitafilia.reforma.start': 'The creeper\'s flesh won\'t stay still... it is pulling itself back together.',
+           'parasitafilia.reforma.born': 'It reformed after devouring %s biomass blocks',
+           'parasitafilia.diary.reforma': 'A creeper burst and its flesh reformed into something worse near %s, %s'},
+}
+for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data.update(L84['en' if f == 'en_us' else 'es']); w(path, data)
+w(f'{D}/loot_table/entities/reforma.json', {'type': 'minecraft:entity', 'pools': [drop(f'{M}:carne_parasitaria', 3, 7), drop(f'{M}:muestra_parasitaria', 1, 3)]})
+print('0.8.4 datos ok')

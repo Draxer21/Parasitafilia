@@ -177,6 +177,30 @@ final class Models {
                 leg.xRot = -thigh[i] + sin(phase) * 0.35f * speed;
                 leg.getChild("shin" + i).xRot = thigh[i] * 1.25f + Math.max(0, cos(phase)) * 0.3f * speed;
             }
+            // Etapas de reforma: Abominación (boca trasera y púas) y Coloso (bocas en los flancos y tumores)
+            var head2 = body.getChild("head2");
+            head2.visible = s.tier >= 1;
+            if (head2.visible) {
+                float o2 = 0.3f + 0.4f * Math.abs(sin(age * 0.11f + 1));
+                head2.getChild("jaw2_top").xRot = -o2;
+                head2.getChild("jaw2_bottom").xRot = o2 * 0.8f;
+                head2.getChild("jaw2_l").yRot = o2;
+                head2.getChild("jaw2_r").yRot = -o2;
+            }
+            for (int i = 0; i < 6; i++) body.getChild("dspike" + i).visible = s.tier >= 1;
+            for (String side : new String[]{"l", "r"}) {
+                var m = body.getChild("fmouth_" + side);
+                m.visible = s.tier >= 2;
+                float o3 = 0.2f + 0.5f * Math.abs(sin(age * 0.15f + (side.equals("l") ? 0 : 2)));
+                m.getChild("fjaw_" + side + "_t").xRot = -o3;
+                m.getChild("fjaw_" + side + "_b").xRot = o3;
+            }
+            for (int i = 0; i < 3; i++) {
+                var t = body.getChild("tumor" + i);
+                t.visible = s.tier >= 2;
+                float b = 1 + Math.max(0, sin(age * 0.3f + i * 2)) * 0.15f;
+                t.xScale = t.yScale = t.zScale = b;
+            }
             // Patas extra: cada individuo tiene entre 2 y 6 por lado; una puede estar levantada como lanza
             int windup = s.action >= com.draxer.parasitafilia.InfectedMob.SPEAR_WINDUP && s.action < com.draxer.parasitafilia.InfectedMob.SPEAR_WINDUP + 12
                 ? s.action - com.draxer.parasitafilia.InfectedMob.SPEAR_WINDUP : -1;
@@ -184,7 +208,7 @@ final class Models {
                 ? s.action - com.draxer.parasitafilia.InfectedMob.SPEAR_STRIKE : -1;
             for (int i = 0; i < 12; i++) {
                 int k = i / 2;
-                boolean shown = com.draxer.parasitafilia.InfectedMob.creeperLegShown(s.twitchSeed, i);
+                boolean shown = com.draxer.parasitafilia.InfectedMob.creeperLegShown(s.twitchSeed, i, s.tier);
                 var l = body.getChild("xleg" + i);
                 float sx = i % 2 == 0 ? -1 : 1;
                 if (shown && (i == windup || i == strike)) {

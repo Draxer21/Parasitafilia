@@ -57,6 +57,7 @@ public final class ClientSetup {
         bind(event, ParasiteEntities.FUSIONADO.get(), "fusionado", Meshes.fusionado(), Models.Fusionado::new, 1.3f, 1.2f);
         bind(event, ParasiteEntities.REINA.get(), "reina", MeshesG.reina(), Models.Reina::new, 1.6f, 2.0f);
         bind(event, ParasiteEntities.CAPULLO.get(), "capullo_fusion", Meshes.capullo(), Models.Capullo::new, 1.0f, 0.8f);
+        bind(event, ParasiteEntities.REFORMA.get(), "reforma", Meshes.capullo(), Models.Capullo::new, 1.0f, 1.0f);
         bind(event, ParasiteEntities.LEVIATAN.get(), "leviatan", Meshes.leviatan(), Models.Leviatan::new, 1.6f, 2.0f);
         bind(event, ParasiteEntities.CORAZON.get(), "corazon_colmena", Meshes.corazon(), Models.Corazon::new, 1.6f, 3.0f);
         event.registerEntityRenderer(ParasiteEntities.GUSANO.get(), GusanoRenderer::new);
@@ -124,6 +125,7 @@ public final class ClientSetup {
             state.aggressive = mob.isAggressive();
             state.twitchSeed = mob.getId();
             state.action = mob instanceof com.draxer.parasitafilia.InfectedMob im ? im.action() : 0;
+            state.tier = mob instanceof com.draxer.parasitafilia.InfectedMob im2 ? im2.creeperTier() : 0;
             var viewer = net.minecraft.client.Minecraft.getInstance().player;
             if (viewer != null) {
                 var eye = viewer.getEyePosition(partialTick);
@@ -141,6 +143,11 @@ public final class ClientSetup {
             state.rise = mob.riseProgress(partialTick);
             state.bodyYaw = mob.yBodyRot;
             state.scale *= (1 - 0.65f * fuse) * (1 - 0.6f * birth);
+            if (mob instanceof com.draxer.parasitafilia.Reforma r) {
+                state.mass = 1 + r.mass() / 2;
+                state.pulse = r.progress(partialTick);
+                state.scale *= 0.8f + r.mass() * 0.12f;
+            }
             if (mob instanceof com.draxer.parasitafilia.CapulloFusion c) {
                 state.mass = c.mass();
                 state.pulse = Math.min(1f, (c.age() + partialTick) / com.draxer.parasitafilia.CapulloFusion.HATCH_TICKS);

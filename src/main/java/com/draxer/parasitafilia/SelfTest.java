@@ -178,6 +178,29 @@ public final class SelfTest {
                     hive, ores, level.getBlockState(new BlockPos(fx, floor - 3, fz)).isAir());
                 LOG.info("[Parasitafilia selftest] infección presente junto al foco: {}, a 2000 bloques: {}",
                     Focos.infectedHere(level, fspot.offset(30, 20, 0)), Focos.infectedHere(level, fspot.offset(2000, 20, 2000)));
+                // Reforma del creeper: estalla en la infección, la carne come biomasa y vuelve más grande
+                try {
+                    BlockPos rp = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fspot.offset(30, 0, 0));
+                    var cr = ParasiteEntities.INFECTED.get("creeper").get().spawn(level, rp, EntitySpawnReason.COMMAND);
+                    double hp0 = cr == null ? -1 : cr.getMaxHealth();
+                    if (cr != null) cr.burstForTest();
+                    var masses = level.getEntitiesOfClass(Reforma.class, new net.minecraft.world.phys.AABB(rp).inflate(6));
+                    LOG.info("[Parasitafilia selftest] creeper estalló en la infección: carne reformante {}", masses.size());
+                    if (!masses.isEmpty()) {
+                        var r = masses.get(0);
+                        for (int k = 0; k < 4; k++) {
+                            BlockPos b = r.blockPosition().below().offset(k, 0, 2);
+                            level.setBlock(b, Parasitafilia.BIOMASA.get().defaultBlockState(), 3);
+                            r.eatForTest(b);
+                        }
+                        int m = r.mass();
+                        r.reformForTest();
+                        var born = level.getEntitiesOfClass(InfectedMob.class, new net.minecraft.world.phys.AABB(rp).inflate(8), im -> im.creeperTier() > 0);
+                        LOG.info("[Parasitafilia selftest] reforma: masa {}, creeper etapa {} vida {} (base {}) nombre '{}'", m,
+                            born.isEmpty() ? -1 : born.get(0).creeperTier(), born.isEmpty() ? -1 : born.get(0).getMaxHealth(), hp0,
+                            born.isEmpty() ? "" : born.get(0).getName().getString());
+                    }
+                } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en reforma", t); }
                 var marea = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(Focos.waterTier(4));
                 LOG.info("[Parasitafilia selftest] biomas de marea cargados: {}; tono a 0/60/150 bloques al día 8: {}/{}/{}", marea.isPresent(),
                     Focos.tierAt(0, 8 * 24000), Focos.tierAt(60, 8 * 24000), Focos.tierAt(150, 8 * 24000));

@@ -40,6 +40,10 @@ import org.jspecify.annotations.Nullable;
 public class InfectedMob extends Parasite implements RangedAttackMob {
     /** 0 = normal, 1 = cargando estallido (creeper), 2 = embestida (jefes). */
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(InfectedMob.class, EntityDataSerializers.INT);
+    /** Etapa del creeper monstruoso: 0 normal, 1 Abominación, 2 Coloso (se reforma al estallar). */
+    private static final EntityDataAccessor<Integer> CREEPER_TIER = SynchedEntityData.defineId(InfectedMob.class, EntityDataSerializers.INT);
+    public static final int MAX_CREEPER_TIER = 2;
+    private int reformMass;
 
     private int fuse;
     // ---- Creeper monstruoso: patas-lanza ----
@@ -48,7 +52,8 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     private int spearLeg = -1, spearTicks, spearCooldown = 40;
 
     /** Qué patas extra tiene cada creeper (2 a 6 por lado según su id). Lo usan el servidor y el modelo. */
-    public static boolean creeperLegShown(int seed, int i) {
+    public static boolean creeperLegShown(int seed, int i, int tier) {
+        if (tier >= 1) return true;   // la Abominación y el Coloso tienen las doce
         int count = 2 + (i % 2 == 0 ? Math.floorMod(seed, 5) : Math.floorMod(seed / 5, 5));
         int k = i / 2;
         for (int j = 0; j < count; j++) if (Math.round(j * 5f / Math.max(1, count - 1)) == k) return true;
@@ -57,7 +62,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
 
     /** Para la galería de capturas: fija la pose de lanza (preparando o clavando) de la primera pata visible del lado izquierdo. */
     public void showSpearPose(boolean striking) {
-        for (int i = 0; i < 12; i += 2) if (creeperLegShown(getId(), i)) {
+        for (int i = 0; i < 12; i += 2) if (creeperLegShown(getId(), i, creeperTier())) {
             setAction((striking ? SPEAR_STRIKE : SPEAR_WINDUP) + i);
             spearLeg = i;
             spearTicks = Integer.MIN_VALUE / 2;   // congelada: nunca llega a golpear ni a soltarse
@@ -85,13 +90,13 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         }
         if (--spearCooldown > 0 || target == null || fuse > 0) return;
         double d = Math.sqrt(distanceToSqr(target.getX(), getY(), target.getZ()));
-        if (d < 2.5 || d > SPEAR_RANGE || !hasLineOfSight(target)) return;
+        if (d < 2.5 || d > SPEAR_RANGE * (1 + 0.35 * creeperTier()) || !hasLineOfSight(target)) return;
         // Lado del objetivo respecto al cuerpo: izquierda (patas pares) o derecha (impares)
         var look = getViewVector(1f);
         var to = target.position().subtract(position());
         boolean left = look.x * to.z - look.z * to.x < 0;
         java.util.List<Integer> legs = new java.util.ArrayList<>();
-        for (int i = left ? 0 : 1; i < 12; i += 2) if (creeperLegShown(getId(), i)) legs.add(i);
+        for (int i = left ? 0 : 1; i < 12; i += 2) if (creeperLegShown(getId(), i, creeperTier())) legs.add(i);
         if (legs.isEmpty()) return;
         spearLeg = legs.get(random.nextInt(legs.size()));
         spearTicks = 0;
@@ -104,7 +109,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         if (target == null) return;
         var from = position().add(0, getBbHeight() * 0.75, 0);
         var dir = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(from);
-        double len = Math.min(SPEAR_RANGE + 2, dir.length());
+        double len = Math.min(SPEAR_RANGE * (1 + 0.35 * creeperTier()) + 2, dir.length());
         var unit = dir.normalize();
         var end = from.add(unit.scale(len));
         float damage = (float) (getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 1.6 + evoStage() * 2);
@@ -176,11 +181,50 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     @Override protected boolean canRoot() { return !has(BOSS) && !has(FLY); }
 
     public int action() { return entityData.get(ACTION); }
+    public int creeperTier() { return entityData.get(CREEPER_TIER); }
+
+    @Override public net.minecraft.network.chat.Component getName() {
+        if (creeperTier() > 0 && !hasCustomName()) return net.minecraft.network.chat.Component.translatable("parasitafilia.creeper.tier" + creeperTier());
+        return super.getName();
+    }
+
+    /** Al reformarse: más grande y fuerte según la etapa y la biomasa que comió la carne. */
+    public void applyCreeperTier(int tier, int mass) {
+        entityData.set(CREEPER_TIER, Math.min(MAX_CREEPER_TIER, tier));
+        reformMass = mass;
+        var key = Parasitafilia.id("creeper_tier");
+        double hp = 0.7 * tier + 0.06 * mass, dmg = 0.45 * tier + 0.04 * mass, size = 0.28 * tier + 0.025 * mass;
+        for (var e : java.util.Map.of(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, hp,
+                net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, dmg,
+                net.minecraft.world.entity.ai.attributes.Attributes.SCALE, size,
+                net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, 0.5 * tier).entrySet()) {
+            var inst = getAttribute(e.getKey());
+            if (inst == null) continue;
+            inst.removeModifier(key);
+            inst.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(key, e.getValue(),
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+        setHealth(getMaxHealth());
+    }
     protected void setAction(int value) { entityData.set(ACTION, value); }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ACTION, 0);
+        builder.define(CREEPER_TIER, 0);
+    }
+
+    @Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        out.putInt("CreeperTier", creeperTier());
+        out.putInt("ReformMass", reformMass);
+    }
+
+    @Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
+        super.readAdditionalSaveData(in);
+        int tier = in.getIntOr("CreeperTier", 0);
+        if (tier > 0) entityData.set(CREEPER_TIER, tier);
+        reformMass = in.getIntOr("ReformMass", 0);
     }
 
     // ---- Movimiento ----
@@ -285,8 +329,19 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     }
 
     /** Estallido del creeper infectado: explosión, nube de contagio y larvas. */
+    public void burstForTest() { if (level() instanceof ServerLevel level) burst(level); }
+
     private void burst(ServerLevel level) {
-        level.explode(this, getX(), getY(), getZ(), 2.5f, Level.ExplosionInteraction.MOB);
+        level.explode(this, getX(), getY(), getZ(), 2.5f + creeperTier() * 1.5f, Level.ExplosionInteraction.MOB);
+        // Dentro de la infección, el creeper estalla en carne que se reforma en algo peor
+        if (sourceId().equals("creeper") && creeperTier() < MAX_CREEPER_TIER && Focos.infectedHere(level, blockPosition())) {
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Parasitafilia.BIOMASA.get().defaultBlockState()),
+                getX(), getY(0.5), getZ(), 200, 2, 2, 2, 0.4);
+            Reforma.from(level, this);
+            Evolution.addAt(level, blockPosition(), 25);
+            discard();
+            return;
+        }
         playSound(ParasiteSounds.ESTALLIDO.get(), 2, 0.8f);
         var cloud = new AreaEffectCloud(level, getX(), getY(), getZ());
         cloud.setRadius(3.5f);

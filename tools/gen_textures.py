@@ -1077,3 +1077,10 @@ def restos_deco(img):
         x, y = r.randrange(16), r.randrange(16); put(img, x, y, (240, 218, 72))
 block('restos', 'flesh', 81, restos_deco)
 print('restos ok')
+
+# ===================== 0.8.4 =====================
+# Carne reformante: misma geometría que el capullo, más roja y llena de ojos del creeper muerto
+entity('reforma', (128, 128), [
+    (0, 0, 18, 18, 18, 'flesh', eyes(9, (120, 255, 90))), (0, 36, 20, 20, 20, 'flesh'), (80, 0, 2, 16, 2, 'bone'), (88, 0, 3, 3, 8, 'flesh'),
+])
+print('reforma ok')

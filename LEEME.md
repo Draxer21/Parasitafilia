@@ -57,6 +57,17 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.8.4: la carne del creeper se reforma
+- Si un creeper infectado estalla **dentro de la infección** (cerca de un foco o en zona infectada), no muere del todo: revienta en **Carne reformante**, una masa que late y se arrastra hacia la biomasa que tenga a 14 bloques o menos.
+- Cada bloque de biomasa que se come lo convierte en tierra (y algo de la biomasa vecina también) y la hace crecer. Cuanta más come, más tarda en reformarse, pero el creeper que sale es más grande y fuerte (hasta 10 bloques).
+- Al terminar se reforma en la etapa siguiente:
+  - **Abominación:** tiene las 12 patas extra, una segunda boca de cuatro mandíbulas en la grupa y púas de hueso en el lomo.
+  - **Coloso de carne:** suma bocas que se abren en los flancos y tumores que laten en el lomo.
+  - Cada etapa tiene más vida, daño, armadura y tamaño, explosiones más grandes y patas-lanza con más alcance. Conserva la etapa evolutiva que tenía.
+  - Si el Coloso estalla, ya no se reforma.
+- Para impedirlo, mata la carne antes de que termine: el fuego le hace el doble de daño y suelta núcleos evolutivos.
+- Fuera de la infección, el creeper estalla como antes.
+
 ## Novedades 0.8.1
 
 - **El creeper infectado es ahora un monstruo propio:** las patas se estiran hasta superar los 5 bloques de alto, el torso queda horizontal además de sus 4 patas, del torso le salen entre 2 y 6 patas más por lado (cada individuo tiene una cantidad distinta): zancos de araña que suben y bajan hasta el suelo.
