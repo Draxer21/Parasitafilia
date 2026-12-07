@@ -821,3 +821,62 @@ item('botas_quitina', icon('''
 ................
 ''', None))
 print('quitina 0.7.4 ok')
+
+# ===================== 0.7.5: espada y hacha de quitina a juego =====================
+GRIP, GRIP_HI, VEIN = (52, 30, 26), (96, 62, 50), (150, 24, 44)
+def px(img, x, y, c):
+    if 0 <= x < 16 and 0 <= y < 16: put(img, x, y, c)
+
+def espada(img):
+    # Hoja ancha en diagonal (banda de 4 px): filo de hueso dentado, placas segmentadas, vena carmesí y canto en sombra
+    for x in range(5, 16):
+        for y in range(0, 12):
+            d = (x + y) - 15          # distancia a la diagonal central
+            t = x - 5                 # avance a lo largo de la hoja
+            if d == -1: px(img, x, y, BONE if t % 2 == 0 else BONE_D)
+            elif d == 0: px(img, x, y, CH_HI if t % 3 == 0 else (CH_HI2 if t % 3 == 1 else CH_BASE[t % 3]))
+            elif d == 1: px(img, x, y, VEIN if t % 3 == 2 and 1 < t < 9 else CH_BASE[(t + 1) % 3])
+            elif d == 2 and x < 15: px(img, x, y, CH_SH)
+    px(img, 15, 0, BONE); px(img, 15, 1, BONE_D)                       # punta de hueso
+    # Guarda: dos mandíbulas curvas y gema ámbar
+    for (x, y, c) in ((2, 8, BONE), (3, 9, BONE_D), (3, 10, CH_HI), (4, 10, CH_BASE[0]), (5, 11, CH_BASE[1]),
+                      (5, 12, CH_HI), (6, 12, BONE_D), (7, 13, BONE), (4, 12, CH_SH), (3, 11, CH_SH)):
+        px(img, x, y, c)
+    px(img, 4, 11, AMBER)
+    # Empuñadura envuelta en tendón y pomo de hueso
+    for (x, y) in ((3, 12), (2, 13)): px(img, x, y, GRIP)
+    for (x, y) in ((2, 12), (1, 13), (3, 13)): px(img, x, y, GRIP_HI)
+    px(img, 1, 14, BONE); px(img, 0, 15, BONE_D); px(img, 2, 14, CH_SH); px(img, 1, 15, BONE)
+
+def hacha(img):
+    # Mango de hueso con anillos de tendón
+    for i in range(11):
+        x, y = 3 + i, 14 - i
+        px(img, x, y, BONE if i % 3 else GRIP_HI)
+        px(img, x + 1, y, BONE_D if i % 3 else GRIP)
+    px(img, 2, 15, CH_SH); px(img, 3, 15, BONE_D)
+    # Cabeza: media luna de quitina segmentada con filo de hueso, colgando del extremo del mango
+    head = [
+        "...ooo....",
+        "..o#h#o...",
+        ".o##h##oo.",
+        "o#h###h##o",
+        "b####h###o",
+        "b#h#oo###o",
+        "b###o.o#o.",
+        "bh#o...o..",
+        ".bo.......",
+    ]
+    ox, oy = 4, 0
+    for yy, row in enumerate(head):
+        for xx, ch in enumerate(row):
+            c = {'o': CH_SH, '#': CH_BASE[(xx + yy) % 3], 'h': CH_HI2 if (xx + yy) % 2 else CH_HI, 'b': BONE}.get(ch)
+            if c: px(img, ox + xx, oy + yy, c)
+    for (x, y) in ((6, 3), (9, 4)): px(img, x, y, VEIN)
+    px(img, 8, 2, AMBER)
+    # Espina trasera
+    px(img, 14, 2, BONE); px(img, 15, 1, BONE_D)
+
+item('espada_quitina', espada)
+item('hacha_quitina', hacha)
+print('armas de quitina ok')

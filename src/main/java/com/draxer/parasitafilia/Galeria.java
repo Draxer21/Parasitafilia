@@ -65,10 +65,11 @@ public final class Galeria {
         stand(level, x0 + 2, za, true, false);
         stand(level, x0 + 4, za, true, true);
         stand(level, x0 + 6, za, false, true);
-        STATIONS.add(0, new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 0});
-        STATIONS.add(0, new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 0});
+        STATIONS.add(0, new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 3});
+        STATIONS.add(0, new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 2});
+        STATIONS.add(0, new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 2});
         // Con el visor puesto, de vuelta a la primera fila: contornos rojos
-        STATIONS.add(new double[]{STATIONS.get(3)[0], Y + 2.5, z0 - 9, 0, 12, 1});
+        STATIONS.add(new double[]{STATIONS.get(4)[0], Y + 2.5, z0 - 9, 0, 12, 1});
         LOG.info("[Parasitafilia galeria] {} formas y {} jefes en {} estaciones", normal.size(), bosses.size(), STATIONS.size());
     }
 
@@ -118,6 +119,8 @@ public final class Galeria {
         ticks++;
         if (ticks >= 100 && (ticks - 100) % 80 == 0 && ticks > 0 && station < STATIONS.size()) {
             double[] s = STATIONS.get(station++);
+            if (s[5] == 2) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Parasitafilia.ESPADA_QUITINA.get()));
+            if (s[5] == 3) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Parasitafilia.HACHA_QUITINA.get()));
             if (s[5] == 1) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(Parasitafilia.VISOR.get()));
             viewer.getAbilities().flying = true;
             viewer.onUpdateAbilities();
