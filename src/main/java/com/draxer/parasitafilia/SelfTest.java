@@ -176,6 +176,8 @@ public final class SelfTest {
                 }
                 LOG.info("[Parasitafilia selftest] foco: {} bloques de colmena, {} menas intactas, aire sobre el foco hasta la superficie: {}",
                     hive, ores, level.getBlockState(new BlockPos(fx, floor - 3, fz)).isAir());
+                LOG.info("[Parasitafilia selftest] infección presente junto al foco: {}, a 2000 bloques: {}",
+                    Focos.infectedHere(level, fspot.offset(30, 20, 0)), Focos.infectedHere(level, fspot.offset(2000, 20, 2000)));
                 var marea = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(Focos.waterTier(4));
                 LOG.info("[Parasitafilia selftest] biomas de marea cargados: {}; tono a 0/60/150 bloques al día 8: {}/{}/{}", marea.isPresent(),
                     Focos.tierAt(0, 8 * 24000), Focos.tierAt(60, 8 * 24000), Focos.tierAt(150, 8 * 24000));

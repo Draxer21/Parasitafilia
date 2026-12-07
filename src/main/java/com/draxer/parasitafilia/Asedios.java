@@ -85,7 +85,7 @@ public final class Asedios {
             }
             return;
         }
-        if (at == 0 && Evolution.phaseAt(level, base) >= 4 && (Clima.bloodMoon(level) || level.getRandom().nextInt(120) == 0)) {
+        if (at == 0 && Evolution.phaseAt(level, base) >= 4 && (Clima.bloodMoon(level) && Focos.infectedHere(level, base) || level.getRandom().nextInt(120) == 0)) {
             p.getPersistentData().putLong(SIEGE_AT, now + WARNING_TICKS);
             Avisos.title(p, Component.translatable("parasitafilia.siege.warn.title").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
                 Component.translatable("parasitafilia.siege.warn.sub", base.getX(), base.getZ()).withStyle(ChatFormatting.RED), 20, 80, 20);

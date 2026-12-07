@@ -98,6 +98,7 @@ public final class Focos extends SavedData {
                 Evolution.addAt(level, f.origin, bonus);
                 if (f.surfaced()) Evolution.addAt(level, mouth(level, f), bonus);
                 if (f.ocean) tintWater(level, f);
+                breed(level, f);
                 heartbeat(level, f);
             }
             data.setDirty();
@@ -343,6 +344,34 @@ public final class Focos extends SavedData {
                 p.getPersistentData().putBoolean("pf_foco_oido", true);
                 p.sendOverlayMessage(Component.translatable("parasitafilia.foco.heard").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
             }
+        }
+    }
+
+    /** ¿Hay infección aquí? Zona en fase 1+, bioma infectado o teñido, dimensión colmena, o a menos de 96 bloques de un foco. */
+    public static boolean infectedHere(ServerLevel level, BlockPos pos) {
+        if (level.dimension().equals(Colmena.DIMENSION)) return true;
+        if (Evolution.phaseAt(level, pos) >= 1) return true;
+        var b = level.getBiome(pos);
+        if (b.is(Clima.BIOMA_INFECTADO) || isWaterTier(b)) return true;
+        for (BlockPos o : get(level).origins()) {
+            long dx = o.getX() - pos.getX(), dz = o.getZ() - pos.getZ();
+            if (dx * dx + dz * dz < 96 * 96) return true;
+        }
+        return false;
+    }
+
+    /** El foco pare parásitos en su cámara y, si ya salió, en la boca del canal. */
+    private static void breed(ServerLevel level, Foco f) {
+        if (level.getNearestPlayer(f.origin.getX(), f.origin.getY(), f.origin.getZ(), 128, false) == null) return;
+        int phase = Math.max(1, Evolution.phaseAt(level, f.origin));
+        BlockPos[] spots = f.surfaced() ? new BlockPos[]{f.origin.above(), mouth(level, f).above()} : new BlockPos[]{f.origin.above()};
+        for (BlockPos at : spots) {
+            if (!level.isLoaded(at)) continue;
+            int near = level.getEntitiesOfClass(Parasite.class, new net.minecraft.world.phys.AABB(at).inflate(32), p -> true).size();
+            if (near >= 3 + phase) continue;
+            var type = level.getRandom().nextInt(3) == 0 ? HiveEvents.waveType(level, phase) : ParasiteEntities.RASTRERO.get();
+            var mob = type.spawn(level, at, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+            if (mob != null) level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 20, 0.4, 0.4, 0.4, 0.05);
         }
     }
 

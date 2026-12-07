@@ -530,8 +530,11 @@ public abstract class Parasite extends Monster {
                 new net.minecraft.world.phys.AABB(pos).inflate(48), p -> true).size() >= Config.get(Config.MAX_NEARBY, 30) * (Clima.bloodMoon(accessor.getLevel()) ? 2 : 1)) return false;
         int phase = Evolution.phaseAt(accessor.getLevel(), pos);
         if (phase < ParasiteEntities.requiredPhase(type)) return false;
+        // Solo surgen donde ya hay infección: zonas infectadas, biomas teñidos o cerca de un foco subterráneo
+        boolean natural = reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION;
+        if (natural && !Focos.infectedHere(accessor.getLevel(), pos)) return false;
         boolean moon = Clima.bloodMoon(accessor.getLevel());
-        if (!moon && !EntitySpawnReason.isSpawner(reason) && reason == EntitySpawnReason.NATURAL && random.nextInt(5) > phase) return false;
+        if (!moon && !EntitySpawnReason.isSpawner(reason) && reason == EntitySpawnReason.NATURAL && random.nextInt(5) > Math.max(1, phase)) return false;
         return phase >= 3
             ? Monster.checkAnyLightMonsterSpawnRules(type, accessor, reason, pos, random)
             : Monster.checkMonsterSpawnRules(type, accessor, reason, pos, random);

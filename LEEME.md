@@ -64,6 +64,7 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
 - **Canal a la superficie:** a los ~10 minutos el foco empieza a abrir un canal vertical. Primero convierte la roca en biomasa y luego se la come, en un hueco de 1×1. Al llegar arriba avisa a los jugadores cercanos, y cada ~15 minutos el canal se ensancha (hasta 17 bloques de ancho por defecto) hasta partir la montaña. Las paredes del canal quedan forradas de carne, y desde la boca la infección sigue por la superficie.
 - **Bajo el océano:** el agua se tiñe por distancia y por tiempo: rosa al principio, después roja, rojo oscuro y, tras unos 6 días, **negra** junto al foco. Bajo el agua la niebla toma el mismo color.
 - **Cómo pararlo:** rompe el **Foco de la colmena** (el bloque latente en el fondo de la cámara) con un pico de hierro o mejor. El dispersor atmosférico también mata los focos a 64 bloques y limpia el agua.
+- **Los parásitos solo surgen de la infección (0.7.1):** ya no aparecen naturalmente en tierra limpia. Solo lo hacen en zonas en fase 1 o más, en biomas infectados o teñidos, en la dimensión colmena o a menos de 96 bloques de un foco. El propio foco pare parásitos en su cámara y, cuando sale, en la boca del canal (si hay un jugador a menos de 128 bloques).
 - Configuración en `focos.*` (activados, primer día, máximo, velocidad, radio máximo del canal). Comandos de op: `/parasitafilia focos` y `/parasitafilia focos crear`.
 
 ## Novedades 0.6.0
