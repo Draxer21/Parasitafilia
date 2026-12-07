@@ -249,7 +249,7 @@ public final class SelfTest {
                         for (String id : new String[]{"zombie", "skeleton", "spider", "enderman", "cow"}) {
                             var prey = ParasiteEntities.INFECTED.get(id).get().spawn(level, dp.offset(3, 0, 0), EntitySpawnReason.COMMAND);
                             if (prey == null) continue;
-                            for (int k = 0; k < 10 && prey.isAlive() && !prey.isRemoved(); k++) ab.devourForTest(prey);
+                            for (int k = 0; k < 10 && prey.isAlive() && !prey.isRemoved(); k++) { prey.invulnerableTime = 0; ab.devourForTest(prey); }
                         }
                         LOG.info("[Parasitafilia selftest] devorar: {} presas, rasgos {} ({}), masa {}, vida {} -> {}, escudo de daño de fuego {}",
                             ab.devoured(), Integer.toBinaryString(ab.creeperTraits()), Rasgos.list(ab.creeperTraits()).getString(), ab.reformMass(),
