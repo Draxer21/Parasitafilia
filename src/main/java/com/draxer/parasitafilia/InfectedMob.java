@@ -57,7 +57,12 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
 
     /** Para la galería de capturas: fija la pose de lanza (preparando o clavando) de la primera pata visible del lado izquierdo. */
     public void showSpearPose(boolean striking) {
-        for (int i = 0; i < 12; i += 2) if (creeperLegShown(getId(), i)) { setAction((striking ? SPEAR_STRIKE : SPEAR_WINDUP) + i); return; }
+        for (int i = 0; i < 12; i += 2) if (creeperLegShown(getId(), i)) {
+            setAction((striking ? SPEAR_STRIKE : SPEAR_WINDUP) + i);
+            spearLeg = i;
+            spearTicks = Integer.MIN_VALUE / 2;   // congelada: nunca llega a golpear ni a soltarse
+            return;
+        }
     }
 
     /** Levanta una pata del lado del objetivo, la sostiene temblando y la clava como una lanza. */
