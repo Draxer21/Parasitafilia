@@ -59,7 +59,8 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
 
 ## Novedades 0.8.1
 
-- **El creeper infectado es ahora un monstruo propio:** las patas se estiran hasta superar los 5 bloques de alto, el torso queda horizontal además de sus 4 patas, del torso le salen entre 2 y 6 patas más por lado (cada individuo tiene una cantidad distinta): zancos de araña que suben y bajan hasta el suelo. La cabeza se parte en cuatro mandíbulas con dientes que se abren como una flor y dejan ver una garganta con lenguas-tentáculo. Está entreabierta en reposo, se abre al cazar y queda abierta de par en par justo antes de estallar.
+- **El creeper infectado es ahora un monstruo propio:** las patas se estiran hasta superar los 5 bloques de alto, el torso queda horizontal además de sus 4 patas, del torso le salen entre 2 y 6 patas más por lado (cada individuo tiene una cantidad distinta): zancos de araña que suben y bajan hasta el suelo.
+- **Patas-lanza (0.8.3):** si te tiene a 2,5–7 bloques, levanta una de sus patas extra del lado donde estás, la sostiene temblando un momento (es tu aviso para apartarte) y la clava como una lanza: atraviesa todo lo que haya en la línea, hace bastante daño, empuja y contagia. La cabeza se parte en cuatro mandíbulas con dientes que se abren como una flor y dejan ver una garganta con lenguas-tentáculo. Está entreabierta en reposo, se abre al cazar y queda abierta de par en par justo antes de estallar.
 
 ## Novedades 0.8.0: modelos grotescos
 

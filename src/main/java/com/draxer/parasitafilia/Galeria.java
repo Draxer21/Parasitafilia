@@ -74,6 +74,7 @@ public final class Galeria {
             e.setNoGravity(true);
             if (e instanceof Parasite par) for (int k = 0; k < (int) portraits[i][1]; k++) par.evolve();
             if (e instanceof Mob m && (int) portraits[i][1] == 2 && type == inf("creeper")) m.setAggressive(true);
+            if (e instanceof InfectedMob im && type == inf("creeper")) im.showSpearPose((int) portraits[i][1] == 0);
             double dist = (double) portraits[i][2] * 0.75;
             double h = e.getBbHeight();
             double aim = portraits[i].length > 3 ? Y + h * (double) portraits[i][3] : Y + h * 0.5;

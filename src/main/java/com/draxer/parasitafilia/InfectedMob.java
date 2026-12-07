@@ -42,6 +42,85 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(InfectedMob.class, EntityDataSerializers.INT);
 
     private int fuse;
+    // ---- Creeper monstruoso: patas-lanza ----
+    /** Acción sincronizada: 10+i = pata i levantada (preparando), 30+i = pata i clavándose. */
+    public static final int SPEAR_WINDUP = 10, SPEAR_STRIKE = 30, SPEAR_WINDUP_TICKS = 14, SPEAR_RANGE = 7;
+    private int spearLeg = -1, spearTicks, spearCooldown = 40;
+
+    /** Qué patas extra tiene cada creeper (2 a 6 por lado según su id). Lo usan el servidor y el modelo. */
+    public static boolean creeperLegShown(int seed, int i) {
+        int count = 2 + (i % 2 == 0 ? Math.floorMod(seed, 5) : Math.floorMod(seed / 5, 5));
+        int k = i / 2;
+        for (int j = 0; j < count; j++) if (Math.round(j * 5f / Math.max(1, count - 1)) == k) return true;
+        return false;
+    }
+
+    /** Para la galería de capturas: fija la pose de lanza (preparando o clavando) de la primera pata visible del lado izquierdo. */
+    public void showSpearPose(boolean striking) {
+        for (int i = 0; i < 12; i += 2) if (creeperLegShown(getId(), i)) { setAction((striking ? SPEAR_STRIKE : SPEAR_WINDUP) + i); return; }
+    }
+
+    /** Levanta una pata del lado del objetivo, la sostiene temblando y la clava como una lanza. */
+    private void tickSpear(ServerLevel level, LivingEntity target) {
+        if (spearLeg >= 0) {
+            spearTicks++;
+            getNavigation().stop();
+            if (target != null) getLookControl().setLookAt(target, 30, 30);
+            if (spearTicks == SPEAR_WINDUP_TICKS) {
+                setAction(SPEAR_STRIKE + spearLeg);
+                playSound(SoundEvents.TRIDENT_THROW.value(), 1.5f, 0.6f);
+                strike(level, target);
+            }
+            if (spearTicks >= SPEAR_WINDUP_TICKS + 8) {
+                spearLeg = -1;
+                setAction(0);
+                spearCooldown = 30 + random.nextInt(30);
+            }
+            return;
+        }
+        if (--spearCooldown > 0 || target == null || fuse > 0) return;
+        double d = Math.sqrt(distanceToSqr(target.getX(), getY(), target.getZ()));
+        if (d < 2.5 || d > SPEAR_RANGE || !hasLineOfSight(target)) return;
+        // Lado del objetivo respecto al cuerpo: izquierda (patas pares) o derecha (impares)
+        var look = getViewVector(1f);
+        var to = target.position().subtract(position());
+        boolean left = look.x * to.z - look.z * to.x < 0;
+        java.util.List<Integer> legs = new java.util.ArrayList<>();
+        for (int i = left ? 0 : 1; i < 12; i += 2) if (creeperLegShown(getId(), i)) legs.add(i);
+        if (legs.isEmpty()) return;
+        spearLeg = legs.get(random.nextInt(legs.size()));
+        spearTicks = 0;
+        setAction(SPEAR_WINDUP + spearLeg);
+        playSound(SoundEvents.SPIDER_AMBIENT, 1.5f, 0.5f);
+    }
+
+    /** El golpe: atraviesa todo lo que haya en la línea hacia el objetivo. */
+    private void strike(ServerLevel level, LivingEntity target) {
+        if (target == null) return;
+        var from = position().add(0, getBbHeight() * 0.75, 0);
+        var dir = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(from);
+        double len = Math.min(SPEAR_RANGE + 2, dir.length());
+        var unit = dir.normalize();
+        var end = from.add(unit.scale(len));
+        float damage = (float) (getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 1.6 + evoStage() * 2);
+        var box = new net.minecraft.world.phys.AABB(from, end).inflate(1.2);
+        for (var e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != this && e.isAlive() && !(e instanceof Parasite))) {
+            var p = e.position().add(0, e.getBbHeight() * 0.5, 0);
+            double t = Math.max(0, Math.min(len, p.subtract(from).dot(unit)));
+            if (p.distanceTo(from.add(unit.scale(t))) > 1.3) continue;
+            if (e.hurtServer(level, damageSources().mobAttack(this), damage)) {
+                e.knockback(0.9, -unit.x, -unit.z);
+                Parasitafilia.infect(e, this, 200, 0);
+            }
+        }
+        for (int i = 0; i <= 12; i++) {
+            var q = from.add(unit.scale(len * i / 12));
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, q.x, q.y, q.z, 2, 0.05, 0.05, 0.05, 0.05);
+        }
+        level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+            level.getBlockState(net.minecraft.core.BlockPos.containing(end).below())), end.x, end.y, end.z, 15, 0.3, 0.2, 0.3, 0.1);
+        playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.5f, 0.5f);
+    }
     private int teleportCooldown = 60;
 
     public InfectedMob(EntityType<? extends Monster> type, Level level) {
@@ -159,7 +238,8 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         if (!(level() instanceof ServerLevel server)) return;
         if (isFusing() || birthTicks() > 0) return;
         LivingEntity target = getTarget();
-        if (has(EXPLODE)) {
+        if (sourceId().equals("creeper")) tickSpear(server, target);
+        if (has(EXPLODE) && spearLeg < 0) {
             boolean close = target != null && distanceToSqr(target) < 9 && hasLineOfSight(target);
             fuse = Math.max(0, fuse + (close ? 1 : -1));
             setAction(fuse > 0 ? 1 : 0);

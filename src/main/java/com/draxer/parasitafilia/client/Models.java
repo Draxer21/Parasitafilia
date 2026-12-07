@@ -177,14 +177,31 @@ final class Models {
                 leg.xRot = -thigh[i] + sin(phase) * 0.35f * speed;
                 leg.getChild("shin" + i).xRot = thigh[i] * 1.25f + Math.max(0, cos(phase)) * 0.3f * speed;
             }
-            // Patas extra: cada individuo tiene entre 2 y 6 por lado
-            int left = 2 + Math.floorMod(s.twitchSeed, 5), right = 2 + Math.floorMod(s.twitchSeed / 5, 5);
+            // Patas extra: cada individuo tiene entre 2 y 6 por lado; una puede estar levantada como lanza
+            int windup = s.action >= com.draxer.parasitafilia.InfectedMob.SPEAR_WINDUP && s.action < com.draxer.parasitafilia.InfectedMob.SPEAR_WINDUP + 12
+                ? s.action - com.draxer.parasitafilia.InfectedMob.SPEAR_WINDUP : -1;
+            int strike = s.action >= com.draxer.parasitafilia.InfectedMob.SPEAR_STRIKE && s.action < com.draxer.parasitafilia.InfectedMob.SPEAR_STRIKE + 12
+                ? s.action - com.draxer.parasitafilia.InfectedMob.SPEAR_STRIKE : -1;
             for (int i = 0; i < 12; i++) {
                 int k = i / 2;
-                int count = i % 2 == 0 ? left : right;
-                boolean shown = false;
-                for (int j = 0; j < count; j++) if (Math.round(j * 5f / Math.max(1, count - 1)) == k) shown = true;
+                boolean shown = com.draxer.parasitafilia.InfectedMob.creeperLegShown(s.twitchSeed, i);
                 var l = body.getChild("xleg" + i);
+                float sx = i % 2 == 0 ? -1 : 1;
+                if (shown && (i == windup || i == strike)) {
+                    l.visible = true;
+                    var shin = l.getChild("xshin" + i);
+                    shin.zRot = 0; shin.xRot = 0;       // la pata se endereza como una lanza
+                    if (i == windup) {
+                        // levantada sobre el lomo, temblando
+                        l.zRot = -sx * 2.6f + sin(age * 2.5f) * 0.05f;
+                        l.xRot = 0.5f + sin(age * 3.1f) * 0.06f;
+                    } else {
+                        // clavada hacia delante y abajo
+                        l.zRot = -sx * 0.35f;
+                        l.xRot = -1.45f;
+                    }
+                    continue;
+                }
                 l.visible = shown;
                 if (!shown) continue;
                 float phase = walk * 0.6f + k * 1.1f + (i % 2) * (float) Math.PI;
