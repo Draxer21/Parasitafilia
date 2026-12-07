@@ -483,5 +483,17 @@
   "parasitafilia.reforma.start": "The creeper's flesh won't stay still... it is pulling itself back together.",
   "parasitafilia.reforma.born": "It devoured %s biomass blocks · power ×%s",
   "parasitafilia.diary.reforma": "A creeper burst and its flesh reformed into something worse near %s, %s",
-  "parasitafilia.creeper.tierN": "Flesh Colossus · Stage %s"
+  "parasitafilia.creeper.tierN": "Flesh Colossus · Stage %s",
+  "parasitafilia.trait.0": "human arms",
+  "parasitafilia.trait.1": "ribs and skull",
+  "parasitafilia.trait.2": "spider eyes and fangs",
+  "parasitafilia.trait.3": "End arms",
+  "parasitafilia.trait.4": "horns and fur",
+  "parasitafilia.trait.5": "blaze rods",
+  "parasitafilia.trait.6": "guardian spikes",
+  "parasitafilia.trait.7": "slime sacs",
+  "parasitafilia.trait.8": "membrane wings",
+  "parasitafilia.trait.9": "iron plates",
+  "parasitafilia.creeper.devour": "%s devoured %s",
+  "parasitafilia.creeper.devour_trait": "%s devoured %s and grew its %s"
 }

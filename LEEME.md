@@ -57,6 +57,24 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.8.6: el creeper devora a los suyos y toma sus rasgos
+- Desde la Abominación (etapa 1), el creeper **caza a otros infectados y asimilados** a 24 bloques. Si hay un jugador al que atacar, lo prefiere; si no, va por ellos.
+- Los ensarta con las patas-lanza o los muerde con la boca-flor. Si mueren, **se los come**: suma masa (su poder sube al momento, como con la biomasa), se cura y le sale el rasgo de lo que devoró.
+- Se puede comer a otro creeper reformado de etapa menor y hereda todos sus rasgos y su masa. Los rasgos también se conservan al reformarse.
+
+| Devora a... | Le sale... | Y gana... |
+|---|---|---|
+| Zombis, aldeanos, illagers, piglins, asimilados | Cuatro brazos humanos que manotean desde los flancos | +30 % de daño |
+| Esqueletos | Costillas que rompen los flancos y un cráneo en el lomo | Ráfagas de esquirlas de hueso a distancia |
+| Arañas | Racimo de 8 ojos rojos y quelíceros | Veneno al golpear y +25 % de velocidad |
+| Endermen, shulkers | Dos brazos negros larguísimos | Se teletransporta hacia ti y al recibir daño; a veces te teletransporta a ti |
+| Animales | Cuernos y matas de pelo y lana | Se regenera un 1 % por segundo y +25 % de velocidad |
+| Blazes, cubos de magma, ghasts | Varas de blaze girando alrededor | Inmune al fuego; prende fuego al golpear |
+| Guardianes, peces, ahogados | Púas de guardián que salen y entran, y agallas | Espinas contra golpes cuerpo a cuerpo; no se ahoga |
+| Slimes | Bolsas de baba que tiemblan bajo el vientre | Sin daño por caída; ralentiza al golpear |
+| Murciélagos, phantoms, abejas, gallinas | Alas de membrana que aletean | Saltos enormes sobre la presa; sin daño por caída |
+| Gólems, devastadores, warden | Placas de hierro remachadas | +12 de armadura y −25 % de daño recibido |
+
 ## Novedades 0.8.5: evolución sin límite y la biomasa se recupera
 - **Sin tope de etapas:** cada vez que el creeper estalla dentro de la infección, se reforma una etapa más arriba. Después del Coloso vienen "Coloso de carne · Etapa 3", 4, 5...
 - **Poder multiplicativo:** vida y daño se multiplican por 1,6 en cada etapa, y cada bloque de biomasa que su carne devoró en toda su historia suma un 10 % más. Ejemplo: etapa 5 con 20 bloques comidos ≈ ×31.

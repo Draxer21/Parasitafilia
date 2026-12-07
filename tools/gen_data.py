@@ -898,3 +898,18 @@ for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
         data['parasitafilia.reforma.born'] = 'Devoró %s bloques de biomasa · poder ×%s'
     w(path, data)
 print('0.8.5 datos ok')
+
+# ===================== 0.8.6 =====================
+TRAITS_ES = ['brazos humanos', 'costillas y cráneo', 'ojos y colmillos de araña', 'brazos del End', 'cuernos y pelaje',
+             'varas de blaze', 'púas de guardián', 'bolsas de baba', 'alas de membrana', 'placas de hierro']
+TRAITS_EN = ['human arms', 'ribs and skull', 'spider eyes and fangs', 'End arms', 'horns and fur',
+             'blaze rods', 'guardian spikes', 'slime sacs', 'membrane wings', 'iron plates']
+for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8'))
+    en = f == 'en_us'
+    for i, t in enumerate(TRAITS_EN if en else TRAITS_ES): data[f'parasitafilia.trait.{i}'] = t
+    data['parasitafilia.creeper.devour'] = '%s devoured %s' if en else '%s devoró a %s'
+    data['parasitafilia.creeper.devour_trait'] = '%s devoured %s and grew its %s' if en else '%s devoró a %s y le salieron %s'
+    w(path, data)
+print('0.8.6 datos ok')

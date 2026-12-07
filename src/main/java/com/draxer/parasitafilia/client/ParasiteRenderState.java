@@ -18,6 +18,8 @@ public final class ParasiteRenderState extends LivingEntityRenderState {
     public int action;
     /** Etapa del creeper monstruoso (0, 1 Abominación, 2 Coloso). */
     public int tier;
+    /** Rasgos devorados (máscara de Rasgos). */
+    public int traits;
     /** Estado del doble vanilla (Asimilado con skin de jugador). */
     public net.minecraft.client.renderer.entity.state.EntityRenderState inner;
     public java.util.List<net.minecraft.world.phys.Vec3> segments;

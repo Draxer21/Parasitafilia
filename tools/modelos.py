@@ -241,6 +241,61 @@ def creeper_monstruo():
         parts.append(P(f'fjaw_{side}_b', f'fmouth_{side}', (0, 3, 0), (0, 0, 0), [C(-3.5, -1, -6, 7, 1, 6, 'flesh', 'teeth')]))
     for i in range(3):
         parts.append(P(f'tumor{i}', 'body', (-3 + i * 3, -4.5, -4 + i * 4), (0, 0, 0), [C(-2.5, -4, -2.5, 5, 5, 5, 'sac', 'pustules')]))
+    # ---- Rasgos de lo que ha devorado (se muestran según la máscara de rasgos) ----
+    # Humano: cuatro brazos de infectado que salen de los flancos y manotean
+    for side, sx in (('l', -1), ('r', 1)):
+        for j in range(2):
+            n = f'harm_{side}{j}'
+            parts.append(P(n, 'body', (sx * 6, 1, -5 + j * 7), (-0.5, 0, -sx * 0.9), [C(-1.2, 0, -1.2, 2.4, 9, 2.4, 'zombie', 'veins')]))
+            parts.append(P(n + 'f', n, (0, 9, 0), (-0.9, 0, sx * 0.3), [C(-1, 0, -1, 2, 8, 2, 'zombie')]))
+            parts.append(P(n + 'h', n + 'f', (0, 8, 0), (0, 0, 0), [C(-1.5, 0, -1.2, 3, 2.5, 2.4, 'zombie'), C(-1.5, 2.5, -1.2, 0.8, 2, 0.8, 'zombie'),
+                                                                   C(0.7, 2.5, -1.2, 0.8, 2, 0.8, 'zombie')]))
+    # Hueso: costillas que rompen los flancos y un cráneo incrustado en el lomo
+    for side, sx in (('l', -1), ('r', 1)):
+        for k in range(4):
+            n = f'rib_{side}{k}'
+            parts.append(P(n, 'body', (sx * 5.5, -3, -6 + k * 3.8), (0, 0, -sx * 1.9), [C(-0.5, 0, -0.5, 1, 7, 1, 'bone')]))
+            parts.append(P(n + 'b', n, (0, 7, 0), (0, 0, sx * 1.6), [C(-0.45, 0, -0.45, 0.9, 7, 0.9, 'bone')]))
+    parts.append(P('skull', 'body', (0, -4, 4), (0.3, 0, 0.15), [C(-3, -6, -3, 6, 6, 6, 'bone', 'face')]))
+    # Araña: racimo de ojos rojos sobre la mandíbula superior y quelíceros
+    for k, (ex, ez) in enumerate(((-3, -3), (3, -3), (-1.5, -5), (1.5, -5), (-4, -7), (4, -7), (-2, -9), (2, -9))):
+        parts.append(P(f'seye{k}', 'jaw_top', (ex, -0.5, ez), (0, 0, 0), [C(-0.9, -1.2, -0.9, 1.8, 1.2, 1.8, 'spidereye')]))
+    for side, sx in (('l', -1), ('r', 1)):
+        parts.append(P(f'fang_{side}', 'head', (sx * 2.5, 4, -5), (0.4, 0, sx * 0.2), [C(-0.9, 0, -0.9, 1.8, 6, 1.8, 'chitin')]))
+        parts.append(P(f'fang_{side}t', f'fang_{side}', (0, 6, 0), (-0.9, 0, 0), [C(-0.6, 0, -0.6, 1.2, 4, 1.2, 'bone')]))
+    # Ender: dos brazos negros larguísimos que cuelgan del pecho
+    for side, sx in (('l', -1), ('r', 1)):
+        parts.append(P(f'earm_{side}', 'body', (sx * 3.5, 4, -6), (0.15, 0, sx * 0.1), [C(-0.9, 0, -0.9, 1.8, 26, 1.8, 'ender')]))
+        parts.append(P(f'earm_{side}f', f'earm_{side}', (0, 26, 0), (0.2, 0, 0), [C(-0.8, 0, -0.8, 1.6, 22, 1.6, 'ender')]))
+    # Bestia: cuernos en la mandíbula y matas de pelo/lana en el lomo
+    for side, sx in (('l', -1), ('r', 1)):
+        parts.append(P(f'horn_{side}', 'jaw_top', (sx * 5, 0, -2), (0.3, 0, sx * 0.7), [C(-1.2, -6, -1.2, 2.4, 6, 2.4, 'bone')]))
+        parts.append(P(f'horn_{side}t', f'horn_{side}', (0, -6, 0), (-0.6, 0, -sx * 0.5), [C(-0.8, -5, -0.8, 1.6, 5, 1.6, 'bone')]))
+    for k in range(3):
+        parts.append(P(f'furp{k}', 'body', ((k - 1) * 3.5, -4.2, -6 + k * 5), (0, k * 0.4, 0), [C(-3, -1.5, -3, 6, 1.5, 6, 'fur' if k != 1 else 'wool')]))
+    # Fuego: varas de blaze que giran alrededor del cuerpo
+    for k in range(6):
+        parts.append(P(f'brod{k}', 'body', (0, 0, 0), (0, 0, 0), [C(-0.8, -5, -0.8, 1.6, 10, 1.6, 'blaze')]))
+    # Acuático: púas de guardián que salen y entran, y agallas
+    for k in range(8):
+        ang = k * math.pi / 4
+        parts.append(P(f'gspike{k}', 'body', (math.cos(ang) * 6, -2 + (k % 2) * 3, math.sin(ang) * 9), (0, 0, 0),
+                       [C(-0.6, -6, -0.6, 1.2, 6, 1.2, 'guardian')]))
+    for side, sx in (('l', -1), ('r', 1)):
+        for k in range(3):
+            parts.append(P(f'gill_{side}{k}', 'body', (sx * 6.1, -1 + k * 1.6, 4), (0, 0, 0), [C(-0.2, -0.3, -2.5, 0.4, 0.6, 5, 'cavity')]))
+    # Gelatina: bolsas de baba colgando del vientre
+    for k in range(3):
+        parts.append(P(f'goo{k}', 'body', ((k - 1) * 4, 4, -4 + k * 4), (0, 0, 0), [C(-2.5, 0, -2.5, 5, 4 + k, 5, 'slime')]))
+    # Volador: alas de membrana en el lomo
+    for side, sx in (('l', -1), ('r', 1)):
+        parts.append(P(f'wing_{side}', 'body', (sx * 5, -4, -1), (0, 0, 0),
+                       [C(-24 if sx < 0 else 0, -0.25, -7, 24, 0.5, 14, 'membrane', 'veins'), C(-24 if sx < 0 else 0, -0.8, -7.5, 24, 1.6, 1.6, 'bone')]))
+    # Gólem: placas de hierro remachadas sobre el lomo y los flancos
+    parts.append(P('iplate0', 'body', (0, -4.3, -4), (0, 0, 0), [C(-6.5, -1.2, -4, 13, 1.2, 8, 'metal', 'plates')]))
+    parts.append(P('iplate1', 'body', (0, -4.3, 5), (0, 0, 0), [C(-6.5, -1.2, -3.5, 13, 1.2, 7, 'metal', 'plates')]))
+    for side, sx in (('l', -1), ('r', 1)):
+        parts.append(P(f'iplate_{side}', 'body', (sx * 6.2, 0, 0), (0, 0, 0), [C(-0.6, -3.5, -7, 1.2, 7, 14, 'metal', 'plates')]))
     # Hasta 6 patas extra por lado (cada individuo muestra de 2 a 6): zancos de araña que suben y bajan hasta el suelo
     body_y, attach_y = -57, 1
     for i in range(12):
@@ -267,7 +322,7 @@ MODELS = {
     'alado': (alado, (128, 64)),
     'reina': (reina, (256, 256)),
     'nodo': (nodo, (128, 128)),
-    'creeper_monstruo': (creeper_monstruo, (256, 256)),
+    'creeper_monstruo': (creeper_monstruo, (256, 512)),
 }
 
 # Modelos que reusan la geometría de otro con otra paleta

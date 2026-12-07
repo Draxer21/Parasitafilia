@@ -240,6 +240,30 @@ public final class SelfTest {
                     int back = 0;
                     for (int k = 1; k <= 8; k++) if (BiomasaBlock.isHiveBlock(level.getBlockState(sc.offset(k, 0, 0)))) back++;
                     LOG.info("[Parasitafilia selftest] cicatrices: {}/8 bloques reinfectados en {} pasos ({} ticks)", back, ticksUsed + 1, (ticksUsed + 1) * 5);
+                    // Devorar: una Abominación se come a un zombi, un esqueleto, una araña y un enderman infectados
+                    BlockPos dp = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rp.offset(-25, 0, 0));
+                    var ab = ParasiteEntities.INFECTED.get("creeper").get().spawn(level, dp, EntitySpawnReason.COMMAND);
+                    if (ab != null) {
+                        ab.applyCreeperTier(1, 0);
+                        double hpBefore = ab.getMaxHealth();
+                        for (String id : new String[]{"zombie", "skeleton", "spider", "enderman", "cow"}) {
+                            var prey = ParasiteEntities.INFECTED.get(id).get().spawn(level, dp.offset(3, 0, 0), EntitySpawnReason.COMMAND);
+                            if (prey == null) continue;
+                            for (int k = 0; k < 10 && prey.isAlive() && !prey.isRemoved(); k++) ab.devourForTest(prey);
+                        }
+                        LOG.info("[Parasitafilia selftest] devorar: {} presas, rasgos {} ({}), masa {}, vida {} -> {}, escudo de daño de fuego {}",
+                            ab.devoured(), Integer.toBinaryString(ab.creeperTraits()), Rasgos.list(ab.creeperTraits()).getString(), ab.reformMass(),
+                            hpBefore, ab.getMaxHealth(), ab.fireImmune());
+                        // Lo que devoró se hereda al reformarse
+                        BlockPos ap = ab.blockPosition();
+                        ab.burstForTest();
+                        var rm = level.getEntitiesOfClass(Reforma.class, new net.minecraft.world.phys.AABB(ap).inflate(6));
+                        if (!rm.isEmpty()) {
+                            rm.get(0).reformForTest();
+                            var nb = level.getEntitiesOfClass(InfectedMob.class, new net.minecraft.world.phys.AABB(ap).inflate(10), im -> im.creeperTier() == 2);
+                            LOG.info("[Parasitafilia selftest] rasgos heredados tras reformarse: {}", nb.isEmpty() ? "ninguno" : Integer.toBinaryString(nb.get(0).creeperTraits()));
+                        }
+                    }
                 } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en reforma", t); }
                 var marea = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(Focos.waterTier(4));
                 LOG.info("[Parasitafilia selftest] biomas de marea cargados: {}; tono a 0/60/150 bloques al día 8: {}/{}/{}", marea.isPresent(),

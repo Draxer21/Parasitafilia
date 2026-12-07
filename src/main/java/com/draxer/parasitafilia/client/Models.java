@@ -177,6 +177,60 @@ final class Models {
                 leg.xRot = -thigh[i] + sin(phase) * 0.35f * speed;
                 leg.getChild("shin" + i).xRot = thigh[i] * 1.25f + Math.max(0, cos(phase)) * 0.3f * speed;
             }
+            // Rasgos de lo devorado
+            int tr = s.traits;
+            boolean hum = (tr & 1) != 0, hue = (tr & 2) != 0, ara = (tr & 4) != 0, end = (tr & 8) != 0, bes = (tr & 16) != 0;
+            boolean fue = (tr & 32) != 0, acu = (tr & 64) != 0, gel = (tr & 128) != 0, vol = (tr & 256) != 0, gol = (tr & 512) != 0;
+            for (String side : new String[]{"l", "r"}) {
+                float sx = side.equals("l") ? -1 : 1;
+                for (int j = 0; j < 2; j++) {
+                    var arm = body.getChild("harm_" + side + j);
+                    arm.visible = hum;
+                    if (hum) {   // manotean como si buscaran algo que agarrar
+                        float g = sin(age * 0.17f + j * 1.7f + sx);
+                        arm.xRot = -0.5f + g * 0.5f;
+                        arm.getChild("harm_" + side + j + "f").xRot = -0.9f - Math.abs(g) * 0.6f;
+                    }
+                }
+                for (int k = 0; k < 4; k++) body.getChild("rib_" + side + k).visible = hue;
+                var fang = head.getChild("fang_" + side);
+                fang.visible = ara;
+                if (ara) fang.zRot = sx * (0.2f + 0.25f * Math.abs(sin(age * 0.3f)));
+                var earm = body.getChild("earm_" + side);
+                earm.visible = end;
+                if (end) { earm.xRot = 0.15f + sin(age * 0.05f + sx) * 0.25f; earm.zRot = sx * (0.1f + sin(age * 0.07f) * 0.08f); }
+                head.getChild("jaw_top").getChild("horn_" + side).visible = bes;
+                for (int k = 0; k < 3; k++) body.getChild("gill_" + side + k).visible = acu;
+                var wing = body.getChild("wing_" + side);
+                wing.visible = vol;
+                if (vol) wing.zRot = sx * (sin(age * 0.35f) * 0.45f - 0.15f);
+                body.getChild("iplate_" + side).visible = gol;
+            }
+            body.getChild("skull").visible = hue;
+            for (int k = 0; k < 8; k++) head.getChild("jaw_top").getChild("seye" + k).visible = ara;
+            for (int k = 0; k < 3; k++) body.getChild("furp" + k).visible = bes;
+            for (int k = 0; k < 6; k++) {
+                var rod = body.getChild("brod" + k);
+                rod.visible = fue;
+                if (fue) {   // las varas orbitan alrededor del cuerpo
+                    float a = age * 0.08f + k * (float) Math.PI / 3;
+                    rod.x = (float) Math.cos(a) * 11;
+                    rod.z = (float) Math.sin(a) * 14;
+                    rod.y = sin(age * 0.1f + k) * 3 - 2;
+                }
+            }
+            for (int k = 0; k < 8; k++) {
+                var sp = body.getChild("gspike" + k);
+                sp.visible = acu;
+                if (acu) sp.yScale = 0.4f + 0.6f * Math.max(0, sin(age * 0.12f + k * 0.8f));
+            }
+            for (int k = 0; k < 3; k++) {
+                var goo = body.getChild("goo" + k);
+                goo.visible = gel;
+                if (gel) { float w = 1 + sin(age * 0.2f + k * 2) * 0.12f; goo.xScale = goo.zScale = w; goo.yScale = 2 - w; }
+            }
+            body.getChild("iplate0").visible = gol;
+            body.getChild("iplate1").visible = gol;
             // Etapas de reforma: Abominación (boca trasera y púas) y Coloso (bocas en los flancos y tumores)
             var head2 = body.getChild("head2");
             head2.visible = s.tier >= 1;

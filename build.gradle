@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '0.8.5'
+version = '0.8.6'
 group = 'com.draxer.parasitafilia'
 base { archivesName = 'parasitafilia-mc26.2' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)

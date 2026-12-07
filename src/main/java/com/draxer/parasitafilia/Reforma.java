@@ -30,7 +30,7 @@ public class Reforma extends Parasite {
     private static final EntityDataAccessor<Integer> MASS = SynchedEntityData.defineId(Reforma.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(Reforma.class, EntityDataSerializers.INT);
     public static final int MAX_MASS = 10, MIN_TICKS = 160, MAX_TICKS = 420;
-    private int tier = 1, carriedEvo, carriedMass;
+    private int tier = 1, carriedEvo, carriedMass, carriedTraits, carriedDevoured;
     private BlockPos food;
 
     public Reforma(EntityType<? extends Monster> type, Level level) {
@@ -65,6 +65,8 @@ public class Reforma extends Parasite {
         r.tier = creeper.creeperTier() + 1;
         r.carriedEvo = creeper.evoStage();
         r.carriedMass = creeper.reformMass();
+        r.carriedTraits = creeper.creeperTraits();
+        r.carriedDevoured = creeper.devoured();
         r.snapTo(creeper.getX(), creeper.getY(), creeper.getZ(), 0, 0);
         var hp = r.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
         if (hp != null) hp.setBaseValue(Math.min(1000, 30 * Math.pow(1.5, r.tier)));
@@ -142,6 +144,7 @@ public class Reforma extends Parasite {
         if (born == null) { discard(); return; }
         born.snapTo(getX(), getY(), getZ(), random.nextFloat() * 360, 0);
         born.applyCreeperTier(tier, carriedMass + mass());
+        born.setCreeperTraits(carriedTraits, carriedDevoured);
         level.addFreshEntity(born);
         for (int k = 0; k < carriedEvo; k++) born.evolve();
         born.startBirth();
@@ -169,6 +172,8 @@ public class Reforma extends Parasite {
         out.putInt("Tier", tier);
         out.putInt("Evo", carriedEvo);
         out.putInt("CarriedMass", carriedMass);
+        out.putInt("Traits", carriedTraits);
+        out.putInt("Devoured", carriedDevoured);
         out.putInt("Mass", mass());
         out.putInt("Age", age());
     }
@@ -178,6 +183,8 @@ public class Reforma extends Parasite {
         tier = in.getIntOr("Tier", 1);
         carriedEvo = in.getIntOr("Evo", 0);
         carriedMass = in.getIntOr("CarriedMass", 0);
+        carriedTraits = in.getIntOr("Traits", 0);
+        carriedDevoured = in.getIntOr("Devoured", 0);
         entityData.set(MASS, in.getIntOr("Mass", 0));
         entityData.set(AGE, in.getIntOr("Age", 0));
     }

@@ -126,6 +126,7 @@ public final class ClientSetup {
             state.twitchSeed = mob.getId();
             state.action = mob instanceof com.draxer.parasitafilia.InfectedMob im ? im.action() : 0;
             state.tier = mob instanceof com.draxer.parasitafilia.InfectedMob im2 ? im2.creeperTier() : 0;
+            state.traits = mob instanceof com.draxer.parasitafilia.InfectedMob im3 ? im3.creeperTraits() : 0;
             var viewer = net.minecraft.client.Minecraft.getInstance().player;
             if (viewer != null) {
                 var eye = viewer.getEyePosition(partialTick);

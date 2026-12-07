@@ -483,5 +483,17 @@
   "parasitafilia.reforma.start": "La carne del creeper no se queda quieta... se está juntando otra vez.",
   "parasitafilia.reforma.born": "Devoró %s bloques de biomasa · poder ×%s",
   "parasitafilia.diary.reforma": "Un creeper estalló y su carne se reformó en algo peor cerca de %s, %s",
-  "parasitafilia.creeper.tierN": "Coloso de carne · Etapa %s"
+  "parasitafilia.creeper.tierN": "Coloso de carne · Etapa %s",
+  "parasitafilia.trait.0": "brazos humanos",
+  "parasitafilia.trait.1": "costillas y cráneo",
+  "parasitafilia.trait.2": "ojos y colmillos de araña",
+  "parasitafilia.trait.3": "brazos del End",
+  "parasitafilia.trait.4": "cuernos y pelaje",
+  "parasitafilia.trait.5": "varas de blaze",
+  "parasitafilia.trait.6": "púas de guardián",
+  "parasitafilia.trait.7": "bolsas de baba",
+  "parasitafilia.trait.8": "alas de membrana",
+  "parasitafilia.trait.9": "placas de hierro",
+  "parasitafilia.creeper.devour": "%s devoró a %s",
+  "parasitafilia.creeper.devour_trait": "%s devoró a %s y le salieron %s"
 }

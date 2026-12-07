@@ -43,6 +43,10 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     /** Etapa del creeper monstruoso: 0 normal, 1 Abominación, 2 Coloso (se reforma al estallar). */
     private static final EntityDataAccessor<Integer> CREEPER_TIER = SynchedEntityData.defineId(InfectedMob.class, EntityDataSerializers.INT);
     private int reformMass;
+    /** Rasgos de lo que ha devorado (máscara de {@link Rasgos}). */
+    private static final EntityDataAccessor<Integer> TRAITS = SynchedEntityData.defineId(InfectedMob.class, EntityDataSerializers.INT);
+    private int devoured;
+    private @Nullable LivingEntity prey;
     /** Lo que su vida "debería" ser por encima del tope de 1024 de Minecraft: el daño recibido se divide por esto. */
     private float toughness = 1;
 
@@ -115,14 +119,21 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         var end = from.add(unit.scale(len));
         float damage = (float) (getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 1.6 + evoStage() * 2);
         var box = new net.minecraft.world.phys.AABB(from, end).inflate(1.2);
-        for (var e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != this && e.isAlive() && !(e instanceof Parasite))) {
+        float mult = Rasgos.damageMultiplier(creeperTraits());
+        for (var e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != this && e.isAlive() && (!(e instanceof Parasite) || e == prey))) {
             var p = e.position().add(0, e.getBbHeight() * 0.5, 0);
             double t = Math.max(0, Math.min(len, p.subtract(from).dot(unit)));
             if (p.distanceTo(from.add(unit.scale(t))) > 1.3) continue;
-            if (e.hurtServer(level, damageSources().mobAttack(this), damage)) {
+            if (e == prey) {   // la presa: ensartada y, si muere, devorada
+                e.hurtServer(level, damageSources().generic(), damage * mult);
+                if (!e.isAlive() || e.isDeadOrDying()) absorb(level, e);
+                continue;
+            }
+            if (e.hurtServer(level, damageSources().mobAttack(this), damage * mult)) {
                 e.push(unit.x * 0.9, 0.35, unit.z * 0.9);
                 e.hurtMarked = true;
                 Parasitafilia.infect(e, this, 200, 0);
+                Rasgos.onHit(creeperTraits(), e, creeperTier());
             }
         }
         for (int i = 0; i <= 12; i++) {
@@ -190,6 +201,93 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     }
 
     public int reformMass() { return reformMass; }
+    public int creeperTraits() { return entityData.get(TRAITS); }
+    public int devoured() { return devoured; }
+    public void setCreeperTraits(int mask, int eaten) {
+        entityData.set(TRAITS, mask);
+        devoured = eaten;
+        applyTraitStats();
+    }
+
+    private void applyTraitStats() {
+        var key = Parasitafilia.id("creeper_traits");
+        int mask = creeperTraits();
+        var armor = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        if (armor != null) {
+            armor.removeModifier(key);
+            if (Rasgos.has(mask, Rasgos.GOLEM)) armor.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(key, 12,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        }
+        var speed = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            speed.removeModifier(key);
+            if (Rasgos.has(mask, Rasgos.BESTIA) || Rasgos.has(mask, Rasgos.ARANA)) speed.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(key, 0.25,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+    }
+
+    @Override public boolean fireImmune() { return Rasgos.has(creeperTraits(), Rasgos.FUEGO) || super.fireImmune(); }
+
+    /** El creeper reformado caza a otros infectados y asimilados para devorarlos. */
+    private void tickHunt(ServerLevel level) {
+        if (prey != null && (!prey.isAlive() || prey.distanceToSqr(this) > 40 * 40)) prey = null;
+        if (prey == null && tickCount % 20 == 0) {
+            double best = Double.MAX_VALUE;
+            for (var e : level.getEntitiesOfClass(Parasite.class, getBoundingBox().inflate(24), this::edible)) {
+                double d = e.distanceToSqr(this);
+                if (d < best) { best = d; prey = e; }
+            }
+        }
+        if (prey == null) return;
+        LivingEntity t = getTarget();
+        if (t instanceof net.minecraft.world.entity.player.Player && t.isAlive()) return;   // los jugadores primero
+        if (tickCount % 10 == 0) getNavigation().moveTo(prey, 1.15);
+        getLookControl().setLookAt(prey, 30, 30);
+        double reach = getBbWidth() / 2 + prey.getBbWidth() / 2 + 2.5;
+        if (tickCount % 20 == 0 && distanceToSqr(prey) < reach * reach) bite(level, prey);
+    }
+
+    private boolean edible(Parasite e) {
+        if (e == this || !e.isAlive() || e.isNoAi()) return false;
+        if (e instanceof InfectedBoss || e instanceof JefeBase) return false;
+        if (e instanceof InfectedMob im) return !im.sourceId().equals("creeper") || im.creeperTier() < creeperTier();
+        return e instanceof Asimilado;
+    }
+
+    /** Mordida con la boca-flor: si la presa muere, se la come. */
+    private void bite(ServerLevel level, LivingEntity victim) {
+        float dmg = (float) getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 2.5f * Rasgos.damageMultiplier(creeperTraits());
+        playSound(SoundEvents.EVOKER_FANGS_ATTACK, 2f, 0.5f);
+        level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Parasitafilia.BIOMASA.get().defaultBlockState()),
+            victim.getX(), victim.getY(0.5), victim.getZ(), 30, 0.4, 0.4, 0.4, 0.2);
+        victim.hurtServer(level, damageSources().generic(), dmg);
+        if (!victim.isAlive() || victim.isDeadOrDying()) absorb(level, victim);
+    }
+
+    public void devourForTest(LivingEntity victim) { if (level() instanceof ServerLevel level) { bite(level, victim); } }
+
+    /** Se come a la presa: crece, se cura y toma su rasgo. */
+    private void absorb(ServerLevel level, LivingEntity victim) {
+        int trait = Rasgos.of(victim);
+        int mask = creeperTraits();
+        int gained = -1;
+        if (victim instanceof InfectedMob im && im.sourceId().equals("creeper")) {
+            mask |= im.creeperTraits();              // otro creeper reformado: hereda todo lo que él traía
+            reformMass += im.reformMass();
+        }
+        if (trait >= 0 && !Rasgos.has(mask, trait)) { mask |= 1 << trait; gained = trait; }
+        devoured++;
+        reformMass += 2 + (victim instanceof Parasite p ? p.evoStage() : 0);
+        float frac = getHealth() / getMaxHealth();
+        applyCreeperTier(creeperTier(), reformMass);
+        setCreeperTraits(mask, devoured);
+        setHealth(Math.min(getMaxHealth(), getMaxHealth() * frac + victim.getMaxHealth() * 2));
+        level.sendParticles(ParticleTypes.SQUID_INK, victim.getX(), victim.getY(0.5), victim.getZ(), 40, 0.5, 0.5, 0.5, 0.05);
+        playSound(SoundEvents.PLAYER_BURP, 3f, 0.4f);
+        Rasgos.announce(level, this, victim, gained);
+        victim.discard();
+        if (victim == prey) prey = null;
+    }
 
     public static net.minecraft.network.chat.MutableComponent tierName(int tier) {
         return tier <= 2 ? net.minecraft.network.chat.Component.translatable("parasitafilia.creeper.tier" + tier)
@@ -229,6 +327,10 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
 
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (toughness > 1 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) amount /= toughness;
+        if (creeperTraits() != 0) {
+            amount = Rasgos.onHurt(this, level, creeperTraits(), source, amount);
+            if (amount <= 0) return false;
+        }
         return super.hurtServer(level, source, amount);
     }
     protected void setAction(int value) { entityData.set(ACTION, value); }
@@ -237,6 +339,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         super.defineSynchedData(builder);
         builder.define(ACTION, 0);
         builder.define(CREEPER_TIER, 0);
+        builder.define(TRAITS, 0);
     }
 
     @Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
@@ -244,6 +347,8 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         out.putInt("CreeperTier", creeperTier());
         out.putInt("ReformMass", reformMass);
         out.putFloat("Toughness", toughness);
+        out.putInt("Traits", creeperTraits());
+        out.putInt("Devoured", devoured);
     }
 
     @Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
@@ -252,6 +357,9 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         if (tier > 0) entityData.set(CREEPER_TIER, tier);
         reformMass = in.getIntOr("ReformMass", 0);
         toughness = in.getFloatOr("Toughness", 1f);
+        entityData.set(TRAITS, in.getIntOr("Traits", 0));
+        devoured = in.getIntOr("Devoured", 0);
+        applyTraitStats();
     }
 
     // ---- Movimiento ----
@@ -315,7 +423,15 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         if (!(level() instanceof ServerLevel server)) return;
         if (isFusing() || birthTicks() > 0) return;
         LivingEntity target = getTarget();
-        if (sourceId().equals("creeper")) tickSpear(server, target);
+        if (sourceId().equals("creeper")) {
+            LivingEntity spearAt = target;
+            if (creeperTier() > 0 && !isNoAi()) {
+                tickHunt(server);
+                if (!(target instanceof net.minecraft.world.entity.player.Player) && prey != null) spearAt = prey;
+                if (tickCount % 20 == 0) Rasgos.tickSecond(this, server, creeperTraits(), tickCount / 20, target);
+            }
+            tickSpear(server, spearAt);
+        }
         if (has(EXPLODE) && spearLeg < 0) {
             boolean close = target != null && distanceToSqr(target) < 9 && hasLineOfSight(target);
             fuse = Math.max(0, fuse + (close ? 1 : -1));
