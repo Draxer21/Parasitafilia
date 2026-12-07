@@ -73,7 +73,7 @@ public final class Galeria {
             e.setInvulnerable(true);
             e.setNoGravity(true);
             if (e instanceof Parasite par) for (int k = 0; k < (int) portraits[i][1]; k++) par.evolve();
-            double dist = (double) portraits[i][2];
+            double dist = (double) portraits[i][2] * 0.75;
             double h = e.getBbHeight();
             double eyeY = Y + Math.max(1.0, h * 0.75);
             double pitch = Math.toDegrees(Math.atan2(eyeY + 1.62 - (Y + h * 0.5), dist));

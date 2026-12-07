@@ -57,6 +57,16 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.8.0: modelos grotescos
+
+- **Infectados vanilla deformados según su especie:** a los aldeanos e illagers se les abre la cabeza en una flor de carne con tentáculos, a los creepers también; los esqueletos tienen la caja torácica rellena de carne que late; las arañas, patas extra de hueso; vacas, cerdos, ovejas y caballos, una boca dentada en el vientre; las gallinas, un cuello estirado con ojos; los lobos y zorros, la mandíbula desencajada.
+- **Extremidades tomadas:** uno de cada tres infectados tiene un brazo o una pata cubierta por una vaina de carne de la que sale un tentáculo.
+- **Deformación según la evolución:** primitivo (uno o dos tumores), adaptado (ojos que te siguen, más protuberancias, púas) y puro (irreconocible: tentáculos, púas, bocas).
+- **Piel cruda y venas que laten:** desgarros con músculo fibroso, astillas de hueso, racimos de ojos y una red de venas que se ilumina con el pulso.
+- **Animación:** los tumores se inflan, los tentáculos se retuercen, las bocas se abren y los pétalos respiran. Además hay tirones bruscos, la cabeza que gira de golpe 180° y un andar a trompicones.
+- **Muerte con restos:** al morir revientan en trozos de carne que saltan y desaparecen en unos segundos, y dejan manchas de restos en el suelo que se pudren solas.
+- **Formas rediseñadas:** el Rastrero es ahora un ciempiés de 6 segmentos con patas en ola, mandíbulas y antenas (el Recolector usa el mismo cuerpo); el Bruto tiene una garra gigante, un brazo atrofiado, la cabeza hundida en el pecho y las costillas al aire; el Escupidor hincha el saco antes de escupir y se le rasgan las mejillas; el Alado tiene alas de membrana rotas y vísceras colgando; la Reina tiene un saco de huevos que late, tres cabezas y larvas que reptan por el abdomen; y el Nodo es un corazón con raíces y un ojo que te sigue y parpadea. Al Asimilado se le ve media cara arrancada, las costillas y el brazo convertido en tentáculo.
+
 ## Novedades 0.7.3
 
 - **Visor de colmena** (casco: quitina, núcleo evolutivo y vidrio tintado): mientras lo llevas puesto ves a los parásitos a 40 bloques con **contorno rojo a través de las paredes**. Solo lo ves tú, y se gasta poco a poco mientras hay parásitos cerca.
