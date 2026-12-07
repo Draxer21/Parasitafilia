@@ -661,3 +661,163 @@ def visor_item(img):
     put(img, 1, 7, (90, 64, 80)); put(img, 14, 7, (90, 64, 80))
 item('visor_colmena', visor_item)
 print('visor ok')
+
+# ===================== 0.7.4: armadura de quitina rediseñada =====================
+# Caparazón de insecto: placas segmentadas con bisel (borde claro arriba, sombra abajo), brillo especular,
+# vetas carmesí entre placas, pústulas ámbar y espinas de hueso en hombros y casco.
+CH_BASE = [(58, 26, 48), (66, 30, 55), (74, 35, 62)]
+CH_HI, CH_HI2, CH_SH, CH_GAP = (140, 92, 124), (196, 150, 182), (30, 12, 24), (112, 18, 38)
+AMBER, AMBER_D, BONE, BONE_D = (240, 206, 72), (190, 140, 40), (224, 210, 182), (160, 140, 112)
+
+def plates(img, x0, y0, w, h, seg=3, seed=0, vertical=False):
+    """Rellena una cara con placas segmentadas biseladas."""
+    r = random.Random(seed)
+    for y in range(h):
+        for x in range(w):
+            k = (x if vertical else y) % seg
+            c = CH_BASE[(x * 7 + y * 3 + seed) % 3]
+            if k == 0: c = CH_HI
+            elif k == 1 and seg > 2: c = tuple(min(255, v + 18) for v in c)
+            elif k == seg - 1: c = CH_SH
+            put(img, x0 + x, y0 + y, c)
+    # vetas carmesí entre algunas placas
+    for _ in range(max(1, w * h // 40)):
+        x, y = r.randrange(w), r.randrange(h)
+        if ((x if vertical else y) % seg) == seg - 1: put(img, x0 + x, y0 + y, CH_GAP)
+    # brillo especular
+    for _ in range(max(1, w * h // 30)):
+        x, y = r.randrange(w), r.randrange(h)
+        if ((x if vertical else y) % seg) == 1: put(img, x0 + x, y0 + y, CH_HI2)
+
+def frame_face(img, x0, y0, w, h):
+    for x in range(w): put(img, x0 + x, y0, CH_HI); put(img, x0 + x, y0 + h - 1, CH_SH)
+    for y in range(h): put(img, x0, y0 + y, CH_SH); put(img, x0 + w - 1, y0 + y, CH_SH)
+
+def box(img, u, v, w, h, d, seg=3, seed=0):
+    """Pinta las 6 caras de una caja de modelo (layout UV estándar de Minecraft)."""
+    plates(img, u + d, v, w, d, seg, seed + 1, vertical=True)            # arriba
+    plates(img, u + d + w, v, w, d, seg, seed + 2, vertical=True)        # abajo
+    plates(img, u, v + d, d, h, seg, seed + 3)                           # derecha
+    plates(img, u + d, v + d, w, h, seg, seed + 4)                       # frente
+    plates(img, u + d + w, v + d, d, h, seg, seed + 5)                   # izquierda
+    plates(img, u + d + w + d, v + d, w, h, seg, seed + 6)               # atrás
+    for (fx, fy, fw, fh) in ((u, v + d, d, h), (u + d, v + d, w, h), (u + d + w, v + d, d, h), (u + 2 * d + w, v + d, w, h)):
+        frame_face(img, fx, fy, fw, fh)
+
+def pustules(img, pts):
+    for (x, y) in pts:
+        put(img, x, y, AMBER); put(img, x + 1, y, AMBER_D)
+
+# --- Capa 1: casco, peto (cuerpo + brazos) y botas ---
+L1 = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
+box(L1, 0, 0, 8, 8, 8, seg=3, seed=10)          # cabeza
+box(L1, 16, 16, 8, 12, 4, seg=4, seed=20)       # cuerpo
+box(L1, 40, 16, 4, 12, 4, seg=3, seed=30)       # brazo
+box(L1, 0, 16, 4, 12, 4, seg=3, seed=40)        # pierna (botas usan la parte baja)
+# Casco: frente con rendija de visión, ojos compuestos y mandíbulas
+for x in range(8, 16):
+    put(L1, x, 11, CH_SH); put(L1, x, 12, (20, 6, 14))
+for (ex) in (9, 13):
+    put(L1, ex, 12, (255, 70, 60)); put(L1, ex + 1, 12, (200, 30, 40)); put(L1, ex, 11, (120, 20, 30))
+for x in (9, 14): put(L1, x, 15, BONE); put(L1, x, 14, BONE_D)       # mandíbulas
+put(L1, 11, 8, BONE); put(L1, 12, 8, BONE); put(L1, 11, 9, BONE_D); put(L1, 12, 9, BONE_D)  # cresta frontal
+for x in range(9, 15, 2): put(L1, x, 0, BONE); put(L1, x, 1, BONE_D)  # espinas en la coronilla (arriba)
+# Peto: quilla central, placas pectorales y pústulas
+for y in range(20, 32): put(L1, 23, y, CH_HI2 if y % 3 == 1 else CH_HI); put(L1, 24, y, CH_SH)
+for x in range(20, 28): put(L1, x, 24, CH_GAP)
+pustules(L1, [(21, 27), (26, 22), (25, 29)])
+pustules(L1, [(34, 25), (37, 29)])                                     # espalda
+# Hombreras con espinas de hueso (cara superior y exterior del brazo)
+for x in range(44, 48, 2): put(L1, x, 16, BONE); put(L1, x, 17, BONE_D)
+for y in range(20, 23): put(L1, 40, y, BONE if y < 22 else BONE_D); put(L1, 41, y + 1, BONE_D)
+pustules(L1, [(45, 27)])
+# Botas: refuerzo de hueso en la puntera
+for x in range(4, 8): put(L1, x, 31, BONE_D); put(L1, x, 30, BONE)
+save(L1, f'{R}/entity/equipment/humanoid/quitina.png')
+
+# --- Capa 2: grebas (cintura + piernas) ---
+L2 = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
+box(L2, 16, 16, 8, 12, 4, seg=4, seed=50)
+box(L2, 0, 16, 4, 12, 4, seg=4, seed=60)
+for x in range(20, 28): put(L2, x, 20, BONE_D); put(L2, x, 21, CH_GAP)  # cinturón
+for y in (23, 26): put(L2, 4, y, BONE); put(L2, 7, y, BONE)             # rodilleras
+pustules(L2, [(5, 28)])
+save(L2, f'{R}/entity/equipment/humanoid_leggings/quitina.png')
+
+# --- Iconos a juego ---
+def icon(mask, accents):
+    def d(img):
+        rows = mask.strip('\n').split('\n')
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch == '.': continue
+                if ch == '#': c = CH_BASE[(x + y) % 3] if (y % 3) else CH_HI
+                elif ch == 'o': c = CH_SH
+                elif ch == 'h': c = CH_HI2
+                elif ch == 'b': c = BONE
+                elif ch == 'a': c = AMBER
+                elif ch == 'r': c = (230, 50, 50)
+                else: continue
+                put(img, x, y, c)
+    return d
+item('casco_quitina', icon('''
+................
+................
+.....b....b.....
+....oooooooo....
+...o##h####ho...
+..o##########o..
+..o#h########o..
+..o##########o..
+..oorroooorroo..
+..o#o......o#o..
+..ob........bo..
+................
+''', None))
+item('peto_quitina', icon('''
+................
+..oob......boo..
+.o##o......o##o.
+.o#h#oooooo#h#o.
+.o####h##h####o.
+..oo##########o.
+...o###oo###o...
+...o##h#a##ho...
+...o####o###o...
+...o###oo#a#o...
+...o##h#o###o...
+...o####o###o...
+....oooooooo....
+................
+''', None))
+item('grebas_quitina', icon('''
+................
+...oooooooooo...
+...obbbbbbbbo...
+...o###oo###o...
+...o#h#oo#h#o...
+...o###..###o...
+...ob##..##bo...
+...o###..###o...
+...o#h#..#h#o...
+...o###..###o...
+...o#a#..###o...
+...ooo....ooo...
+................
+''', None))
+item('botas_quitina', icon('''
+................
+................
+................
+................
+...ooo....ooo...
+...o#o....o#o...
+...oho....oho...
+...o#o....o#o...
+..o##o...o##o...
+.o#h#o..o#h#o...
+.obbbo..obbbo...
+.ooooo..ooooo...
+................
+''', None))
+print('quitina 0.7.4 ok')

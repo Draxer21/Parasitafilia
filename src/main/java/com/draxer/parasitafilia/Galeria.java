@@ -65,9 +65,10 @@ public final class Galeria {
         stand(level, x0 + 2, za, true, false);
         stand(level, x0 + 4, za, true, true);
         stand(level, x0 + 6, za, false, true);
-        STATIONS.add(new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 0});
+        STATIONS.add(0, new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 0});
+        STATIONS.add(0, new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 0});
         // Con el visor puesto, de vuelta a la primera fila: contornos rojos
-        STATIONS.add(new double[]{STATIONS.get(1)[0], Y + 2.5, z0 - 9, 0, 12, 1});
+        STATIONS.add(new double[]{STATIONS.get(3)[0], Y + 2.5, z0 - 9, 0, 12, 1});
         LOG.info("[Parasitafilia galeria] {} formas y {} jefes en {} estaciones", normal.size(), bosses.size(), STATIONS.size());
     }
 
