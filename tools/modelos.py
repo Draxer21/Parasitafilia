@@ -221,13 +221,22 @@ def creeper_monstruo():
         parts.append(P(f'leg{i}', 'body', (sx * 5, 3.5, sz * 7), (sz * 0.2, 0, -sx * 0.35), [C(-1.5, 0, -1.5, 3, 32, 3, 'creeper', 'infected')]))
         parts.append(P(f'shin{i}', f'leg{i}', (0, 32, 0), (-sz * 0.25, 0, sx * 0.5), [C(-1.2, 0, -1.2, 2.4, 46, 2.4, 'creeper', 'veins')]))
         parts.append(P(f'foot{i}', f'shin{i}', (0, 46, 0), (0, 0, -sx * 0.15), [C(-2, 0, -3, 4, 2.5, 5, 'creeper')]))
-    # 26 patas más saliendo del torso, 13 por lado
-    for i in range(26):
+    # Hasta 6 patas extra por lado (cada individuo muestra de 2 a 6): zancos de araña que suben y bajan hasta el suelo
+    body_y, attach_y = -57, 1
+    for i in range(12):
         sx = -1 if i % 2 == 0 else 1
         k = i // 2
-        parts.append(P(f'sleg{i}', 'body', (sx * 5.8, 1 + (k % 2) * 1.5, -8 + k * 1.33), (0, 0, -sx * 0.6),
-                       [C(-7 if sx < 0 else 0, -0.4, -0.4, 7, 0.8, 0.8, 'bone')]))
-        parts.append(P(f'slow{i}', f'sleg{i}', (sx * 7, 0, 0), (0, 0, sx * 0.3), [C(-0.35, 0, -0.35, 0.7, 9, 0.7, 'flesh')]))
+        z = -7 + k * 2.8
+        knee = (16 + (k % 2) * 3, -12 - (k % 3) * 2)          # (hacia fuera, hacia arriba) desde el torso
+        foot_out = 30 + (k % 2) * 4
+        drop = 24 - (body_y + attach_y)                        # distancia vertical hasta el suelo
+        tv = (sx * knee[0], knee[1])
+        sv = (sx * (foot_out - knee[0]), drop - knee[1])
+        t_len = math.hypot(*tv); s_len = math.hypot(*sv)
+        t_ang = math.atan2(-tv[0], tv[1]); s_ang = math.atan2(-sv[0], sv[1])
+        fan = (k - 2.5) * 0.12
+        parts.append(P(f'xleg{i}', 'body', (sx * 5.8, attach_y, z), (0, fan, t_ang), [C(-0.9, 0, -0.9, 1.8, t_len, 1.8, 'creeper', 'infected')]))
+        parts.append(P(f'xshin{i}', f'xleg{i}', (0, t_len, 0), (0, 0, s_ang - t_ang), [C(-0.7, 0, -0.7, 1.4, s_len, 1.4, 'flesh', 'veins')]))
     return parts
 
 
@@ -238,7 +247,7 @@ MODELS = {
     'alado': (alado, (128, 64)),
     'reina': (reina, (256, 256)),
     'nodo': (nodo, (128, 128)),
-    'creeper_monstruo': (creeper_monstruo, (256, 128)),
+    'creeper_monstruo': (creeper_monstruo, (256, 256)),
 }
 
 # Modelos que reusan la geometría de otro con otra paleta

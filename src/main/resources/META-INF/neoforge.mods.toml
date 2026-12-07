@@ -3,7 +3,7 @@ loaderVersion="[1,)"
 license="All Rights Reserved"
 [[mods]]
 modId="parasitafilia"
-version="0.8.1"
+version="0.8.2"
 displayName="Parasitafilia"
 authors="Draxer"
 description='''Parásitos que infectan, asimilan y evolucionan por fases.'''

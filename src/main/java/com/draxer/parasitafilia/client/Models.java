@@ -177,13 +177,19 @@ final class Models {
                 leg.xRot = -thigh[i] + sin(phase) * 0.35f * speed;
                 leg.getChild("shin" + i).xRot = thigh[i] * 1.25f + Math.max(0, cos(phase)) * 0.3f * speed;
             }
-            for (int i = 0; i < 26; i++) {
-                float sx = i % 2 == 0 ? -1 : 1;
-                var l = body.getChild("sleg" + i);
-                float w = sin(age * 0.35f + (i / 2) * 0.55f + (sx > 0 ? 1.5f : 0));
-                l.yRot = w * 0.35f;
-                l.zRot = -sx * (0.6f + Math.max(0, w) * 0.35f);
-                l.getChild("slow" + i).zRot = sx * (0.3f - Math.max(0, w) * 0.25f);
+            // Patas extra: cada individuo tiene entre 2 y 6 por lado
+            int left = 2 + Math.floorMod(s.twitchSeed, 5), right = 2 + Math.floorMod(s.twitchSeed / 5, 5);
+            for (int i = 0; i < 12; i++) {
+                int k = i / 2;
+                int count = i % 2 == 0 ? left : right;
+                boolean shown = false;
+                for (int j = 0; j < count; j++) if (Math.round(j * 5f / Math.max(1, count - 1)) == k) shown = true;
+                var l = body.getChild("xleg" + i);
+                l.visible = shown;
+                if (!shown) continue;
+                float phase = walk * 0.6f + k * 1.1f + (i % 2) * (float) Math.PI;
+                l.xRot = sin(phase) * 0.22f * speed + sin(age * 0.2f + i) * 0.03f;
+                l.getChild("xshin" + i).xRot = -Math.max(0, cos(phase)) * 0.2f * speed;
             }
         }
     }
