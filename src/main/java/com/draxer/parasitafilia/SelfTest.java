@@ -269,12 +269,12 @@ public final class SelfTest {
                 try {
                     var srv = level.getServer();
                     boolean before = EndInfeccion.infected(srv);
-                    var en = ParasiteEntities.INFECTED.get("enderman").get().spawn(level, rp.offset(12, 0, 12), EntitySpawnReason.COMMAND);
+                    var en = ParasiteEntities.INFECTED.get("enderman").get().spawn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fspot.offset(12, 0, 12)), EntitySpawnReason.COMMAND);
                     if (en != null) EndInfeccion.cross(level, en);
                     var end = srv.getLevel(net.minecraft.world.level.Level.END);
                     for (int cx = -4; cx <= 4; cx++) for (int cz = -4; cz <= 4; cz++) end.getChunk(cx, cz);
                     int conv = EndInfeccion.spreadIsland(end, 4000);
-                    var dragon = net.minecraft.world.entity.EntityType.ENDER_DRAGON.create(end, EntitySpawnReason.COMMAND);
+                    var dragon = net.minecraft.world.entity.EntityTypes.ENDER_DRAGON.create(end, EntitySpawnReason.COMMAND);
                     float hp0 = -1;
                     if (dragon != null) {
                         dragon.snapTo(0, 100, 0, 0, 0);

@@ -59,7 +59,7 @@ public final class Galeria {
             {inf("villager"), 2, 2.8}, {inf("skeleton"), 2, 2.8}, {inf("creeper"), 0, 12.0, 0.6}, {inf("creeper"), 2, 8.0, 0.85},
             {ParasiteEntities.REFORMA.get(), 0, 4.4}, {inf("creeper"), 0, 17.0, 0.6, 1}, {inf("creeper"), 0, 17.0, 0.6, 2},
             {inf("creeper"), 0, 13.0, 0.75, 2, 0b0000011111}, {inf("creeper"), 0, 13.0, 0.75, 2, 0b1111100000},
-            {EntityType.ENDER_DRAGON, 0, 30.0}, {inf("cow"), 2, 3.2}, {inf("spider"), 2, 3.2}, {inf("chicken"), 2, 2.2},
+            {net.minecraft.world.entity.EntityTypes.ENDER_DRAGON, 0, 30.0}, {inf("cow"), 2, 3.2}, {inf("spider"), 2, 3.2}, {inf("chicken"), 2, 2.2},
             {inf("wolf"), 2, 2.8}, {inf("zombie"), 0, 2.8}, {inf("zombie"), 1, 2.8}, {inf("zombie"), 2, 2.8},
         };
         int zp = z0;
@@ -85,7 +85,7 @@ public final class Galeria {
                 im.setYRot(320); im.setYHeadRot(320); im.yBodyRot = 320;
             }
             if (e instanceof Reforma r) r.showcase(6);
-            if (type == EntityType.ENDER_DRAGON && e instanceof Mob m) { m.setYRot(0); m.setYHeadRot(0); m.yBodyRot = 0; }
+            if (type == net.minecraft.world.entity.EntityTypes.ENDER_DRAGON && e instanceof Mob m) { m.setYRot(0); m.setYHeadRot(0); m.yBodyRot = 0; }
             if (e instanceof Mob m && (int) portraits[i][1] == 2 && type == inf("creeper")) m.setAggressive(true);
             if (e instanceof InfectedMob im && type == inf("creeper")) im.showSpearPose((int) portraits[i][1] == 0);
             double dist = (double) portraits[i][2] * 0.75;

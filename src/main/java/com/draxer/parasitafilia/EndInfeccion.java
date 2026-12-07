@@ -68,7 +68,7 @@ public final class EndInfeccion extends SavedData {
         if (first) {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                 p.sendSystemMessage(Component.translatable("parasitafilia.end.cross").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
-                p.playNotifySound(SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 0.6f, 0.5f);
+                p.level().playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 0.6f, 0.5f);
             }
             Diario.log(server, "parasitafilia.diary.end", enderman.getBlockX(), enderman.getBlockZ());
         }
@@ -85,7 +85,7 @@ public final class EndInfeccion extends SavedData {
             p.sendSystemMessage(Component.translatable("parasitafilia.end.cross").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
     }
 
-    public static boolean isDragon(LivingEntity e) { return e.getType() == EntityType.ENDER_DRAGON; }
+    public static boolean isDragon(LivingEntity e) { return e.getType() == net.minecraft.world.entity.EntityTypes.ENDER_DRAGON; }
     private static final java.util.Set<java.util.UUID> ENRAGED = new java.util.HashSet<>();
     public static boolean isInfectedDragon(LivingEntity e) {
         if (!isDragon(e)) return false;
@@ -112,8 +112,11 @@ public final class EndInfeccion extends SavedData {
     private static void bossBar(ServerLevel level) {
         try {
             Object fight = null;
-            for (var m : ServerLevel.class.getMethods())
-                if (m.getParameterCount() == 0 && m.getReturnType().getSimpleName().equals("EndDragonFight")) { fight = m.invoke(level); break; }
+            for (var m : ServerLevel.class.getMethods()) {
+                String n = m.getReturnType().getSimpleName();
+                if (m.getParameterCount() == 0 && !m.getReturnType().isPrimitive() && (n.contains("DragonFight") || n.contains("EndFight")))
+                    { fight = m.invoke(level); break; }
+            }
             if (fight == null) return;
             for (var f : fight.getClass().getDeclaredFields())
                 if (net.minecraft.server.level.ServerBossEvent.class.isAssignableFrom(f.getType())) {
@@ -137,16 +140,16 @@ public final class EndInfeccion extends SavedData {
         if (ticks % 20 != 0) return;
         var data = get(server);
         if (players && data.pendingSpawn > 0) {
-            for (int i = 0; i < data.pendingSpawn; i++) spawnNear(end, new BlockPos(end.random.nextInt(40) - 20, 0, end.random.nextInt(40) - 20), "enderman");
+            for (int i = 0; i < data.pendingSpawn; i++) spawnNear(end, new BlockPos(end.getRandom().nextInt(40) - 20, 0, end.getRandom().nextInt(40) - 20), "enderman");
             data.pendingSpawn = 0;
             data.setDirty();
         }
-        for (var dragon : end.getEntities(EntityType.ENDER_DRAGON, e -> e.isAlive())) {
+        for (var dragon : end.getEntities(net.minecraft.world.entity.EntityTypes.ENDER_DRAGON, e -> e.isAlive())) {
             if (!isInfectedDragon(dragon)) infectDragon(end, dragon);
             tickDragon(end, dragon, ticks / 20);
         }
         if (players && ticks % 400 == 0)
-            for (var crystal : end.getEntities(EntityType.END_CRYSTAL, e -> e.isAlive() && e.blockPosition().getY() > 70)) {
+            for (var crystal : end.getEntities(net.minecraft.world.entity.EntityTypes.END_CRYSTAL, e -> e.isAlive() && e.blockPosition().getY() > 70)) {
                 end.sendParticles(ParticleTypes.SQUID_INK, crystal.getX(), crystal.getY(), crystal.getZ(), 30, 0.5, 0.5, 0.5, 0.05);
                 if (end.getEntitiesOfClass(Parasite.class, crystal.getBoundingBox().inflate(40)).size() < 16)
                     ParasiteEntities.RASTRERO.get().spawn(end, crystal.blockPosition().below(2), EntitySpawnReason.MOB_SUMMONED);
@@ -195,7 +198,7 @@ public final class EndInfeccion extends SavedData {
     }
 
     private static void spawnNear(ServerLevel end, BlockPos around, String infectedId) {
-        int x = around.getX() + end.random.nextInt(17) - 8, z = around.getZ() + end.random.nextInt(17) - 8;
+        int x = around.getX() + end.getRandom().nextInt(17) - 8, z = around.getZ() + end.getRandom().nextInt(17) - 8;
         BlockPos pos = end.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
         if (pos.getY() <= end.getMinY() + 1) return;
         if (infectedId == null) { ParasiteEntities.RASTRERO.get().spawn(end, pos, EntitySpawnReason.MOB_SUMMONED); return; }
@@ -207,18 +210,18 @@ public final class EndInfeccion extends SavedData {
     public static int spreadIsland(ServerLevel end, int columns) {
         int done = 0;
         for (int i = 0; i < columns; i++) {
-            double a = end.random.nextDouble() * Math.PI * 2, r = Math.sqrt(end.random.nextDouble()) * RADIUS;
+            double a = end.getRandom().nextDouble() * Math.PI * 2, r = Math.sqrt(end.getRandom().nextDouble()) * RADIUS;
             int x = (int) Math.round(Math.cos(a) * r), z = (int) Math.round(Math.sin(a) * r);
             if (!end.hasChunkAt(new BlockPos(x, 64, z))) continue;
             BlockPos top = end.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, new BlockPos(x, 0, z)).below();
             for (int d = 0; d < 2; d++) {
                 BlockPos p = top.below(d);
                 if (!end.getBlockState(p).is(Blocks.END_STONE)) break;
-                if (d == 1 && end.random.nextInt(3) != 0) break;
+                if (d == 1 && end.getRandom().nextInt(3) != 0) break;
                 end.setBlock(p, Parasitafilia.BIOMASA.get().defaultBlockState(), 2);
                 done++;
             }
-            if (end.random.nextInt(20) == 0) end.sendParticles(ParticleTypes.SQUID_INK, x + 0.5, top.getY() + 1.2, z + 0.5, 4, 0.3, 0.1, 0.3, 0.01);
+            if (end.getRandom().nextInt(20) == 0) end.sendParticles(ParticleTypes.SQUID_INK, x + 0.5, top.getY() + 1.2, z + 0.5, 4, 0.3, 0.1, 0.3, 0.01);
         }
         return done;
     }

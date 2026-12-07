@@ -52,14 +52,14 @@ public final class DragonInfectadoRenderer extends EntityRenderer {
             for (var f : EntityRenderers.class.getDeclaredFields())
                 if (Map.class.isAssignableFrom(f.getType()) && java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
                     f.setAccessible(true);
-                    Object v = ((Map) f.get(null)).get(EntityType.ENDER_DRAGON);
+                    Object v = ((Map) f.get(null)).get(net.minecraft.world.entity.EntityTypes.ENDER_DRAGON);
                     if (v instanceof EntityRendererProvider<?> p) { original = p; break; }
                 }
         } catch (Throwable t) { LOG.warn("[Parasitafilia] no pude leer el renderizador del dragón", t); }
         if (original == null) { LOG.warn("[Parasitafilia] sin renderizador vanilla del dragón: se dibuja sin infección"); return; }
         firstOriginal = original;   // si el evento se repite, no envolvemos dos veces
         final EntityRendererProvider<?> base = original;
-        event.registerEntityRenderer(EntityType.ENDER_DRAGON, ctx -> (EntityRenderer) new DragonInfectadoRenderer(ctx, base.create(ctx)));
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityTypes.ENDER_DRAGON, ctx -> (EntityRenderer) new DragonInfectadoRenderer(ctx, base.create(ctx)));
         LOG.info("[Parasitafilia] renderizador del Dragón Infectado registrado");
     }
 
