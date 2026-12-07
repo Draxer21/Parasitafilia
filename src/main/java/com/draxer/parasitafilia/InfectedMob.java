@@ -109,7 +109,8 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
             double t = Math.max(0, Math.min(len, p.subtract(from).dot(unit)));
             if (p.distanceTo(from.add(unit.scale(t))) > 1.3) continue;
             if (e.hurtServer(level, damageSources().mobAttack(this), damage)) {
-                e.knockback(0.9, -unit.x, -unit.z);
+                e.push(unit.x * 0.9, 0.35, unit.z * 0.9);
+                e.hurtMarked = true;
                 Parasitafilia.infect(e, this, 200, 0);
             }
         }
