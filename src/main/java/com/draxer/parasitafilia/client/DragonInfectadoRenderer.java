@@ -55,12 +55,12 @@ public final class DragonInfectadoRenderer extends EntityRenderer {
                     Object v = ((Map) f.get(null)).get(net.minecraft.world.entity.EntityTypes.ENDER_DRAGON);
                     if (v instanceof EntityRendererProvider<?> p) { original = p; break; }
                 }
-        } catch (Throwable t) { LOG.warn("[Parasitafilia] no pude leer el renderizador del dragón", t); }
-        if (original == null) { LOG.warn("[Parasitafilia] sin renderizador vanilla del dragón: se dibuja sin infección"); return; }
+        } catch (Throwable t) { LOG.warn("[Parasitafilia render] no pude leer el renderizador del dragón", t); }
+        if (original == null) { LOG.warn("[Parasitafilia render] sin renderizador vanilla del dragón: se dibuja sin infección"); return; }
         firstOriginal = original;   // si el evento se repite, no envolvemos dos veces
         final EntityRendererProvider<?> base = original;
         event.registerEntityRenderer(net.minecraft.world.entity.EntityTypes.ENDER_DRAGON, ctx -> (EntityRenderer) new DragonInfectadoRenderer(ctx, base.create(ctx)));
-        LOG.info("[Parasitafilia] renderizador del Dragón Infectado registrado");
+        LOG.info("[Parasitafilia render] renderizador del Dragón Infectado registrado");
     }
 
     @Override public EntityRenderState createRenderState() { return (EntityRenderState) vanilla.createRenderState(); }
@@ -73,23 +73,32 @@ public final class DragonInfectadoRenderer extends EntityRenderer {
         return vanilla.shouldRender(entity, frustum, x, y, z);
     }
 
+    private static int traced;
+    private static final java.util.List<String> CALLS = new java.util.ArrayList<>();
+
     @Override public void submit(EntityRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        if (!ClientBridge.dragonInfected && !force) { vanilla.submit(state, pose, collector, camera); return; }
+        if (!ClientBridge.dragonInfected && !force) {
+            if (traced == 0) { traced = -1; LOG.info("[Parasitafilia render] dragon sin infeccion (bandera del servidor aun en falso)"); }
+            vanilla.submit(state, pose, collector, camera);
+            return;
+        }
         int[] models = {0};
         float pulse = 0.55f + 0.45f * (float) Math.abs(Math.sin(state.ageInTicks * 0.08));
         vanilla.submit(state, pose, (SubmitNodeCollector) wrap(collector, SubmitNodeCollector.class, models, pulse), camera);
+        if (traced >= 0 && traced++ == 20) LOG.info("[Parasitafilia render] dragon infectado: modelos {} llamadas {}", models[0], CALLS);
     }
 
     /** Proxy que reenvía todo y repite el primer modelo (el cuerpo del dragón) con nuestras capas. */
     private static Object wrap(Object real, Class<?> iface, int[] models, float pulse) {
         InvocationHandler h = (proxy, m, args) -> {
+            if (traced >= 0 && traced < 21 && CALLS.size() < 30) CALLS.add(m.getName() + (args == null ? 0 : args.length));
             Object out = invoke(real, m, args);
             if (m.getName().startsWith("submitModel") && args != null && models[0]++ == 0) {
                 try {
                     overlay(real, m, args, RenderTypes.entityTranslucent(SKIN), 0xFFFFFFFF);
                     overlay(real, m, args, RenderTypes.entityTranslucent(VEINS), ((int) (pulse * 255) << 24) | 0xFFFFFF);
                 } catch (Throwable t) {
-                    if (!reported) { reported = true; LOG.warn("[Parasitafilia] capa del dragón infectado falló", t); }
+                    if (!reported) { reported = true; LOG.warn("[Parasitafilia render] capa del dragón infectado falló", t); }
                 }
             }
             if (out != null && m.getReturnType().isInterface() && m.getReturnType().isInstance(out) && m.getReturnType().getName().contains("SubmitNodeCollector"))
@@ -112,6 +121,7 @@ public final class DragonInfectadoRenderer extends EntityRenderer {
             }
         }
         if (replaced) invoke(real, m, copy);
+        else if (traced >= 0 && CALLS.size() < 30) CALLS.add("sin-rendertype:" + java.util.Arrays.toString(types));
     }
 
     private static Object invoke(Object target, Method m, Object[] args) throws Throwable {
