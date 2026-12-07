@@ -885,3 +885,16 @@ for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
     data = json.load(open(path, encoding='utf-8')); data.update(L84['en' if f == 'en_us' else 'es']); w(path, data)
 w(f'{D}/loot_table/entities/reforma.json', {'type': 'minecraft:entity', 'pools': [drop(f'{M}:carne_parasitaria', 3, 7), drop(f'{M}:muestra_parasitaria', 1, 3)]})
 print('0.8.4 datos ok')
+
+# ===================== 0.8.5 =====================
+for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8'))
+    if f == 'en_us':
+        data['parasitafilia.creeper.tierN'] = 'Flesh Colossus · Stage %s'
+        data['parasitafilia.reforma.born'] = 'It devoured %s biomass blocks · power ×%s'
+    else:
+        data['parasitafilia.creeper.tierN'] = 'Coloso de carne · Etapa %s'
+        data['parasitafilia.reforma.born'] = 'Devoró %s bloques de biomasa · poder ×%s'
+    w(path, data)
+print('0.8.5 datos ok')

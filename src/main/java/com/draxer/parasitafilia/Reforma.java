@@ -30,7 +30,7 @@ public class Reforma extends Parasite {
     private static final EntityDataAccessor<Integer> MASS = SynchedEntityData.defineId(Reforma.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(Reforma.class, EntityDataSerializers.INT);
     public static final int MAX_MASS = 10, MIN_TICKS = 160, MAX_TICKS = 420;
-    private int tier = 1, carriedEvo;
+    private int tier = 1, carriedEvo, carriedMass;
     private BlockPos food;
 
     public Reforma(EntityType<? extends Monster> type, Level level) {
@@ -64,9 +64,10 @@ public class Reforma extends Parasite {
         if (r == null) return;
         r.tier = creeper.creeperTier() + 1;
         r.carriedEvo = creeper.evoStage();
+        r.carriedMass = creeper.reformMass();
         r.snapTo(creeper.getX(), creeper.getY(), creeper.getZ(), 0, 0);
         var hp = r.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
-        if (hp != null) hp.setBaseValue(30 + r.tier * 25);
+        if (hp != null) hp.setBaseValue(Math.min(1000, 30 * Math.pow(1.5, r.tier)));
         r.setHealth(r.getMaxHealth());
         level.addFreshEntity(r);
         level.playSound(null, r.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, r.getSoundSource(), 2f, 0.5f);
@@ -123,11 +124,11 @@ public class Reforma extends Parasite {
 
     private void eat(ServerLevel level, BlockPos pos) {
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(pos)), pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 20, 0.4, 0.2, 0.4, 0.1);
-        if (!level.dimension().equals(Colmena.DIMENSION)) level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 3);
+        if (!level.dimension().equals(Colmena.DIMENSION)) { level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 3); Cicatrices.mark(level, pos); }
         // También absorbe la biomasa vecina
         for (BlockPos q : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 0, 1)))
             if (!q.equals(pos) && random.nextInt(3) == 0 && BiomasaBlock.isHiveBlock(level.getBlockState(q)) && !level.dimension().equals(Colmena.DIMENSION))
-                level.setBlock(q, Blocks.DIRT.defaultBlockState(), 3);
+                { level.setBlock(q, Blocks.DIRT.defaultBlockState(), 3); Cicatrices.mark(level, q.immutable()); }
         entityData.set(MASS, Math.min(MAX_MASS, mass() + 1));
         heal(8);
         playSound(SoundEvents.SLIME_SQUISH, 1.5f, 0.5f);
@@ -140,7 +141,7 @@ public class Reforma extends Parasite {
         var born = type.get().create(level, EntitySpawnReason.CONVERSION);
         if (born == null) { discard(); return; }
         born.snapTo(getX(), getY(), getZ(), random.nextFloat() * 360, 0);
-        born.applyCreeperTier(tier, mass());
+        born.applyCreeperTier(tier, carriedMass + mass());
         level.addFreshEntity(born);
         for (int k = 0; k < carriedEvo; k++) born.evolve();
         born.startBirth();
@@ -148,8 +149,8 @@ public class Reforma extends Parasite {
         level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY(0.5), getZ(), 120, 1.5, 1.5, 1.5, 0.2);
         level.playSound(null, blockPosition(), ParasiteSounds.RUGIDO_REINA.get(), getSoundSource(), 3f, 0.5f);
         for (var p : level.players()) if (p.distanceToSqr(this) < 96 * 96) {
-            Avisos.title(p, Component.translatable("parasitafilia.creeper.tier" + tier).withStyle(ChatFormatting.DARK_RED),
-                Component.translatable("parasitafilia.reforma.born", mass()), 10, 60, 20);
+            Avisos.title(p, InfectedMob.tierName(tier).withStyle(ChatFormatting.DARK_RED),
+                Component.translatable("parasitafilia.reforma.born", mass(), String.format("%.1f", InfectedMob.tierPower(tier, carriedMass + mass()))), 10, 60, 20);
         }
         Diario.log(level.getServer(), "parasitafilia.diary.reforma", getBlockX(), getBlockZ());
         discard();
@@ -167,6 +168,7 @@ public class Reforma extends Parasite {
         super.addAdditionalSaveData(out);
         out.putInt("Tier", tier);
         out.putInt("Evo", carriedEvo);
+        out.putInt("CarriedMass", carriedMass);
         out.putInt("Mass", mass());
         out.putInt("Age", age());
     }
@@ -175,6 +177,7 @@ public class Reforma extends Parasite {
         super.readAdditionalSaveData(in);
         tier = in.getIntOr("Tier", 1);
         carriedEvo = in.getIntOr("Evo", 0);
+        carriedMass = in.getIntOr("CarriedMass", 0);
         entityData.set(MASS, in.getIntOr("Mass", 0));
         entityData.set(AGE, in.getIntOr("Age", 0));
     }

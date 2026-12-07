@@ -42,8 +42,9 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(InfectedMob.class, EntityDataSerializers.INT);
     /** Etapa del creeper monstruoso: 0 normal, 1 Abominación, 2 Coloso (se reforma al estallar). */
     private static final EntityDataAccessor<Integer> CREEPER_TIER = SynchedEntityData.defineId(InfectedMob.class, EntityDataSerializers.INT);
-    public static final int MAX_CREEPER_TIER = 2;
     private int reformMass;
+    /** Lo que su vida "debería" ser por encima del tope de 1024 de Minecraft: el daño recibido se divide por esto. */
+    private float toughness = 1;
 
     private int fuse;
     // ---- Creeper monstruoso: patas-lanza ----
@@ -90,7 +91,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         }
         if (--spearCooldown > 0 || target == null || fuse > 0) return;
         double d = Math.sqrt(distanceToSqr(target.getX(), getY(), target.getZ()));
-        if (d < 2.5 || d > SPEAR_RANGE * (1 + 0.35 * creeperTier()) || !hasLineOfSight(target)) return;
+        if (d < 2.5 || d > SPEAR_RANGE * (1 + 0.35 * Math.min(6, creeperTier())) || !hasLineOfSight(target)) return;
         // Lado del objetivo respecto al cuerpo: izquierda (patas pares) o derecha (impares)
         var look = getViewVector(1f);
         var to = target.position().subtract(position());
@@ -109,7 +110,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         if (target == null) return;
         var from = position().add(0, getBbHeight() * 0.75, 0);
         var dir = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(from);
-        double len = Math.min(SPEAR_RANGE * (1 + 0.35 * creeperTier()) + 2, dir.length());
+        double len = Math.min(SPEAR_RANGE * (1 + 0.35 * Math.min(6, creeperTier())) + 2, dir.length());
         var unit = dir.normalize();
         var end = from.add(unit.scale(len));
         float damage = (float) (getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 1.6 + evoStage() * 2);
@@ -184,27 +185,51 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     public int creeperTier() { return entityData.get(CREEPER_TIER); }
 
     @Override public net.minecraft.network.chat.Component getName() {
-        if (creeperTier() > 0 && !hasCustomName()) return net.minecraft.network.chat.Component.translatable("parasitafilia.creeper.tier" + creeperTier());
+        if (creeperTier() > 0 && !hasCustomName()) return tierName(creeperTier());
         return super.getName();
     }
 
-    /** Al reformarse: más grande y fuerte según la etapa y la biomasa que comió la carne. */
+    public int reformMass() { return reformMass; }
+
+    public static net.minecraft.network.chat.MutableComponent tierName(int tier) {
+        return tier <= 2 ? net.minecraft.network.chat.Component.translatable("parasitafilia.creeper.tier" + tier)
+            : net.minecraft.network.chat.Component.translatable("parasitafilia.creeper.tierN", tier);
+    }
+
+    /** Multiplicador de poder: cada reforma multiplica (×1,6) y cada bloque de biomasa devorado en toda su historia suma un 10 %. Sin tope. */
+    public static double tierPower(int tier, int mass) { return Math.pow(1.6, tier) * (1 + 0.1 * mass); }
+
+    /** Al reformarse: más grande y fuerte según la etapa y toda la biomasa que comió su carne. */
     public void applyCreeperTier(int tier, int mass) {
-        entityData.set(CREEPER_TIER, Math.min(MAX_CREEPER_TIER, tier));
+        entityData.set(CREEPER_TIER, Math.max(0, tier));
         reformMass = mass;
+        double power = tierPower(tier, mass);
         var key = Parasitafilia.id("creeper_tier");
-        double hp = 0.7 * tier + 0.06 * mass, dmg = 0.45 * tier + 0.04 * mass, size = 0.28 * tier + 0.025 * mass;
-        for (var e : java.util.Map.of(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, hp,
-                net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, dmg,
+        var hpAttr = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        double baseHp = hpAttr == null ? 20 : hpAttr.getBaseValue();
+        // El tamaño crece ×1,2 por etapa, hasta 4 veces (más grande no cabe ni camina por el mundo)
+        double size = Math.min(4.0, Math.pow(1.2, tier) * (1 + 0.01 * mass)) - 1;
+        for (var e : java.util.Map.of(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, power - 1,
+                net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, power - 1,
                 net.minecraft.world.entity.ai.attributes.Attributes.SCALE, size,
-                net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, 0.5 * tier).entrySet()) {
+                net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, 0.6 * tier,
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.25 * tier).entrySet()) {
             var inst = getAttribute(e.getKey());
             if (inst == null) continue;
             inst.removeModifier(key);
             inst.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(key, e.getValue(),
                 net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
+        // Minecraft corta la vida máxima en 1024: lo que sobra se vuelve resistencia al daño
+        toughness = (float) Math.max(1, baseHp * power / Math.max(1, getMaxHealth()));
         setHealth(getMaxHealth());
+    }
+
+    public float toughness() { return toughness; }
+
+    @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (toughness > 1 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) amount /= toughness;
+        return super.hurtServer(level, source, amount);
     }
     protected void setAction(int value) { entityData.set(ACTION, value); }
 
@@ -218,6 +243,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         super.addAdditionalSaveData(out);
         out.putInt("CreeperTier", creeperTier());
         out.putInt("ReformMass", reformMass);
+        out.putFloat("Toughness", toughness);
     }
 
     @Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
@@ -225,6 +251,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
         int tier = in.getIntOr("CreeperTier", 0);
         if (tier > 0) entityData.set(CREEPER_TIER, tier);
         reformMass = in.getIntOr("ReformMass", 0);
+        toughness = in.getFloatOr("Toughness", 1f);
     }
 
     // ---- Movimiento ----
@@ -332,9 +359,9 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     public void burstForTest() { if (level() instanceof ServerLevel level) burst(level); }
 
     private void burst(ServerLevel level) {
-        level.explode(this, getX(), getY(), getZ(), 2.5f + creeperTier() * 1.5f, Level.ExplosionInteraction.MOB);
+        level.explode(this, getX(), getY(), getZ(), 2.5f + Math.min(5, creeperTier()) * 1.5f, Level.ExplosionInteraction.MOB);
         // Dentro de la infección, el creeper estalla en carne que se reforma en algo peor
-        if (sourceId().equals("creeper") && creeperTier() < MAX_CREEPER_TIER && Focos.infectedHere(level, blockPosition())) {
+        if (sourceId().equals("creeper") && Focos.infectedHere(level, blockPosition())) {
             level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Parasitafilia.BIOMASA.get().defaultBlockState()),
                 getX(), getY(0.5), getZ(), 200, 2, 2, 2, 0.4);
             Reforma.from(level, this);

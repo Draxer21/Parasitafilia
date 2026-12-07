@@ -57,6 +57,13 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.8.5: evolución sin límite y la biomasa se recupera
+- **Sin tope de etapas:** cada vez que el creeper estalla dentro de la infección, se reforma una etapa más arriba. Después del Coloso vienen "Coloso de carne · Etapa 3", 4, 5...
+- **Poder multiplicativo:** vida y daño se multiplican por 1,6 en cada etapa, y cada bloque de biomasa que su carne devoró en toda su historia suma un 10 % más. Ejemplo: etapa 5 con 20 bloques comidos ≈ ×31.
+  - Minecraft no deja pasar de 1024 de vida; lo que sobra se convierte en resistencia, así que el daño que recibe se divide en la misma proporción.
+  - El tamaño crece ×1,2 por etapa hasta 4 veces el original, y la explosión y el alcance de las patas-lanza dejan de crecer en la etapa 5–6, para que el mundo y el servidor aguanten.
+- **Cicatrices:** la tierra que deja la carne al comer queda marcada. Si queda biomasa tocándola, la colmena la vuelve a infectar en una ola rápida (una capa cada cuarto de segundo) y además avanza un bloque sobre el terreno de alrededor. Si no queda biomasa cerca, la marca dura un día de juego.
+
 ## Novedades 0.8.4: la carne del creeper se reforma
 - Si un creeper infectado estalla **dentro de la infección** (cerca de un foco o en zona infectada), no muere del todo: revienta en **Carne reformante**, una masa que late y se arrastra hacia la biomasa que tenga a 14 bloques o menos.
 - Cada bloque de biomasa que se come lo convierte en tierra (y algo de la biomasa vecina también) y la hace crecer. Cuanta más come, más tarda en reformarse, pero el creeper que sale es más grande y fuerte (hasta 10 bloques).
@@ -64,7 +71,6 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   - **Abominación:** tiene las 12 patas extra, una segunda boca de cuatro mandíbulas en la grupa y púas de hueso en el lomo.
   - **Coloso de carne:** suma bocas que se abren en los flancos y tumores que laten en el lomo.
   - Cada etapa tiene más vida, daño, armadura y tamaño, explosiones más grandes y patas-lanza con más alcance. Conserva la etapa evolutiva que tenía.
-  - Si el Coloso estalla, ya no se reforma.
 - Para impedirlo, mata la carne antes de que termine: el fuego le hace el doble de daño y suelta núcleos evolutivos.
 - Fuera de la infección, el creeper estalla como antes.
 

@@ -481,16 +481,7 @@
   "parasitafilia.creeper.tier1": "Abominación",
   "parasitafilia.creeper.tier2": "Coloso de carne",
   "parasitafilia.reforma.start": "La carne del creeper no se queda quieta... se está juntando otra vez.",
-  "parasitafilia.reforma.born": "Se reformó tras devorar %s bloques de biomasa",
+  "parasitafilia.reforma.born": "Devoró %s bloques de biomasa · poder ×%s",
   "parasitafilia.diary.reforma": "Un creeper estalló y su carne se reformó en algo peor cerca de %s, %s",
-  "subtitles.parasitafilia.parasito.chirrido": "Parásito chirría",
-  "subtitles.parasitafilia.parasito.grunido": "Parásito gruñe",
-  "subtitles.parasitafilia.parasito.dolor": "Parásito herido",
-  "subtitles.parasitafilia.parasito.muerte": "Parásito muere",
-  "subtitles.parasitafilia.parasito.escupitajo": "Escupitajo de ácido",
-  "subtitles.parasitafilia.parasito.estallido": "Estallido de carne",
-  "subtitles.parasitafilia.colmena.latido": "Latido de la colmena",
-  "subtitles.parasitafilia.colmena.susurro": "Susurros de la colmena",
-  "subtitles.parasitafilia.colmena.ambiente": "Zumbido de la colmena",
-  "subtitles.parasitafilia.reina.rugido": "La Reina ruge"
+  "parasitafilia.creeper.tierN": "Coloso de carne · Etapa %s"
 }

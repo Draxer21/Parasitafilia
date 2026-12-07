@@ -199,7 +199,47 @@ public final class SelfTest {
                         LOG.info("[Parasitafilia selftest] reforma: masa {}, creeper etapa {} vida {} (base {}) nombre '{}'", m,
                             born.isEmpty() ? -1 : born.get(0).creeperTier(), born.isEmpty() ? -1 : born.get(0).getMaxHealth(), hp0,
                             born.isEmpty() ? "" : born.get(0).getName().getString());
+                        // Sin límite: lo hacemos estallar y reformarse varias veces seguidas, comiendo 3 bloques cada vez
+                        InfectedMob cur = born.isEmpty() ? null : born.get(0);
+                        for (int round = 0; round < 5 && cur != null; round++) {
+                            BlockPos at = cur.blockPosition();
+                            cur.burstForTest();
+                            var ms = level.getEntitiesOfClass(Reforma.class, new net.minecraft.world.phys.AABB(at).inflate(6));
+                            if (ms.isEmpty()) { cur = null; break; }
+                            var r2 = ms.get(0);
+                            for (int k = 0; k < 3; k++) {
+                                BlockPos b = r2.blockPosition().below().offset(k - 1, 0, -2);
+                                level.setBlock(b, Parasitafilia.BIOMASA.get().defaultBlockState(), 3);
+                                r2.eatForTest(b);
+                            }
+                            r2.reformForTest();
+                            int want = round + 2;
+                            var next = level.getEntitiesOfClass(InfectedMob.class, new net.minecraft.world.phys.AABB(at).inflate(10), im -> im.creeperTier() == want);
+                            cur = next.isEmpty() ? null : next.get(0);
+                            if (cur != null) LOG.info("[Parasitafilia selftest] reforma etapa {}: vida {} x resistencia {} = {} efectiva, daño {}, escala {}, nombre '{}'",
+                                cur.creeperTier(), cur.getMaxHealth(), String.format("%.2f", cur.toughness()), (int) (cur.getMaxHealth() * cur.toughness()),
+                                String.format("%.1f", cur.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)),
+                                String.format("%.2f", cur.getScale()), cur.getName().getString());
+                        }
+                        LOG.info("[Parasitafilia selftest] cicatrices pendientes tras las reformas: {}", Cicatrices.get(level).size());
                     }
+                    // Cicatrices: una fila de tierra devorada junto a un bloque de biomasa que sobrevivió
+                    BlockPos sc = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rp.offset(0, 0, 20)).below();
+                    level.setBlock(sc, Parasitafilia.BIOMASA.get().defaultBlockState(), 3);
+                    for (int k = 1; k <= 8; k++) {
+                        level.setBlock(sc.offset(k, 0, 0), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
+                        Cicatrices.mark(level, sc.offset(k, 0, 0));
+                    }
+                    int ticksUsed = 0;
+                    for (; ticksUsed < 20; ticksUsed++) {
+                        Cicatrices.tick(level);
+                        int back = 0;
+                        for (int k = 1; k <= 8; k++) if (BiomasaBlock.isHiveBlock(level.getBlockState(sc.offset(k, 0, 0)))) back++;
+                        if (back == 8) break;
+                    }
+                    int back = 0;
+                    for (int k = 1; k <= 8; k++) if (BiomasaBlock.isHiveBlock(level.getBlockState(sc.offset(k, 0, 0)))) back++;
+                    LOG.info("[Parasitafilia selftest] cicatrices: {}/8 bloques reinfectados en {} pasos ({} ticks)", back, ticksUsed + 1, (ticksUsed + 1) * 5);
                 } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en reforma", t); }
                 var marea = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(Focos.waterTier(4));
                 LOG.info("[Parasitafilia selftest] biomas de marea cargados: {}; tono a 0/60/150 bloques al día 8: {}/{}/{}", marea.isPresent(),
