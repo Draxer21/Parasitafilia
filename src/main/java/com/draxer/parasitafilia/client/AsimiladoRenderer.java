@@ -21,6 +21,8 @@ final class AsimiladoRenderer extends ClientSetup.Renderer<Asimilado> {
 
     @Override public void extractRenderState(Asimilado mob, ParasiteRenderState state, float partialTick) {
         super.extractRenderState(mob, state, partialTick);
+        int visor = ClientSetup.visorOutline(mob);
+        if (visor != 0) state.outlineColor = visor;
         state.inner = null;
         state.rise = mob.riseProgress(partialTick);
         state.bodyYaw = mob.yBodyRot;
@@ -30,6 +32,7 @@ final class AsimiladoRenderer extends ClientSetup.Renderer<Asimilado> {
             inner.setRenderData(ClientSetup.INFECTED, Boolean.TRUE);
             inner.nameTag = state.nameTag;
             inner.nameTagAttachment = state.nameTagAttachment;
+            inner.outlineColor = state.outlineColor;
             inner.lightCoords = state.lightCoords;
             if (inner instanceof LivingEntityRenderState living) {
                 float fuse = mob.fuseProgress(partialTick), birth = mob.birthProgress(partialTick);

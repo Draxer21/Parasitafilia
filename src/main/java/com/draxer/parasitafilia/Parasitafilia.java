@@ -70,6 +70,11 @@ public final class Parasitafilia {
     private static final ArmorMaterial QUITINA_ARMOR = new ArmorMaterial(22, Map.of(ArmorType.BOOTS, 2, ArmorType.LEGGINGS, 5,
         ArmorType.CHESTPLATE, 6, ArmorType.HELMET, 2), 14, SoundEvents.ARMOR_EQUIP_TURTLE, 1, 0.05f, REPARA_QUITINA,
         ResourceKey.create(EquipmentAssets.ROOT_ID, id("quitina")));
+    private static final ArmorMaterial VISOR_ARMOR = new ArmorMaterial(12, Map.of(ArmorType.BOOTS, 1, ArmorType.LEGGINGS, 1,
+        ArmorType.CHESTPLATE, 1, ArmorType.HELMET, 1), 10, SoundEvents.ARMOR_EQUIP_TURTLE, 0, 0, REPARA_QUITINA,
+        ResourceKey.create(EquipmentAssets.ROOT_ID, id("visor")));
+    /** Visor de colmena: muestra los parásitos cercanos con contorno rojo a través de las paredes. */
+    public static final DeferredItem<Item> VISOR = ITEMS.registerSimpleItem("visor_colmena", p -> p.humanoidArmor(VISOR_ARMOR, ArmorType.HELMET));
     public static final DeferredItem<Item> ESPADA_QUITINA = ITEMS.registerSimpleItem("espada_quitina", p -> p.sword(QUITINA_TOOL, 3, -2.4f));
     public static final DeferredItem<Item> HACHA_QUITINA = ITEMS.registerItem("hacha_quitina", p -> new AxeItem(QUITINA_TOOL, 5.5f, -3.0f, p));
     public static final DeferredItem<Item> CASCO_QUITINA = ITEMS.registerSimpleItem("casco_quitina", p -> p.humanoidArmor(QUITINA_ARMOR, ArmorType.HELMET));
@@ -181,6 +186,7 @@ public final class Parasitafilia {
             event.accept(FRASCO_LLENO.get());
             event.accept(NEUTRALIZADOR.get());
             event.accept(ESCANER.get());
+            event.accept(VISOR.get());
             event.accept(DIARIO.get());
         } else if (key.equals(Identifier.withDefaultNamespace("natural_blocks"))) {
             event.accept(BIOMASA_ITEM.get());

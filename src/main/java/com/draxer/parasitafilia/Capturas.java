@@ -94,7 +94,17 @@ public final class Capturas {
         public Escaner(Properties p) { super(p); }
 
         @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
-            if (!(level instanceof ServerLevel)) return InteractionResult.SUCCESS;
+            if (!(level instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
+            if (player.isShiftKeyDown()) {
+                // Pulso: marca con brillo a todos los parásitos a 32 bloques durante 10 s (lo ve todo el equipo)
+                var found = sl.getEntitiesOfClass(Parasite.class, player.getBoundingBox().inflate(32), e -> !(e instanceof CapulloFusion));
+                for (var e : found) e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 200, 0, false, false));
+                sl.playSound(null, player.blockPosition(), SoundEvents.SCULK_CLICKING, SoundSource.PLAYERS, 1.5f, 0.6f);
+                sl.sendParticles(ParticleTypes.SCULK_CHARGE_POP, player.getX(), player.getY(1.0), player.getZ(), 30, 2, 1, 2, 0.1);
+                player.sendOverlayMessage(Component.translatable("parasitafilia.scanner.pulse", found.size()).withStyle(ChatFormatting.AQUA));
+                player.getCooldowns().addCooldown(player.getItemInHand(hand), 600);
+                return InteractionResult.SUCCESS;
+            }
             var eye = player.getEyePosition();
             var end = eye.add(player.getLookAngle().scale(24));
             EntityHitResult hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(player, eye, end,

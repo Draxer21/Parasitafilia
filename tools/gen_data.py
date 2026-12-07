@@ -843,3 +843,17 @@ for f, extra in (('es_cl', ES7), ('es_es', ES7), ('es_mx', ES7), ('en_us', EN7))
     path = f'{A}/lang/{f}.json'
     data = json.load(open(path, encoding='utf-8')); data.update(extra); w(path, data)
 print('0.7.0 datos ok')
+
+# ===================== 0.7.3: visor de colmena y pulso del escáner =====================
+w(f'{A}/equipment/visor.json', {'layers': {'humanoid': [{'texture': f'{M}:visor'}]}})
+w(f'{A}/items/visor_colmena.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:item/visor_colmena'}})
+w(f'{A}/models/item/visor_colmena.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/visor_colmena'}})
+shaped('visor_colmena', ['QNQ', 'T T'], {'Q': f'{M}:quitina', 'N': f'{M}:nucleo_evolutivo', 'T': 'minecraft:tinted_glass'}, f'{M}:visor_colmena')
+ES73 = {'item.parasitafilia.visor_colmena': 'Visor de colmena',
+        'parasitafilia.scanner.pulse': 'Pulso: %s parásitos marcados durante 10 s'}
+EN73 = {'item.parasitafilia.visor_colmena': 'Hive Visor',
+        'parasitafilia.scanner.pulse': 'Pulse: %s parasites marked for 10 s'}
+for f, extra in (('es_cl', ES73), ('es_es', ES73), ('es_mx', ES73), ('en_us', EN73)):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data.update(extra); w(path, data)
+print('0.7.3 datos ok')

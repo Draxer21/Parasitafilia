@@ -42,6 +42,8 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
             inner.setRenderData(ClientSetup.INFECTED, Boolean.TRUE);
             inner.nameTag = null;
             inner.lightCoords = state.lightCoords;
+            int visor = ClientSetup.visorOutline(mob);
+            if (visor != 0) { inner.outlineColor = visor; state.outlineColor = visor; }
             float fuse = mob.fuseProgress(partialTick), birth = mob.birthProgress(partialTick);
             state.shake = Math.max(fuse, birth * 0.6f);
             if (inner instanceof LivingEntityRenderState living) living.scale *= (1 - 0.65f * fuse) * (1 - 0.6f * birth);

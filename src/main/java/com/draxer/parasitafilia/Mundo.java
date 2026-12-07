@@ -48,6 +48,10 @@ public final class Mundo {
             if (ticks % 40 == 0) Clima.tickAcidRain(level, player);
             if (ticks % 40 == 0) Clima.tickBiomes(level, player);
             if (ticks % 40 == 0) Capturas.tickJar(level, player);
+            // El visor de colmena se gasta mientras hay parásitos a la vista
+            if (ticks % 100 == 0 && player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(Parasitafilia.VISOR.get())
+                    && !level.getEntitiesOfClass(Parasite.class, player.getBoundingBox().inflate(40)).isEmpty())
+                player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.HEAD);
             if (ticks % 1200 == 0) Clima.tickVillages(level, player);
             if (ticks % 200 == 0) Asedios.tickPlayer(level, player, phase);
             if (ticks % 6000 == 0 && Config.get(Config.RANDOM_EVENTS, true) && phase >= 1 && level.getRandom().nextInt(3) == 0)

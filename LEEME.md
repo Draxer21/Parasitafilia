@@ -57,6 +57,12 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.7.3
+
+- **Visor de colmena** (casco: quitina, núcleo evolutivo y vidrio tintado): mientras lo llevas puesto ves a los parásitos a 40 bloques con **contorno rojo a través de las paredes**. Solo lo ves tú, y se gasta poco a poco mientras hay parásitos cerca.
+- **Pulso del escáner de campo:** agachado y con clic derecho marca con brillo a todos los parásitos a 32 bloques durante 10 s (lo ve todo el equipo). Tiene 30 s de espera.
+- Arreglo (0.7.2): los infectados ya no salen con un contorno blanco brillante.
+
 ## Novedades 0.7.0: la infección nace bajo tierra
 
 - **Ya no hay meteoritos ni lluvias de esporas.** La infección nace en **focos subterráneos**: desde el día 2, cerca de un jugador (a 48–128 bloques) aparece un foco en una cueva, o en roca maciza si no hay cuevas.

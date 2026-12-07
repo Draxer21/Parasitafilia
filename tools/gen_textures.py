@@ -638,3 +638,26 @@ def foco_deco(img):
             put(img, x, y, (255, 200, 150) if (x + y) % 2 else (230, 80, 60))
 block('foco_colmena', 'flesh', 71, foco_deco)
 print('foco textura ok')
+
+# --- Visor de colmena (0.7.3): correa de quitina y dos lentes rojas ---
+img = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
+for x in range(0, 32):
+    for y in (11, 12): put(img, x, y, (58, 40, 52) if x % 3 else (90, 64, 80))
+for y in range(10, 14):
+    for x in range(8, 16): put(img, x, y, (40, 28, 36))
+for lx in (9, 13):
+    for y in range(10, 13):
+        for x in range(lx, lx + 2): put(img, x, y, (240, 50, 60) if y == 10 else (180, 20, 35))
+for x in range(8, 16): put(img, x, 9, (90, 64, 80))
+save(img, f'{R}/entity/equipment/humanoid/visor.png')
+def visor_item(img):
+    for x in range(2, 14):
+        for y in (7, 8): put(img, x, y, (70, 50, 62))
+    for cx in (5, 10):
+        for y in range(5, 11):
+            for x in range(cx - 2, cx + 2):
+                d = ((x - cx + 0.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+                if d < 2.6: put(img, x, y, (40, 28, 36) if d > 1.8 else ((250, 90, 90) if y < 7 else (190, 25, 40)))
+    put(img, 1, 7, (90, 64, 80)); put(img, 14, 7, (90, 64, 80))
+item('visor_colmena', visor_item)
+print('visor ok')

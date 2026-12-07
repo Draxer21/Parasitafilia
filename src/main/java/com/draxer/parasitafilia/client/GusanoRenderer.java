@@ -25,6 +25,8 @@ final class GusanoRenderer extends ClientSetup.Renderer<Gusano> {
 
     @Override public void extractRenderState(Gusano mob, ParasiteRenderState state, float partialTick) {
         super.extractRenderState(mob, state, partialTick);
+        int visor = ClientSetup.visorOutline(mob);
+        if (visor != 0) state.outlineColor = visor;
         List<Vec3> offsets = new ArrayList<>();
         Vec3 here = mob.getPosition(partialTick);
         int i = 0;

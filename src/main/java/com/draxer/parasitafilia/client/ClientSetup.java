@@ -82,6 +82,13 @@ public final class ClientSetup {
         event.registerEntityRenderer(type, ctx -> new Renderer<>(ctx, model.apply(mesh), skin, scale, shadow));
     }
 
+    /** Visor de colmena: si el jugador local lo lleva puesto, los parásitos a 40 bloques se ven con contorno rojo a través de las paredes. */
+    public static int visorOutline(net.minecraft.world.entity.Entity e) {
+        var p = net.minecraft.client.Minecraft.getInstance().player;
+        if (p == null || !p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(com.draxer.parasitafilia.Parasitafilia.VISOR.get())) return 0;
+        return p.distanceToSqr(e) < 40 * 40 ? 0xFFE02030 : 0;
+    }
+
     static class Renderer<T extends Parasite> extends MobRenderer<T, ParasiteRenderState, EntityModel<ParasiteRenderState>> {
         private final Identifier skin;
         private final float modelScale;
@@ -93,6 +100,8 @@ public final class ClientSetup {
         @Override public ParasiteRenderState createRenderState() { return new ParasiteRenderState(); }
         @Override public void extractRenderState(T mob, ParasiteRenderState state, float partialTick) {
             super.extractRenderState(mob, state, partialTick);
+            int visor = visorOutline(mob);
+            if (visor != 0) state.outlineColor = visor;
             state.aggressive = mob.isAggressive();
             state.attack = mob.getAttackAnim(partialTick);
             state.seed = mob.getUUID().getLeastSignificantBits();

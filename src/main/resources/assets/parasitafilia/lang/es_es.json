@@ -474,6 +474,8 @@
   "advancements.parasitafilia.foco.title": "Arrancado de raíz",
   "advancements.parasitafilia.foco.description": "Destruye un foco subterráneo de la colmena.",
   "parasitafilia.weakness.foco": "Debilidad: si destruyes su núcleo con un pico de hierro o mejor, deja de crecer.",
+  "item.parasitafilia.visor_colmena": "Visor de colmena",
+  "parasitafilia.scanner.pulse": "Pulso: %s parásitos marcados durante 10 s",
   "subtitles.parasitafilia.parasito.chirrido": "Parásito chirría",
   "subtitles.parasitafilia.parasito.grunido": "Parásito gruñe",
   "subtitles.parasitafilia.parasito.dolor": "Parásito herido",

@@ -474,6 +474,8 @@
   "advancements.parasitafilia.foco.title": "Uprooted",
   "advancements.parasitafilia.foco.description": "Destroy an underground hive focus.",
   "parasitafilia.weakness.foco": "Weakness: break its core with an iron pickaxe or better and it stops growing.",
+  "item.parasitafilia.visor_colmena": "Hive Visor",
+  "parasitafilia.scanner.pulse": "Pulse: %s parasites marked for 10 s",
   "subtitles.parasitafilia.parasito.chirrido": "Parásito chirría",
   "subtitles.parasitafilia.parasito.grunido": "Parásito gruñe",
   "subtitles.parasitafilia.parasito.dolor": "Parásito herido",

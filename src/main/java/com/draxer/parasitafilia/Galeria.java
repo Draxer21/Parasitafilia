@@ -55,10 +55,38 @@ public final class Galeria {
         row(level, normal, x0, z0, SPACING, len);
         row(level, bosses, x0, z0 + 40, BOSS_SPACING, bosses.size() * BOSS_SPACING);
         for (int s = 0; s * PER_STATION < normal.size(); s++)
-            STATIONS.add(new double[]{x0 + s * PER_STATION * SPACING + (PER_STATION - 1) * SPACING / 2.0, Y + 2.5, z0 - 9, 0, 12});
+            STATIONS.add(new double[]{x0 + s * PER_STATION * SPACING + (PER_STATION - 1) * SPACING / 2.0, Y + 2.5, z0 - 9, 0, 12, 0});
         for (int s = 0; s < bosses.size(); s++)
-            STATIONS.add(new double[]{x0 + s * BOSS_SPACING, Y + 7, z0 + 40 - 20, 0, 12});
+            STATIONS.add(new double[]{x0 + s * BOSS_SPACING, Y + 7, z0 + 40 - 20, 0, 12, 0});
+        // Set de quitina en soportes de armadura, y el visor de colmena
+        int za = z0 - 40;
+        for (BlockPos p : BlockPos.betweenClosed(x0 - 4, Y - 1, za - 6, x0 + 12, Y - 1, za + 4)) level.setBlock(p, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 2);
+        for (int cx = (x0 - 8) >> 4; cx <= (x0 + 16) >> 4; cx++) for (int cz = (za - 16) >> 4; cz <= (za + 8) >> 4; cz++) level.setChunkForced(cx, cz, true);
+        stand(level, x0 + 2, za, true, false);
+        stand(level, x0 + 4, za, true, true);
+        stand(level, x0 + 6, za, false, true);
+        STATIONS.add(new double[]{x0 + 4, Y + 0.6, za - 3.6, 0, 8, 0});
+        // Con el visor puesto, de vuelta a la primera fila: contornos rojos
+        STATIONS.add(new double[]{STATIONS.get(1)[0], Y + 2.5, z0 - 9, 0, 12, 1});
         LOG.info("[Parasitafilia galeria] {} formas y {} jefes en {} estaciones", normal.size(), bosses.size(), STATIONS.size());
+    }
+
+    private static void stand(ServerLevel level, int x, int z, boolean chitin, boolean visor) {
+        var st = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.spawn(level, new BlockPos(x, Y, z), EntitySpawnReason.COMMAND);
+        if (st == null) return;
+        st.setYRot(180);
+        st.setShowArms(true);
+        st.setNoBasePlate(true);
+        st.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(visor ? Parasitafilia.VISOR.get() : Parasitafilia.CASCO_QUITINA.get()));
+        if (chitin) {
+            st.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(Parasitafilia.PETO_QUITINA.get()));
+            st.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(Parasitafilia.GREBAS_QUITINA.get()));
+            st.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new net.minecraft.world.item.ItemStack(Parasitafilia.BOTAS_QUITINA.get()));
+            st.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Parasitafilia.ESPADA_QUITINA.get()));
+            st.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(Parasitafilia.HACHA_QUITINA.get()));
+        } else {
+            st.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Parasitafilia.ESCANER.get()));
+        }
     }
 
     private static void row(ServerLevel level, List<EntityType<?>> types, int x0, int z, int spacing, int len) {
@@ -89,6 +117,7 @@ public final class Galeria {
         ticks++;
         if (ticks >= 100 && (ticks - 100) % 80 == 0 && ticks > 0 && station < STATIONS.size()) {
             double[] s = STATIONS.get(station++);
+            if (s[5] == 1) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(Parasitafilia.VISOR.get()));
             viewer.getAbilities().flying = true;
             viewer.onUpdateAbilities();
             viewer.teleportTo(viewer.level(), s[0], s[1], s[2], java.util.Set.of(), (float) s[3], (float) s[4], true);
