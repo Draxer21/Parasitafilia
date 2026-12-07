@@ -108,20 +108,15 @@ public final class DragonInfectadoRenderer extends EntityRenderer {
         return Proxy.newProxyInstance(iface.getClassLoader(), new Class<?>[]{iface}, h);
     }
 
+    private static Method full;
+
+    /** El dragón vanilla se envía con su textura (forma de 8 argumentos); lo repetimos con la forma de 10 y nuestra capa. */
     private static void overlay(Object real, Method m, Object[] args, Object renderType, int tint) throws Throwable {
-        Object[] copy = args.clone();
-        Class<?>[] types = m.getParameterTypes();
-        boolean replaced = false;
-        int ints = 0;
-        for (int i = 0; i < copy.length; i++) {
-            if (!replaced && types[i].getName().endsWith("RenderType") && types[i].isInstance(renderType)) { copy[i] = renderType; replaced = true; }
-            else if (types[i] == int.class) {
-                ints++;
-                if (ints == 3 && copy.length >= 10) copy[i] = tint;   // luz, overlay, tinte, ...
-            }
-        }
-        if (replaced) invoke(real, m, copy);
-        else if (traced >= 0 && CALLS.size() < 30) CALLS.add("sin-rendertype:" + java.util.Arrays.toString(types));
+        if (full == null) for (Method c : SubmitNodeCollector.class.getMethods())
+            if (c.getName().equals("submitModel") && c.getParameterCount() == 10 && c.getParameterTypes()[3].getName().endsWith("RenderType")) { full = c; break; }
+        if (full == null || args.length != 8) { if (CALLS.size() < 30) CALLS.add("sin-forma-10"); return; }
+        Object[] call = {args[0], args[1], args[2], renderType, args[4], args[5], tint, null, args[6], args[7]};
+        invoke(real, full, call);
     }
 
     private static Object invoke(Object target, Method m, Object[] args) throws Throwable {
