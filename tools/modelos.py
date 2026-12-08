@@ -321,19 +321,19 @@ def hydra():
     parts = []
     for side, sx in (('l', 1), ('r', -1)):
         parent = ''
-        base = P(f'neck_{side}0', parent, (sx * 11, 14, -6), (-0.35, sx * 0.6, sx * 0.1), [C(-4, -4, -8, 8, 8, 8, 'hydra', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')])
+        base = P(f'neck_{side}0', parent, (sx * 10, 7, -4), (-1.0, sx * 0.55, sx * 0.1), [C(-4.5, -4.5, -9, 9, 9, 9, 'hydra', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')])
         parts.append(base)
         prev = f'neck_{side}0'
         for i in range(1, 5):
             n = f'neck_{side}{i}'
-            parts.append(P(n, prev, (0, 0, -8), (0.07, -sx * 0.08, 0), [C(-4, -4, -8, 8, 8, 8, 'hydra' if i % 2 else 'hydrared', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')]))
+            parts.append(P(n, prev, (0, 0, -9), (0.13, -sx * 0.06, 0), [C(-4.5, -4.5, -9, 9, 9, 9, 'hydra' if i % 2 else 'hydrared', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')]))
             prev = n
         h = f'head_{side}'
-        parts.append(P(h, prev, (0, 0, -8), (0.25, -sx * 0.15, 0), [C(-6, -6, -12, 12, 10, 12, 'hydra', 'veins'), C(-4, -3, -24, 8, 4, 12, 'hydrared')]))
-        parts.append(P(f'jaw_{side}', h, (0, 4, -12), (0.15, 0, 0), [C(-4, 0, -12, 8, 3, 12, 'hydrared', 'teeth')]))
+        parts.append(P(h, prev, (0, 0, -9), (0.4, -sx * 0.12, 0), [C(-7, -7, -14, 14, 12, 14, 'hydra', 'veins'), C(-5, -3, -28, 10, 5, 14, 'hydrared')]))
+        parts.append(P(f'jaw_{side}', h, (0, 5, -14), (0.15, 0, 0), [C(-5, 0, -14, 10, 3, 14, 'hydrared', 'teeth')]))
         for ex in (-1, 1):
-            parts.append(P(f'eye_{side}{"a" if ex < 0 else "b"}', h, (ex * 6, -3, -9), (0, 0, 0), [C(-0.6 if ex < 0 else -0.4, -1, -1.5, 1, 2, 3, 'gold')]))
-            parts.append(P(f'horn_{side}{"a" if ex < 0 else "b"}', h, (ex * 4, -6, -2), (0.5, 0, ex * 0.3), [C(-1, -7, -1, 2, 7, 2, 'gold')]))
+            parts.append(P(f'eye_{side}{"a" if ex < 0 else "b"}', h, (ex * 7, -3, -10), (0, 0, 0), [C(-0.6 if ex < 0 else -0.4, -1, -1.5, 1, 2, 3, 'gold')]))
+            parts.append(P(f'horn_{side}{"a" if ex < 0 else "b"}', h, (ex * 5, -7, -2), (0.5, 0, ex * 0.3), [C(-1, -7, -1, 2, 7, 2, 'gold')]))
     # Dos pares de alas más, un poco más chicas, a lo largo del lomo
     for k, (z, length, depth) in enumerate(((22, 46, 42), (38, 36, 32))):
         for side, sx in (('l', 1), ('r', -1)):
