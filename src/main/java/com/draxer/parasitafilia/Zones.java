@@ -141,7 +141,7 @@ public final class Zones extends SavedData {
         if (!points.containsKey(key(pos))) sizesDirty = true;
         long r = root(key(pos));
         if (frozen.contains(r)) return;
-        if (amount > 0) amount = Math.round(amount * Config.get(Config.EVOLUTION_SPEED, 1.0) * (Clima.bloodMoon(level) ? 2 : 1));
+        if (amount > 0) amount = Regulador.dormant(level) ? 0 : Math.round(amount * Config.get(Config.EVOLUTION_SPEED, 1.0) * Regulador.evolution(level) * (Clima.bloodMoon(level) ? 2 : 1));
         setPoints(level, r, pointsOf(r) + amount);
     }
 

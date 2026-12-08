@@ -525,7 +525,9 @@ public abstract class Parasite extends Monster {
     public static boolean checkSpawn(EntityType<? extends Monster> type, ServerLevelAccessor accessor, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         if (accessor.getDifficulty() == Difficulty.PEACEFUL) return false;
         if (Config.dimensionBlocked(accessor.getLevel())) return false;
-        if (reason == EntitySpawnReason.NATURAL && random.nextDouble() > Config.get(Config.SPAWN_CHANCE, 1.0)) return false;
+        if (reason == EntitySpawnReason.NATURAL && random.nextDouble() > Config.get(Config.SPAWN_CHANCE, 1.0) * Regulador.spawns(accessor.getLevel())) return false;
+        if ((reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION)
+            && (Regulador.dormant(accessor.getLevel()) || Regulador.safeSpot(accessor.getLevel(), pos))) return false;
         if (reason == EntitySpawnReason.NATURAL && accessor.getEntitiesOfClass(Parasite.class,
                 new net.minecraft.world.phys.AABB(pos).inflate(48), p -> true).size() >= Config.get(Config.MAX_NEARBY, 30) * (Clima.bloodMoon(accessor.getLevel()) ? 2 : 1)) return false;
         int phase = Evolution.phaseAt(accessor.getLevel(), pos);

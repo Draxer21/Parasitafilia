@@ -122,6 +122,7 @@ public final class Parasitafilia {
     public static final DeferredBlock<GranPurificador> GRAN_PURIFICADOR = BLOCKS.registerBlock("gran_purificador", GranPurificador::new,
         p -> p.mapColor(MapColor.QUARTZ).strength(5f, 1200f).sound(SoundType.METAL).lightLevel(s -> 15).requiresCorrectToolForDrops());
     public static final DeferredItem<?> GRAN_PURIFICADOR_ITEM = ITEMS.registerSimpleBlockItem(GRAN_PURIFICADOR);
+    public static final DeferredItem<Regulador.ReguladorItem> REGULADOR = ITEMS.registerItem("regulador", Regulador.ReguladorItem::new, p -> p.stacksTo(1));
     public static final DeferredItem<?> LABORATORIO_ITEM = ITEMS.registerSimpleBlockItem(LABORATORIO);
     public static final DeferredBlock<Dispersor> DISPERSOR = BLOCKS.registerBlock("dispersor", Dispersor::new,
         p -> p.mapColor(MapColor.COLOR_CYAN).strength(5f, 1200f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> s.getValue(Dispersor.ACTIVE) ? 15 : 4));
@@ -147,6 +148,7 @@ public final class Parasitafilia {
         NeoForge.EVENT_BUS.register(Mundo.class);
         NeoForge.EVENT_BUS.register(Asedios.class);
         NeoForge.EVENT_BUS.register(SimbionteHabilidades.class);
+        NeoForge.EVENT_BUS.register(Regulador.class);
     }
 
     public static Identifier id(String path) {
@@ -156,6 +158,10 @@ public final class Parasitafilia {
     /** Aplica o refuerza el Contagio en una víctima. */
     public static void infect(net.minecraft.world.entity.LivingEntity victim, net.minecraft.world.entity.Entity source, int ticks, int amplifier) {
         if (victim instanceof Parasite) return;
+        if (Regulador.dormant(victim.level())) return;
+        double scale = Regulador.contagion(victim.level());
+        if (scale <= 0) return;
+        ticks = (int) Math.round(ticks * scale);
         if (victim instanceof net.minecraft.world.entity.player.Player player) {
             if (Simbiosis.is(player)) return;
             if (player.getPersistentData().getLongOr("parasitafilia_inmune", 0L) > victim.level().getGameTime()) return;
@@ -208,6 +214,7 @@ public final class Parasitafilia {
             event.accept(LABORATORIO_ITEM.get());
             event.accept(PURIFICADOR_ITEM.get());
             event.accept(GRAN_PURIFICADOR_ITEM.get());
+            event.accept(REGULADOR.get());
             event.accept(TORRETA_ITEM.get());
             event.accept(MURO_ITEM.get());
             event.accept(TRAMPA_ITEM.get());

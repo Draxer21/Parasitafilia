@@ -57,12 +57,33 @@ public final class Red {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Ajustes del regulador de la colmena (servidor → cliente). */
+    public record Regulador(net.minecraft.nbt.CompoundTag values, boolean canEdit, int day, boolean open) implements CustomPacketPayload {
+        public static final Type<Regulador> TYPE = new Type<>(Parasitafilia.id("regulador"));
+        public static final StreamCodec<ByteBuf, Regulador> CODEC = StreamCodec.composite(
+            ByteBufCodecs.COMPOUND_TAG, Regulador::values, ByteBufCodecs.BOOL, Regulador::canEdit, ByteBufCodecs.VAR_INT, Regulador::day,
+            ByteBufCodecs.BOOL, Regulador::open, Regulador::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Cambio en el regulador (cliente → servidor): campo y valor; campo 100+ aplica un preset. */
+    public record ReguladorCambio(int field, double value) implements CustomPacketPayload {
+        public static final Type<ReguladorCambio> TYPE = new Type<>(Parasitafilia.id("regulador_cambio"));
+        public static final StreamCodec<ByteBuf, ReguladorCambio> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, ReguladorCambio::field, ByteBufCodecs.DOUBLE, ReguladorCambio::value, ReguladorCambio::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     static void register(IEventBus bus) { bus.addListener(Red::payloads); }
 
     private static void payloads(RegisterPayloadHandlersEvent event) {
         var reg = event.registrar("1").optional();
         reg.playToClient(Estado.TYPE, Estado.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.apply(p)));
         reg.playToClient(Contagio.TYPE, Contagio.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.STAGES.put(p.entityId(), p.stage())));
+        reg.playToClient(Regulador.TYPE, Regulador.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.regulador(p)));
+        reg.playToServer(ReguladorCambio.TYPE, ReguladorCambio.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) com.draxer.parasitafilia.Regulador.change(sp, p.field(), p.value());
+        }));
         reg.playToClient(Simbionte.TYPE, Simbionte.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.symbiont(p)));
         reg.playToServer(SimbionteAccion.TYPE, SimbionteAccion.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer sp)) return;

@@ -100,7 +100,7 @@ public final class Evolution extends SavedData {
 
     /** Suma (o resta) puntos y anuncia los cambios de fase. */
     public void add(MinecraftServer server, long amount) {
-        if (amount > 0) amount = Math.round(amount * Config.get(Config.EVOLUTION_SPEED, 1.0));
+        if (amount > 0) amount = Regulador.dormant(server.overworld()) ? 0 : Math.round(amount * Config.get(Config.EVOLUTION_SPEED, 1.0) * Regulador.evolution(server.overworld()));
         long floor = THRESHOLDS[phase];
         points = Math.max(floor, points + amount);
         int newPhase = phase;

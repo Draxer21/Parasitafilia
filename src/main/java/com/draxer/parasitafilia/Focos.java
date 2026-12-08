@@ -80,6 +80,7 @@ public final class Focos extends SavedData {
     /** Llamado cada 20 ticks para el mundo normal. */
     static void tick(ServerLevel level, long ticks) {
         if (!Config.get(Config.FOCOS, true) || Config.dimensionBlocked(level) || !level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) return;
+        if (Regulador.dormant(level)) return;
         var data = get(level);
         if (ticks % 1200 == 0) trySpawn(level, data);
         for (var it = data.list.iterator(); it.hasNext(); ) {
@@ -107,7 +108,7 @@ public final class Focos extends SavedData {
 
     private static void trySpawn(ServerLevel level, Focos data) {
         long day = level.getOverworldClockTime() / 24000L;
-        if (day < Config.get(Config.FOCO_FIRST_DAY, 2) || data.list.size() >= Config.get(Config.FOCO_MAX, 3)) return;
+        if (day < Config.get(Config.FOCO_FIRST_DAY, 2) || data.list.size() >= Math.min(Config.get(Config.FOCO_MAX, 3), Regulador.maxFocos(level))) return;
         var players = level.players().stream().filter(p -> !p.isSpectator()).toList();
         if (players.isEmpty()) return;
         ServerPlayer p = players.get(level.getRandom().nextInt(players.size()));
@@ -115,7 +116,7 @@ public final class Focos extends SavedData {
         // El primero llega pronto; los siguientes, de vez en cuando
         if (level.getRandom().nextInt(data.list.isEmpty() ? 3 : 10) != 0) return;
         BlockPos spot = findSpot(level, p.blockPosition(), level.getRandom());
-        if (spot != null) create(level, spot);
+        if (spot != null && !Regulador.safeSpot(level, spot)) create(level, spot);
     }
 
     /** Busca una cueva bajo tierra a 48-128 bloques; si no hay, elige roca maciza. */
@@ -194,7 +195,7 @@ public final class Focos extends SavedData {
     private static void spread(ServerLevel level, Foco f) {
         if (PurificadorBlock.isProtected(level, f.origin)) return;
         var r = level.getRandom();
-        int budget = (int) Math.round(Config.get(Config.FOCO_SPEED, 1.0) * (4 + Math.min(16, f.age(level) / 3000)));
+        int budget = (int) Math.round((Config.get(Config.FOCO_SPEED, 1.0) * Regulador.expansion(level)) * (4 + Math.min(16, f.age(level) / 3000)));
         for (int i = 0; i < budget * 3 && budget > 0; i++) {
             if (f.frontier.isEmpty()) f.frontier.add(f.origin.above().asLong());
             BlockPos from = BlockPos.of(f.frontier.get(r.nextInt(f.frontier.size())));
@@ -230,7 +231,7 @@ public final class Focos extends SavedData {
     private static int targetRadius(ServerLevel level, Foco f) {
         if (!f.surfaced()) return 0;
         long since = level.getGameTime() - f.surfacedAt;
-        return (int) Math.min(Config.get(Config.CHANNEL_MAX_RADIUS, 8), since / (long) (RADIUS_INTERVAL / Math.max(0.1, Config.get(Config.FOCO_SPEED, 1.0))));
+        return (int) Math.min(Config.get(Config.CHANNEL_MAX_RADIUS, 8), since / (long) (RADIUS_INTERVAL / Math.max(0.1, (Config.get(Config.FOCO_SPEED, 1.0) * Regulador.expansion(level)))));
     }
 
     /** ¿Se puede comer este bloque al abrir el canal? Todo lo natural que no sea mena, ni duro, ni de un jugador. */
@@ -243,10 +244,10 @@ public final class Focos extends SavedData {
     }
 
     private static void channel(ServerLevel level, Foco f) {
-        if (f.age(level) < CHANNEL_DELAY / Math.max(0.1, Config.get(Config.FOCO_SPEED, 1.0))) return;
+        if (f.age(level) < CHANNEL_DELAY / Math.max(0.1, (Config.get(Config.FOCO_SPEED, 1.0) * Regulador.expansion(level)))) return;
         if (f.surfaced() && f.digY > f.top && f.radius >= targetRadius(level, f)) return;
         var r = level.getRandom();
-        int budget = (int) Math.max(1, Math.round(10 * Config.get(Config.FOCO_SPEED, 1.0)));
+        int budget = (int) Math.max(1, Math.round(10 * (Config.get(Config.FOCO_SPEED, 1.0) * Regulador.expansion(level))));
         int x = f.origin.getX(), z = f.origin.getZ();
         if (f.top == Integer.MIN_VALUE) f.top = topOf(level, x, z, f.radius);
         for (int guard = 0; guard < 6 && budget > 0; guard++) {

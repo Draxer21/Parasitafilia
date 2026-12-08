@@ -36,7 +36,7 @@ public final class BiomasaBlock extends Block {
     @Override protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int phase = Evolution.phaseAt(level, pos);
         if (phase < 2 || !Config.get(Config.BIOMASS, true) || Config.dimensionBlocked(level)) return;
-        if (random.nextDouble() > Config.get(Config.BIOMASS_SPEED, 1.0)) return;
+        if (Regulador.dormant(level) || random.nextDouble() > Config.get(Config.BIOMASS_SPEED, 1.0) * Regulador.expansion(level)) return;
         if (PurificadorBlock.isProtected(level, pos)) return;
         // Cultivos cercanos se pudren
         BlockPos crop = pos.offset(random.nextInt(5) - 2, 1, random.nextInt(5) - 2);

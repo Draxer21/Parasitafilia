@@ -40,7 +40,7 @@ public final class SimbionteScreen extends Screen {
         return mc.gui;
     }
 
-    private static void show(Screen screen) {
+    static void show(Screen screen) {
         try {
             Object h = holder();
             if (setter == null)
@@ -50,7 +50,7 @@ public final class SimbionteScreen extends Screen {
         } catch (Throwable t) { com.mojang.logging.LogUtils.getLogger().error("[Parasitafilia render] no pude abrir el panel", t); }
     }
 
-    private static Screen current() {
+    static Screen current() {
         try {
             Object h = holder();
             if (getter == null && field == null) {

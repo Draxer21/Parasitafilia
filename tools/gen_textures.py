@@ -1194,3 +1194,19 @@ def gran_top(img):
 block('gran_purificador_side', 'metal', 33, gran_side)
 block('gran_purificador_top', 'metal', 34, gran_top)
 print('0.9.3 texturas ok')
+
+# ===================== 0.9.4 =====================
+def regulador(img):
+    for y in range(2, 14):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (2, 13)
+            put(img, x, y, (70, 74, 80) if edge else (150, 156, 164))
+    for y in range(4, 9):
+        for x in range(5, 11):
+            d = ((x - 7.5) ** 2 + (y - 6.5) ** 2) ** 0.5
+            if d < 2.8: put(img, x, y, (30, 34, 40))
+    put(img, 7, 5, (230, 40, 60)); put(img, 8, 6, (230, 40, 60)); put(img, 8, 5, (255, 120, 120))
+    for x, c in ((5, (60, 200, 120)), (8, (240, 200, 60)), (10, (220, 50, 60))):
+        put(img, x, 11, c); put(img, x, 10, c)
+item('regulador', regulador)
+print('0.9.4 texturas ok')

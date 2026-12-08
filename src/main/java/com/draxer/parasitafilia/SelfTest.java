@@ -32,6 +32,11 @@ public final class SelfTest {
     @SubscribeEvent
     public static void started(ServerStartedEvent event) {
         if (!enabled()) return;
+        // Las pruebas necesitan la infección activa desde el día 0 y sin zona segura
+        var reg = Regulador.get(event.getServer());
+        reg.set(Regulador.GRACIA, 0);
+        reg.set(Regulador.ZONA_SEGURA, 0);
+        reg.set(Regulador.ALDEAS, 0);
         ServerLevel level = event.getServer().overworld();
         BlockPos origin = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, level.getRespawnData().pos());
         // Sin jugadores no hay chunks cargados: forzar el área de prueba.
@@ -298,6 +303,28 @@ public final class SelfTest {
                         orb.discard();
                     }
                 } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en el End", t); }
+                // Regulador: en pausa nada se contagia; con contagio x2 dura el doble; la zona segura rodea el spawn
+                try {
+                    var reg = Regulador.get(level.getServer());
+                    var cow = net.minecraft.world.entity.EntityTypes.COW.spawn(level, fspot.offset(-30, 40, 0), EntitySpawnReason.COMMAND);
+                    if (cow != null) {
+                        cow.setNoAi(true);
+                        reg.set(Regulador.PAUSA, 1);
+                        Parasitafilia.infect(cow, null, 400, 0);
+                        boolean paused = cow.hasEffect(Parasitafilia.CONTAGIO);
+                        reg.set(Regulador.PAUSA, 0);
+                        reg.set(Regulador.CONTAGIO, 2);
+                        Parasitafilia.infect(cow, null, 400, 0);
+                        var eff = cow.getEffect(Parasitafilia.CONTAGIO);
+                        reg.set(Regulador.CONTAGIO, 1);
+                        reg.set(Regulador.ZONA_SEGURA, 128);
+                        boolean safe = Regulador.safeSpot(level, level.getRespawnData().pos().offset(50, 0, 0)), far = Regulador.safeSpot(level, level.getRespawnData().pos().offset(300, 0, 0));
+                        reg.set(Regulador.ZONA_SEGURA, 0);
+                        LOG.info("[Parasitafilia selftest] regulador: contagio en pausa {}, duracion con x2 {}, zona segura a 50 {} a 300 {}",
+                            paused, eff == null ? -1 : eff.getDuration(), safe, far);
+                        cow.discard();
+                    }
+                } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en regulador", t); }
                 // Gran purificador: se coloca junto al foco y limpia los chunks de alrededor
                 try {
                     BlockPos gp = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fspot.offset(5, 0, 5));

@@ -55,6 +55,13 @@ public final class ClientSelfTest {
         if (ticks == 160 + 80 * 37 + 70) {
             try { net.minecraft.client.Screenshot.grab(mc, false); LOG.info("[Parasitafilia clienttest] captura del panel"); }
             catch (Throwable t) { LOG.error("[Parasitafilia clienttest] no se pudo capturar el panel", t); }
+            com.draxer.parasitafilia.ClientBridge.regCanEdit = true;
+            com.draxer.parasitafilia.ClientBridge.regDay = 1;
+            ReguladorScreen.open();
+        }
+        if (ticks == 160 + 80 * 37 + 110) {
+            try { net.minecraft.client.Screenshot.grab(mc, false); LOG.info("[Parasitafilia clienttest] captura del regulador"); }
+            catch (Throwable t) { LOG.error("[Parasitafilia clienttest] no se pudo capturar el regulador", t); }
         }
         if (ticks == 160 + 80 * 38 + 40) {
             LOG.info("[Parasitafilia clienttest] FIN");

@@ -57,6 +57,26 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.9.4: Regulador de la colmena
+- **Regulador de la colmena:** ítem con un panel para ajustar la infección de **este mundo** mientras juegas.
+  - El dueño de la partida (o un operador) lo recibe al entrar por primera vez. También se fabrica con libro, brújula, redstone y carne podrida.
+  - Solo el dueño de la partida individual, un operador o alguien en creativo puede cambiar los ajustes; el resto solo los ve.
+
+| Ajuste | Qué hace | Por defecto |
+|---|---|---|
+| Pausa | Detiene todo: focos, apariciones, biomasa, evolución y contagio | No |
+| Inicio (días de gracia) | Días desde el inicio del mundo en que la infección duerme | 3 |
+| Expansión | Velocidad de la biomasa y de los focos | ×1 (0–3) |
+| Evolución | Velocidad con que suben las fases | ×1 (0–3) |
+| Contagio | Duración del contagio recibido; en 0 nadie se contagia | ×1 (0–2) |
+| Aparición de parásitos | Probabilidad de apariciones naturales | 100 % |
+| Focos máximos | Focos vivos a la vez | 3 |
+| Zona segura (spawn) | Radio sin focos ni apariciones alrededor del punto de aparición del mundo | 128 bloques |
+| Proteger aldeas | Sin focos ni apariciones dentro de las aldeas | Sí |
+
+- Tres preajustes: **Tranquila** (10 días de gracia, todo a la mitad, 1 foco, zona segura de 256), **Normal** y **Apocalipsis** (sin gracia, todo al doble, 6 focos, sin protección).
+- Se combina con la config del mod: sus velocidades se multiplican.
+
 ## Novedades 0.9.3: Gran purificador
 - **Gran purificador:** limpia y protege un cuadrado de **256×256 bloques** centrado en él, **a toda altura** (de la roca madre al cielo).
   - Recorre uno a uno los 256 chunks del área (los que estén cargados) y devuelve cada bloque de la colmena a lo que debería haber ahí: pasto en la superficie, tierra justo debajo, piedra o pizarra profunda más abajo, piedra del End o netherrack en esas dimensiones.

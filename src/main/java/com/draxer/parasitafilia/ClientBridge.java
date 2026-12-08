@@ -16,6 +16,18 @@ public final class ClientBridge {
     public static volatile int symEarned, symSpent, symMask, symActive = -1;
     /** Lo pone el lado cliente: abre (o refresca) el panel del simbionte. */
     public static Runnable openPanel = () -> {}, refreshPanel = () -> {};
+    /** Regulador de la colmena. */
+    public static final double[] regValues = Regulador.DEFAULT.clone();
+    public static volatile boolean regCanEdit;
+    public static volatile int regDay;
+    public static Runnable openRegulador = () -> {}, refreshRegulador = () -> {};
+
+    static void regulador(Red.Regulador r) {
+        for (int i = 0; i < Regulador.COUNT; i++) regValues[i] = r.values().getDoubleOr(Regulador.KEYS[i], Regulador.DEFAULT[i]);
+        regCanEdit = r.canEdit();
+        regDay = r.day();
+        if (r.open()) openRegulador.run(); else refreshRegulador.run();
+    }
 
     static void symbiont(Red.Simbionte s) {
         symbiont = s.symbiont(); symEarned = s.earned(); symSpent = s.spent(); symMask = s.mask(); symActive = s.active();

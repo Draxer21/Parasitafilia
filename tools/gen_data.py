@@ -1066,3 +1066,60 @@ for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
     path = f'{A}/lang/{f}.json'
     data = json.load(open(path, encoding='utf-8')); data.update(L93['en' if f == 'en_us' else 'es']); w(path, data)
 print('0.9.3 datos ok')
+
+# ===================== 0.9.4 =====================
+it = 'regulador'
+w(f'{A}/items/{it}.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:item/{it}'}})
+w(f'{A}/models/item/{it}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/{it}'}})
+w(f'{D}/recipe/{it}.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+    'ingredients': ['minecraft:book', 'minecraft:compass', 'minecraft:redstone', 'minecraft:rotten_flesh'], 'result': {'id': f'{M}:{it}', 'count': 1}})
+R94 = {
+    'es': {'item.parasitafilia.regulador': 'Regulador de la colmena',
+           'parasitafilia.regulador.given': 'Recibiste el Regulador de la colmena: úsalo para ajustar cuándo empieza la infección y qué tan rápido avanza.',
+           'parasitafilia.regulador.state.activa': 'Día %s · la infección está activa',
+           'parasitafilia.regulador.state.gracia': 'Día %s · en gracia: la infección empieza en %s días',
+           'parasitafilia.regulador.state.pausa': 'Día %s · infección en pausa',
+           'parasitafilia.regulador.readonly': 'Solo el dueño de la partida o un operador puede cambiar esto.',
+           'parasitafilia.regulador.pausa': 'Pausa', 'parasitafilia.regulador.gracia': 'Inicio (días de gracia)',
+           'parasitafilia.regulador.expansion': 'Expansión', 'parasitafilia.regulador.evolucion': 'Evolución',
+           'parasitafilia.regulador.contagio': 'Contagio', 'parasitafilia.regulador.aparicion': 'Aparición de parásitos',
+           'parasitafilia.regulador.focos': 'Focos máximos', 'parasitafilia.regulador.zona_segura': 'Zona segura (spawn)',
+           'parasitafilia.regulador.aldeas': 'Proteger aldeas',
+           'parasitafilia.regulador.desc.pausa': 'Detiene todo: no nacen focos, no aparecen parásitos, no crece la biomasa, no sube la evolución y nadie se contagia.',
+           'parasitafilia.regulador.desc.gracia': 'Días desde el inicio del mundo en que la infección está dormida (igual que la pausa).',
+           'parasitafilia.regulador.desc.expansion': 'Velocidad de la biomasa y de los focos (cuevas y canal a la superficie).',
+           'parasitafilia.regulador.desc.evolucion': 'Velocidad con que las zonas suben de fase.',
+           'parasitafilia.regulador.desc.contagio': 'Duración del contagio que se recibe. En 0 nadie se contagia.',
+           'parasitafilia.regulador.desc.aparicion': 'Probabilidad de que aparezcan parásitos de forma natural en zonas infectadas.',
+           'parasitafilia.regulador.desc.focos': 'Cuántos focos pueden estar vivos a la vez.',
+           'parasitafilia.regulador.desc.zona_segura': 'Radio alrededor del punto de aparición del mundo donde no nacen focos ni aparecen parásitos.',
+           'parasitafilia.regulador.desc.aldeas': 'No nacen focos ni aparecen parásitos dentro de las aldeas.',
+           'parasitafilia.regulador.preset.tranquila': 'Tranquila', 'parasitafilia.regulador.preset.normal': 'Normal',
+           'parasitafilia.regulador.preset.apocalipsis': 'Apocalipsis'},
+    'en': {'item.parasitafilia.regulador': 'Hive Regulator',
+           'parasitafilia.regulador.given': 'You received the Hive Regulator: use it to set when the infection starts and how fast it spreads.',
+           'parasitafilia.regulador.state.activa': 'Day %s · the infection is active',
+           'parasitafilia.regulador.state.gracia': 'Day %s · grace period: the infection starts in %s days',
+           'parasitafilia.regulador.state.pausa': 'Day %s · infection paused',
+           'parasitafilia.regulador.readonly': 'Only the world owner or an operator can change this.',
+           'parasitafilia.regulador.pausa': 'Pause', 'parasitafilia.regulador.gracia': 'Start (grace days)',
+           'parasitafilia.regulador.expansion': 'Spread', 'parasitafilia.regulador.evolucion': 'Evolution',
+           'parasitafilia.regulador.contagio': 'Contagion', 'parasitafilia.regulador.aparicion': 'Parasite spawning',
+           'parasitafilia.regulador.focos': 'Max foci', 'parasitafilia.regulador.zona_segura': 'Safe zone (spawn)',
+           'parasitafilia.regulador.aldeas': 'Protect villages',
+           'parasitafilia.regulador.desc.pausa': 'Stops everything: no foci, no parasite spawns, no biomass growth, no evolution and no contagion.',
+           'parasitafilia.regulador.desc.gracia': 'Days from the start of the world during which the infection sleeps (same as pause).',
+           'parasitafilia.regulador.desc.expansion': 'Speed of biomass and foci (caves and the channel to the surface).',
+           'parasitafilia.regulador.desc.evolucion': 'How fast zones rise in phase.',
+           'parasitafilia.regulador.desc.contagio': 'Length of contagion received. At 0 nobody gets infected.',
+           'parasitafilia.regulador.desc.aparicion': 'Chance for parasites to spawn naturally in infected zones.',
+           'parasitafilia.regulador.desc.focos': 'How many foci can be alive at once.',
+           'parasitafilia.regulador.desc.zona_segura': 'Radius around the world spawn where no foci are born and no parasites spawn.',
+           'parasitafilia.regulador.desc.aldeas': 'No foci are born and no parasites spawn inside villages.',
+           'parasitafilia.regulador.preset.tranquila': 'Calm', 'parasitafilia.regulador.preset.normal': 'Normal',
+           'parasitafilia.regulador.preset.apocalipsis': 'Apocalypse'},
+}
+for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data.update(R94['en' if f == 'en_us' else 'es']); w(path, data)
+print('0.9.4 datos ok')
