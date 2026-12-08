@@ -179,6 +179,7 @@ public final class EndInfeccion extends SavedData {
 
     private static void tickDragon(ServerLevel end, LivingEntity dragon, long sec) {
         if (dragon.isDeadOrDying()) return;
+        boolean hydra = Hydra.isHydra(dragon);
         boolean enraged = dragon.getHealth() < dragon.getMaxHealth() * 0.4f && !Hydra.isHydra(dragon);
         if (enraged && ENRAGED.add(dragon.getUUID())) {
             for (var p : end.players()) p.sendSystemMessage(Component.translatable("parasitafilia.end.enraged").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
@@ -202,7 +203,6 @@ public final class EndInfeccion extends SavedData {
             end.addFreshEntity(cloud);
             end.playSound(null, target.blockPosition(), SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.HOSTILE, 3f, 0.5f);
         }
-        boolean hydra = Hydra.isHydra(dragon);
         // Escupitajos de ácido (la Hydra los cambia por sus tres cabezas)
         if (!hydra && sec % (enraged ? 3 : 6) == 1 && Math.sqrt(best) < 90) {
             for (int i = 0; i < (enraged ? 5 : 3); i++) {
