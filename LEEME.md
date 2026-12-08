@@ -57,6 +57,31 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.9.0: la Hydra de la Colmena del End y encantamientos contra la colmena
+### Hydra de la Colmena del End
+- **Cuándo muta:**
+  - A media pelea, cuando el Dragón Infectado baja del 50 % de vida, se envuelve en carne durante 6 segundos. En ese tiempo late, frena y recibe la mitad del daño. Después revienta convertido en la Hydra.
+  - Si nadie llega al End antes de 3 días de juego (1 hora real) desde que llegó la colmena, el dragón ya está mutado cuando llegas.
+  - Desde que muta una vez, todo dragón que se invoque sale como Hydra.
+- **Aspecto:**
+  - Morado y rojo intensos, con ojos dorados. La piel vanilla se recolorea al cargar el juego.
+  - Dos cabezas más con cuernos y ojos dorados, en cuellos que ondulan.
+  - Dos pares de alas más, que aletean con las originales.
+  - Barra de jefe morada.
+- **Fuerza:** 800 de vida (renace con el 70 %) y +6 de armadura más. Al morir suelta 32 núcleos evolutivos.
+- **Las cabezas atacan por turnos:**
+  - **Central, rayo:** se carga 1,5 s (la boca chisporrotea y suena la carga del warden) y dispara hacia donde estabas medio segundo antes. Hace 16 de daño, rompe bloques donde impacta y deja biomasa quemada. Se esquiva moviéndose durante la carga.
+  - **Izquierda, fuego:** tres bolas de fuego explosivas, de las que se pueden devolver de un golpe.
+  - **Derecha, infección:** dos esferas lentas que persiguen. Al reventar dejan una nube de Contagio y dos Rastreros. Si las derribas antes (golpe o flecha), revientan en pequeño y sin crías.
+  - Bajo el 25 % de vida, las tres atacan juntas.
+- **Además:** la Hydra deja el ácido y espacia las esporas y las crías.
+
+### Encantamientos
+Se consiguen en la mesa de encantamientos, con aldeanos y en el yunque. El equipo de quitina ahora también se puede encantar, con estos y con los vanilla.
+- **Purga (I–V), espadas y hachas:** daño extra contra parásitos, infectados y el dragón infectado o la Hydra: +3 en el I y +2,5 por nivel (V = +13). No se combina con Filo, Golpeo ni Perdición de los artrópodos.
+- **Cauterio (I–II), espadas y hachas:** prende fuego a los parásitos que golpeas (3 s por nivel). Un creeper que estalla mientras arde no se reforma.
+- **Asepsia (I–IV), armaduras:** cada nivel, sumado entre todas las piezas, da un 7 % de resistir el contagio (máx. 75 %) y acorta un 5 % el que entra.
+
 ## Novedades 0.8.7: la colmena llega al End
 - **El enderman infectado se va al End en cuanto puede:** unos 20 segundos después de infectarse se desvanece en partículas de portal y lleva la colmena al End. Todos los jugadores reciben un aviso (y queda en el diario). Los endermen infectados que crucen después también se van, y aparecen en la isla cuando alguien llega.
 - **Desde ese momento el Dragón del End está infectado** (también los que se invoquen de nuevo):
