@@ -298,6 +298,19 @@ public final class SelfTest {
                         orb.discard();
                     }
                 } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en el End", t); }
+                // Gran purificador: se coloca junto al foco y limpia los chunks de alrededor
+                try {
+                    BlockPos gp = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fspot.offset(5, 0, 5));
+                    int before = 0, after = 0;
+                    for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) before += hiveIn(level, (fspot.getX() >> 4) + cx, (fspot.getZ() >> 4) + cz);
+                    level.setBlock(gp, Parasitafilia.GRAN_PURIFICADOR.get().defaultBlockState(), 3);
+                    var gstate = level.getBlockState(gp);
+                    for (int k = 0; k < 400; k++) ((GranPurificador) gstate.getBlock()).tick(gstate, level, gp, level.getRandom());
+                    for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) after += hiveIn(level, (fspot.getX() >> 4) + cx, (fspot.getZ() >> 4) + cz);
+                    LOG.info("[Parasitafilia selftest] gran purificador: bloques de colmena en 5x5 chunks {} -> {}, protege a 120 bloques {}, a 140 {}",
+                        before, after, PurificadorBlock.isProtected(level, gp.offset(120, 0, -120)), PurificadorBlock.isProtected(level, gp.offset(140, 0, 0)));
+                    level.removeBlock(gp, false);
+                } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en gran purificador", t); }
                 // Encantamientos: un zombi con espada de diamante golpea a un Bruto, con y sin Purga V
                 try {
                     var reg = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
@@ -345,4 +358,14 @@ public final class SelfTest {
     }
 
     private SelfTest() {}
+
+    private static int hiveIn(ServerLevel level, int cx, int cz) {
+        if (!level.hasChunk(cx, cz)) return 0;
+        int n = 0;
+        for (var sec : level.getChunk(cx, cz).getSections()) {
+            if (sec == null || sec.hasOnlyAir() || !sec.maybeHas(BiomasaBlock::isHiveBlock)) continue;
+            for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) if (BiomasaBlock.isHiveBlock(sec.getBlockState(x, y, z))) n++;
+        }
+        return n;
+    }
 }

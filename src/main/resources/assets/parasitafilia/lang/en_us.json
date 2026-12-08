@@ -543,5 +543,7 @@
   "parasitafilia.symbiont.innate.2": "Claws: fists +6 and infect",
   "parasitafilia.symbiont.innate.3": "Hive vision; regenerate on biomass",
   "parasitafilia.symbiont.innate.4": "Villagers will not trade",
-  "parasitafilia.symbiont.innate.5": "Iron golems attack you"
+  "parasitafilia.symbiont.innate.5": "Iron golems attack you",
+  "block.parasitafilia.gran_purificador": "Great Purifier",
+  "parasitafilia.gran_purificador.progress": "Great Purifier: pass at %s%% · %s blocks cleaned · %s full passes"
 }

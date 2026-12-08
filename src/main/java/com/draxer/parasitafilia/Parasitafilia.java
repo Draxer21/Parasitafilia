@@ -119,6 +119,9 @@ public final class Parasitafilia {
     public static final DeferredItem<?> TRAMPA_ITEM = ITEMS.registerSimpleBlockItem(TRAMPA);
     public static final DeferredItem<?> SENSOR_ITEM = ITEMS.registerSimpleBlockItem(SENSOR);
     public static final DeferredItem<?> PURIFICADOR_ITEM = ITEMS.registerSimpleBlockItem(PURIFICADOR);
+    public static final DeferredBlock<GranPurificador> GRAN_PURIFICADOR = BLOCKS.registerBlock("gran_purificador", GranPurificador::new,
+        p -> p.mapColor(MapColor.QUARTZ).strength(5f, 1200f).sound(SoundType.METAL).lightLevel(s -> 15).requiresCorrectToolForDrops());
+    public static final DeferredItem<?> GRAN_PURIFICADOR_ITEM = ITEMS.registerSimpleBlockItem(GRAN_PURIFICADOR);
     public static final DeferredItem<?> LABORATORIO_ITEM = ITEMS.registerSimpleBlockItem(LABORATORIO);
     public static final DeferredBlock<Dispersor> DISPERSOR = BLOCKS.registerBlock("dispersor", Dispersor::new,
         p -> p.mapColor(MapColor.COLOR_CYAN).strength(5f, 1200f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> s.getValue(Dispersor.ACTIVE) ? 15 : 4));
@@ -204,6 +207,7 @@ public final class Parasitafilia {
         } else if (key.equals(Identifier.withDefaultNamespace("functional_blocks"))) {
             event.accept(LABORATORIO_ITEM.get());
             event.accept(PURIFICADOR_ITEM.get());
+            event.accept(GRAN_PURIFICADOR_ITEM.get());
             event.accept(TORRETA_ITEM.get());
             event.accept(MURO_ITEM.get());
             event.accept(TRAMPA_ITEM.get());

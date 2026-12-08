@@ -1173,3 +1173,24 @@ def hydra_capa():
     save(img, f'{R}/entity/hydra_capa.png')
 hydra_capa()
 print('0.9.0 texturas ok')
+
+# ===================== 0.9.3 =====================
+def gran_side(img):
+    frame(img, (210, 210, 200))
+    for y in range(2, 14):
+        for x in range(2, 14):
+            if x in (2, 13) or y in (2, 13): put(img, x, y, (120, 200, 180))
+    for y in range(4, 12):
+        for x in range(6, 10): put(img, x, y, (150, 240, 215) if (x + y) % 2 else (220, 255, 245))
+    for x in (4, 11):
+        for y in range(5, 11): put(img, x, y, (90, 170, 150))
+def gran_top(img):
+    frame(img, (210, 210, 200))
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if 2.5 < d < 4.2: put(img, x, y, (120, 220, 195))
+            elif d <= 2.5: put(img, x, y, (230, 255, 248))
+block('gran_purificador_side', 'metal', 33, gran_side)
+block('gran_purificador_top', 'metal', 34, gran_top)
+print('0.9.3 texturas ok')

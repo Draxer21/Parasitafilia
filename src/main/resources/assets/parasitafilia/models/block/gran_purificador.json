@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "parasitafilia:block/gran_purificador_top",
+    "bottom": "parasitafilia:block/gran_purificador_top",
+    "side": "parasitafilia:block/gran_purificador_side"
+  }
+}

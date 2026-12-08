@@ -1041,3 +1041,28 @@ for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
     path = f'{A}/lang/{f}.json'
     data = json.load(open(path, encoding='utf-8')); data.update(SYM['en' if f == 'en_us' else 'es']); w(path, data)
 print('0.9.2 datos ok')
+
+# ===================== 0.9.3 =====================
+n = 'gran_purificador'
+w(f'{A}/blockstates/{n}.json', {'variants': {'': {'model': f'{M}:block/{n}'}}})
+w(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+    'top': f'{M}:block/{n}_top', 'bottom': f'{M}:block/{n}_top', 'side': f'{M}:block/{n}_side'}})
+w(f'{A}/items/{n}.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:block/{n}'}})
+w(f'{D}/loot_table/blocks/{n}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,
+    'conditions': [{'condition': 'minecraft:survives_explosion'}], 'entries': [{'type': 'minecraft:item', 'name': f'{M}:{n}'}]}]})
+for tag in ('mineable/pickaxe', 'needs_iron_tool'):
+    path = f'{V}/tags/block/{tag}.json'
+    data = json.load(open(path, encoding='utf-8'))
+    if f'{M}:{n}' not in data['values']: data['values'].append(f'{M}:{n}')
+    w(path, data)
+shaped(n, ['NPN', 'PBP', 'NPN'], {'N': f'{M}:nucleo_evolutivo', 'P': f'{M}:purificador', 'B': 'minecraft:beacon'}, f'{M}:{n}', 1, 'misc')
+L93 = {
+    'es': {f'block.{M}.{n}': 'Gran purificador',
+           f'{M}.gran_purificador.progress': 'Gran purificador: pasada al %s%% · %s bloques limpiados · %s pasadas completas'},
+    'en': {f'block.{M}.{n}': 'Great Purifier',
+           f'{M}.gran_purificador.progress': 'Great Purifier: pass at %s%% · %s blocks cleaned · %s full passes'},
+}
+for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data.update(L93['en' if f == 'en_us' else 'es']); w(path, data)
+print('0.9.3 datos ok')

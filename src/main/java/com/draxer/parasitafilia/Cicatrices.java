@@ -63,6 +63,7 @@ public final class Cicatrices extends SavedData {
             checked++;
             var st = level.getBlockState(p);
             if (!st.is(Blocks.DIRT) && !st.is(Blocks.COARSE_DIRT)) { it.remove(); continue; }   // alguien lo cambió
+            if (PurificadorBlock.isProtected(level, p)) { it.remove(); continue; }                // un purificador la sanó
             if (!touchesHive(level, p)) {
                 it.remove();
                 if (now <= e.getValue()) requeue.put(e.getKey(), e.getValue());   // al final de la cola

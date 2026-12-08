@@ -57,6 +57,17 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.9.3: Gran purificador
+- **Gran purificador:** limpia y protege un cuadrado de **256×256 bloques** centrado en él, **a toda altura** (de la roca madre al cielo).
+  - Recorre uno a uno los 256 chunks del área (los que estén cargados) y devuelve cada bloque de la colmena a lo que debería haber ahí: pasto en la superficie, tierra justo debajo, piedra o pizarra profunda más abajo, piedra del End o netherrack en esas dimensiones.
+  - Dentro del área la biomasa no crece, los focos no avanzan y las cicatrices no se reinfectan.
+  - Al colocarlo y en cada pasada completa, mata los focos del área. Cada 2 segundos daña a los parásitos del área (no a reinas ni jefes).
+  - Clic derecho muestra el avance de la pasada.
+  - Receta: 4 purificadores, 4 núcleos evolutivos y un faro en el centro. Necesita pico de hierro.
+  - No baja la fase de la zona (eso lo sigue haciendo el Dispersor).
+- **Purificador normal:** ahora limpia toda su esfera de 10 bloques (antes solo 4 bloques arriba y abajo).
+- **Arreglo:** las cicatrices dentro del área de cualquier purificador ya no se reinfectan.
+
 ## Novedades 0.9.2: árbol de habilidades del simbionte
 - El **Órgano simbionte** abre con clic derecho el panel del simbionte. **Agachado + clic derecho** usa la habilidad activa que elijas en el panel (Ácido o Llamada).
 - Los puntos se siguen ganando igual: +2 por devorar (matar algo que no sea un parásito) y +1 cada 30 s descansando sobre la colmena. Ahora **se gastan** en tres ramas, y cada nodo pide el anterior de su rama:

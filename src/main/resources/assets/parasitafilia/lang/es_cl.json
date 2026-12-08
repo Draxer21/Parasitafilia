@@ -543,5 +543,7 @@
   "parasitafilia.symbiont.innate.2": "Garras: puños +6 y contagian",
   "parasitafilia.symbiont.innate.3": "Visión de la colmena; regeneras sobre biomasa",
   "parasitafilia.symbiont.innate.4": "Los aldeanos no comercian",
-  "parasitafilia.symbiont.innate.5": "Los gólems de hierro te atacan"
+  "parasitafilia.symbiont.innate.5": "Los gólems de hierro te atacan",
+  "block.parasitafilia.gran_purificador": "Gran purificador",
+  "parasitafilia.gran_purificador.progress": "Gran purificador: pasada al %s%% · %s bloques limpiados · %s pasadas completas"
 }

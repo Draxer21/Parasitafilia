@@ -22,6 +22,7 @@ public final class PurificadorBlock extends Block {
     public PurificadorBlock(Properties properties) { super(properties); }
 
     public static boolean isProtected(Level level, BlockPos pos) {
+        if (GranPurificador.covers(level, pos)) return true;
         var set = ACTIVE.get(level.dimension());
         if (set == null || set.isEmpty()) return false;
         for (BlockPos p : set) if (p.distSqr(pos) <= RADIUS * RADIUS) return true;
@@ -45,7 +46,8 @@ public final class PurificadorBlock extends Block {
         ACTIVE.computeIfAbsent(level.dimension(), k -> ConcurrentHashMap.newKeySet()).add(pos.immutable());
         int cleaned = 0;
         for (int i = 0; i < 400 && cleaned < 24; i++) {
-            BlockPos p = pos.offset(random.nextInt(RADIUS * 2 + 1) - RADIUS, random.nextInt(9) - 4, random.nextInt(RADIUS * 2 + 1) - RADIUS);
+            BlockPos p = pos.offset(random.nextInt(RADIUS * 2 + 1) - RADIUS, random.nextInt(RADIUS * 2 + 1) - RADIUS, random.nextInt(RADIUS * 2 + 1) - RADIUS);
+            if (p.distSqr(pos) > RADIUS * RADIUS) continue;
             if (BiomasaBlock.isHiveBlock(level.getBlockState(p))) {
                 level.setBlockAndUpdate(p, Blocks.DIRT.defaultBlockState());
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, 3, 0.3, 0.1, 0.3, 0);

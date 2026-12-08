@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NPN",
+    "PBP",
+    "NPN"
+  ],
+  "key": {
+    "N": "parasitafilia:nucleo_evolutivo",
+    "P": "parasitafilia:purificador",
+    "B": "minecraft:beacon"
+  },
+  "result": {
+    "id": "parasitafilia:gran_purificador",
+    "count": 1
+  }
+}
