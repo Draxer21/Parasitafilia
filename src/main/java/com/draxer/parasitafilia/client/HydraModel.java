@@ -18,16 +18,21 @@ final class HydraModel extends EntityModel<EntityRenderState> {
         super.setupAnim(s);
         float age = s.ageInTicks;
         float f = flap >= 0 ? flap * (float) Math.PI * 2 : age * 0.2f;
+        // El pecho late: de ahí salen los tres cuellos
+        var chest = root.getChild("chest");
+        float beat = 1 + Math.max(0, sin(age * 0.25f)) * 0.04f;
+        chest.xScale = chest.yScale = chest.zScale = beat;
         for (String side : new String[]{"l", "r"}) {
             float sx = side.equals("l") ? 1 : -1;
             // Cuellos de serpiente: cada segmento ondula un poco desfasado
+            var collar = root.getChild("chest").getChild("collar_" + side);
             for (int i = 0; i < 5; i++) {
-                var n = root.getChild("neck_" + side + "0");
+                var n = collar.getChild("neck_" + side + "0");
                 for (int k = 1; k <= i; k++) n = n.getChild("neck_" + side + k);
                 n.xRot += sin(age * 0.09f + i * 0.7f + sx) * 0.07f;
                 n.yRot += sin(age * 0.06f + i * 0.5f + sx * 2) * 0.06f;
             }
-            var head = root.getChild("neck_" + side + "0").getChild("neck_" + side + "1").getChild("neck_" + side + "2")
+            var head = collar.getChild("neck_" + side + "0").getChild("neck_" + side + "1").getChild("neck_" + side + "2")
                 .getChild("neck_" + side + "3").getChild("neck_" + side + "4").getChild("head_" + side);
             head.getChild("jaw_" + side).xRot = 0.15f + Math.max(0, sin(age * 0.13f + sx * 1.5f)) * 0.55f;
             // Alas extra: aletean con las originales, un poco atrasadas y con menos amplitud

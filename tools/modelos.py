@@ -316,24 +316,26 @@ def creeper_monstruo():
 
 
 def hydra():
-    """Partes extra de la Hydra de la Colmena del End, en el espacio del modelo vanilla del dragón:
-    dos cuellos con cabeza a los lados del cuello original y dos pares de alas más, detrás de las originales."""
+    """Partes extra de la Hydra de la Colmena del End, en el espacio del modelo vanilla del dragón (cabeza hacia -z).
+    Un pecho de carne al frente del torso del que salen, junto al cuello original, dos cuellos más con cabezas
+    del mismo tamaño que la vanilla; y dos pares de alas más, detrás de las originales."""
     parts = []
+    # Pecho: masa de carne que une los tres cuellos al frente del torso
+    parts.append(P('chest', '', (0, 16, -9), (0, 0, 0), [C(-17, -9, -5, 34, 16, 8, 'hydra', 'veins'), C(-12, -11, -3, 24, 3, 5, 'hydrared', 'veins')]))
     for side, sx in (('l', 1), ('r', -1)):
-        parent = ''
-        base = P(f'neck_{side}0', parent, (sx * 12, 7, -4), (-1.0, -sx * 0.6, -sx * 0.1), [C(-4.5, -4.5, -9, 9, 9, 9, 'hydra', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')])
-        parts.append(base)
+        parts.append(P(f'collar_{side}', 'chest', (sx * 11, 0, -5), (0, 0, 0), [C(-6.5, -6.5, -3, 13, 13, 4, 'hydrared', 'veins')]))
         prev = f'neck_{side}0'
+        parts.append(P(prev, f'collar_{side}', (0, 0, -2), (-0.45, -sx * 0.5, 0), [C(-5, -5, -10, 10, 10, 10, 'hydra', 'veins'), C(-1, -8, -7, 2, 3, 5, 'bone')]))
         for i in range(1, 5):
             n = f'neck_{side}{i}'
-            parts.append(P(n, prev, (0, 0, -9), (0.13, sx * 0.05, 0), [C(-4.5, -4.5, -9, 9, 9, 9, 'hydra' if i % 2 else 'hydrared', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')]))
+            parts.append(P(n, prev, (0, 0, -10), (0.05, sx * 0.07, 0), [C(-5, -5, -10, 10, 10, 10, 'hydra' if i % 2 else 'hydrared', 'veins'), C(-1, -8, -7, 2, 3, 5, 'bone')]))
             prev = n
         h = f'head_{side}'
-        parts.append(P(h, prev, (0, 0, -9), (0.4, sx * 0.12, 0), [C(-7, -7, -14, 14, 12, 14, 'hydra', 'veins'), C(-5, -3, -28, 10, 5, 14, 'hydrared')]))
-        parts.append(P(f'jaw_{side}', h, (0, 5, -14), (0.15, 0, 0), [C(-5, 0, -14, 10, 3, 14, 'hydrared', 'teeth')]))
+        parts.append(P(h, prev, (0, 0, -10), (0.3, sx * 0.12, 0), [C(-8, -8, -16, 16, 14, 16, 'hydra', 'veins'), C(-6, -3, -32, 12, 5, 16, 'hydrared')]))
+        parts.append(P(f'jaw_{side}', h, (0, 6, -16), (0.15, 0, 0), [C(-6, 0, -16, 12, 4, 16, 'hydrared', 'teeth')]))
         for ex in (-1, 1):
-            parts.append(P(f'eye_{side}{"a" if ex < 0 else "b"}', h, (ex * 7, -3, -10), (0, 0, 0), [C(-0.6 if ex < 0 else -0.4, -1, -1.5, 1, 2, 3, 'gold')]))
-            parts.append(P(f'horn_{side}{"a" if ex < 0 else "b"}', h, (ex * 5, -7, -2), (0.5, 0, ex * 0.3), [C(-1, -7, -1, 2, 7, 2, 'gold')]))
+            parts.append(P(f'eye_{side}{"a" if ex < 0 else "b"}', h, (ex * 8, -3, -12), (0, 0, 0), [C(-0.6 if ex < 0 else -0.4, -1.5, -2, 1, 3, 4, 'gold')]))
+            parts.append(P(f'horn_{side}{"a" if ex < 0 else "b"}', h, (ex * 5, -8, -2), (0.5, 0, ex * 0.3), [C(-1.2, -9, -1.2, 2.4, 9, 2.4, 'gold')]))
     # Dos pares de alas más, un poco más chicas, a lo largo del lomo
     for k, (z, length, depth) in enumerate(((22, 46, 42), (38, 36, 32))):
         for side, sx in (('l', 1), ('r', -1)):
@@ -351,7 +353,7 @@ MODELS = {
     'reina': (reina, (256, 256)),
     'nodo': (nodo, (128, 128)),
     'creeper_monstruo': (creeper_monstruo, (256, 512)),
-    'hydra': (hydra, (256, 256)),
+    'hydra': (hydra, (256, 512)),
 }
 
 # Modelos que reusan la geometría de otro con otra paleta

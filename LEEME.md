@@ -57,6 +57,9 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.9.1
+- Hydra: las tres cabezas salen juntas del pecho. Al frente del torso hay una masa de carne que late, y de ella nacen los dos cuellos nuevos, a cada lado del cuello original y con un collar de carne. Las cabezas nuevas tienen el mismo tamaño que la central.
+
 ## Novedades 0.9.0: la Hydra de la Colmena del End y encantamientos contra la colmena
 ### Hydra de la Colmena del End
 - **Cuándo muta:**
