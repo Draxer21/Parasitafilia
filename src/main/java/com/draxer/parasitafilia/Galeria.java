@@ -86,7 +86,7 @@ public final class Galeria {
                 im.setYRot(320); im.setYHeadRot(320); im.yBodyRot = 320;
             }
             if (e instanceof Reforma r) r.showcase(6);
-            if (type == net.minecraft.world.entity.EntityTypes.ENDER_DRAGON && e instanceof Mob m) { m.setYRot(250); m.setYHeadRot(250); m.yBodyRot = 250; }
+            if (type == net.minecraft.world.entity.EntityTypes.ENDER_DRAGON && e instanceof Mob m) { m.setYRot(180); m.setYHeadRot(180); m.yBodyRot = 180; }
             if (e instanceof Mob m && (int) portraits[i][1] == 2 && type == inf("creeper")) m.setAggressive(true);
             if (e instanceof InfectedMob im && type == inf("creeper")) im.showSpearPose((int) portraits[i][1] == 0);
             double dist = (double) portraits[i][2] * 0.75;
@@ -94,7 +94,8 @@ public final class Galeria {
             double aim = portraits[i].length > 3 ? Y + h * (double) portraits[i][3] : Y + h * 0.5;
             double eyeY = portraits[i].length > 3 ? aim + 1.0 - 1.62 : Y + Math.max(1.0, h * 0.75);
             double pitch = Math.toDegrees(Math.atan2(eyeY + 1.62 - aim, dist));
-            STATIONS.add(new double[]{x + 0.5, eyeY, zp + 0.5 - dist, 0, pitch, 0});
+            if (type == net.minecraft.world.entity.EntityTypes.ENDER_DRAGON) STATIONS.add(new double[]{x + 20.5, Y + 12, zp + 0.5, 90, 28, 0});   // de costado y desde arriba
+            else STATIONS.add(new double[]{x + 0.5, eyeY, zp + 0.5 - dist, 0, pitch, 0});
         }
         // Muerte con restos: una fila de infectados y tres revientan frente a la cámara
         int zd = z0 + 40;

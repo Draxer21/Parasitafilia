@@ -39,6 +39,7 @@ public final class DragonInfectadoRenderer extends EntityRenderer {
     private static final Identifier HYDRA_SKIN = Parasitafilia.id("textures/entity/hydra.png");
     private static final Identifier HYDRA_OVERLAY = Parasitafilia.id("textures/entity/hydra_capa.png");
     private static HydraModel hydraModel;
+    private static Identifier lastBody;
     /** Texturas vanilla del dragón recoloreadas en tiempo de ejecución (morado y rojo; ojos dorados). */
     private static final Map<Identifier, Identifier> RECOLORED = new java.util.HashMap<>();
 
@@ -102,8 +103,15 @@ public final class DragonInfectadoRenderer extends EntityRenderer {
             boolean model = m.getName().startsWith("submitModel") && args != null;
             // La Hydra: el cuerpo y los ojos vanilla se dibujan con sus texturas recoloreadas
             if (model && hydra && args.length == 8 && args[3] instanceof Identifier tex) {
-                try { args = args.clone(); args[3] = recolored(tex); }
+                try { lastBody = tex; args = args.clone(); args[3] = recolored(tex); }
                 catch (Throwable t) { if (!reported) { reported = true; LOG.warn("[Parasitafilia render] recolor de la Hydra falló", t); } }
+            } else if (model && hydra && args.length == 8 && args[3] != null && args[3].getClass().getName().contains("RenderType") && lastBody != null) {
+                // Segunda pasada del dragón: los ojos brillantes. Los cambiamos por la versión dorada.
+                try {
+                    var eyes = Identifier.fromNamespaceAndPath(lastBody.getNamespace(), lastBody.getPath().replace(".png", "_eyes.png"));
+                    args = args.clone();
+                    args[3] = RenderTypes.eyes(recolored(eyes));
+                } catch (Throwable t) { if (!reported) { reported = true; LOG.warn("[Parasitafilia render] ojos dorados fallaron", t); } }
             }
             Object out = invoke(real, m, args);
             if (model && models[0]++ == 0) {
