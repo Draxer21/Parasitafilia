@@ -2,8 +2,8 @@
   "description": {
     "translate": "enchantment.parasitafilia.purga"
   },
-  "supported_items": "#minecraft:enchantable/sharp_weapon",
-  "primary_items": "#minecraft:enchantable/sword",
+  "supported_items": "#parasitafilia:encantable/arma",
+  "primary_items": "#minecraft:swords",
   "exclusive_set": "#minecraft:exclusive_set/damage",
   "weight": 5,
   "max_level": 5,

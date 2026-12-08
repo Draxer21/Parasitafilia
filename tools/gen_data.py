@@ -937,17 +937,20 @@ it = 'esfera_infeccion'
 w(f'{A}/items/{it}.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:item/{it}'}})
 w(f'{A}/models/item/{it}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/{it}'}})
 ENCH = {
-    'purga': {'supported_items': '#minecraft:enchantable/sharp_weapon', 'primary_items': '#minecraft:enchantable/sword',
+    'purga': {'supported_items': f'#{M}:encantable/arma', 'primary_items': '#minecraft:swords',
               'exclusive_set': '#minecraft:exclusive_set/damage', 'weight': 5, 'max_level': 5,
               'min_cost': {'base': 5, 'per_level_above_first': 8}, 'max_cost': {'base': 25, 'per_level_above_first': 8},
               'anvil_cost': 2, 'slots': ['mainhand']},
-    'cauterio': {'supported_items': '#minecraft:enchantable/fire_aspect', 'weight': 2, 'max_level': 2,
+    'cauterio': {'supported_items': f'#{M}:encantable/arma', 'weight': 2, 'max_level': 2,
                  'min_cost': {'base': 10, 'per_level_above_first': 20}, 'max_cost': {'base': 60, 'per_level_above_first': 20},
                  'anvil_cost': 4, 'slots': ['mainhand']},
-    'asepsia': {'supported_items': '#minecraft:enchantable/armor', 'weight': 5, 'max_level': 4,
+    'asepsia': {'supported_items': f'#{M}:encantable/armadura', 'weight': 5, 'max_level': 4,
                 'min_cost': {'base': 3, 'per_level_above_first': 7}, 'max_cost': {'base': 23, 'per_level_above_first': 7},
                 'anvil_cost': 2, 'slots': ['armor']},
 }
+# Etiquetas propias (en 26.2 no existen todas las 'enchantable/...' de vanilla; swords/axes/*_armor se definen abajo)
+w(f'{D}/tags/item/encantable/arma.json', {'values': ['#minecraft:swords', '#minecraft:axes']})
+w(f'{D}/tags/item/encantable/armadura.json', {'values': ['#minecraft:head_armor', '#minecraft:chest_armor', '#minecraft:leg_armor', '#minecraft:foot_armor']})
 for name, e in ENCH.items():
     w(f'{D}/enchantment/{name}.json', {'description': {'translate': f'enchantment.{M}.{name}'}, **e})
 TAGS = 'src/main/resources/data/minecraft/tags'

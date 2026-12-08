@@ -2,7 +2,7 @@
   "description": {
     "translate": "enchantment.parasitafilia.cauterio"
   },
-  "supported_items": "#minecraft:enchantable/fire_aspect",
+  "supported_items": "#parasitafilia:encantable/arma",
   "weight": 2,
   "max_level": 2,
   "min_cost": {
