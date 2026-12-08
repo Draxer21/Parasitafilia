@@ -321,15 +321,15 @@ def hydra():
     parts = []
     for side, sx in (('l', 1), ('r', -1)):
         parent = ''
-        base = P(f'neck_{side}0', parent, (sx * 10, 17, -6), (0.15, sx * 0.45, sx * 0.1), [C(-4, -4, -8, 8, 8, 8, 'hydra', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')])
+        base = P(f'neck_{side}0', parent, (sx * 11, 14, -6), (-0.35, sx * 0.6, sx * 0.1), [C(-4, -4, -8, 8, 8, 8, 'hydra', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')])
         parts.append(base)
         prev = f'neck_{side}0'
         for i in range(1, 5):
             n = f'neck_{side}{i}'
-            parts.append(P(n, prev, (0, 0, -8), (0.06, 0, 0), [C(-4, -4, -8, 8, 8, 8, 'hydra' if i % 2 else 'hydrared', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')]))
+            parts.append(P(n, prev, (0, 0, -8), (0.07, -sx * 0.08, 0), [C(-4, -4, -8, 8, 8, 8, 'hydra' if i % 2 else 'hydrared', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')]))
             prev = n
         h = f'head_{side}'
-        parts.append(P(h, prev, (0, 0, -8), (-0.1, 0, 0), [C(-6, -6, -12, 12, 10, 12, 'hydra', 'veins'), C(-4, -3, -24, 8, 4, 12, 'hydrared')]))
+        parts.append(P(h, prev, (0, 0, -8), (0.25, -sx * 0.15, 0), [C(-6, -6, -12, 12, 10, 12, 'hydra', 'veins'), C(-4, -3, -24, 8, 4, 12, 'hydrared')]))
         parts.append(P(f'jaw_{side}', h, (0, 4, -12), (0.15, 0, 0), [C(-4, 0, -12, 8, 3, 12, 'hydrared', 'teeth')]))
         for ex in (-1, 1):
             parts.append(P(f'eye_{side}{"a" if ex < 0 else "b"}', h, (ex * 6, -3, -9), (0, 0, 0), [C(-0.6 if ex < 0 else -0.4, -1, -1.5, 1, 2, 3, 'gold')]))
