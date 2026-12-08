@@ -43,7 +43,7 @@ public final class SimbionteArbol {
         p.getPersistentData().putInt(MASK, mask(p) | (1 << node));
         p.getPersistentData().putInt(SPENT, spent(p) + COST[node]);
         if (isActive(node) && active(p) < 0) p.getPersistentData().putInt(ACTIVE, node);
-        p.playNotifySound(ParasiteSounds.LATIDO.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1.4f);
+        p.level().playSound(null, p.blockPosition(), ParasiteSounds.LATIDO.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1.4f);
         p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("parasitafilia.symbiont.unlock",
             net.minecraft.network.chat.Component.translatable("parasitafilia.symbiont.node." + KEYS[node]))
             .withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.BOLD));

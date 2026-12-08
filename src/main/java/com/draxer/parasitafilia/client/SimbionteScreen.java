@@ -24,8 +24,43 @@ public final class SimbionteScreen extends Screen {
 
     public SimbionteScreen() { super(Component.translatable("parasitafilia.symbiont.panel")); }
 
-    public static void open() { Minecraft.getInstance().setScreen(new SimbionteScreen()); }
-    public static void refresh() { if (Minecraft.getInstance().screen instanceof SimbionteScreen) open(); }
+    // En 26.2 cambió cómo el cliente guarda la pantalla actual: la buscamos por tipo en vez de por nombre
+    private static java.lang.reflect.Method setter, getter;
+    private static java.lang.reflect.Field field;
+
+    public static void open() { show(new SimbionteScreen()); }
+    public static void refresh() { if (current() instanceof SimbionteScreen) open(); }
+
+    private static Object holder() {
+        var mc = Minecraft.getInstance();
+        try {
+            for (var m : Minecraft.class.getMethods())
+                if (m.getParameterCount() == 1 && m.getParameterTypes()[0] == Screen.class && m.getName().toLowerCase().contains("screen")) return mc;
+        } catch (Throwable ignored) {}
+        return mc.gui;
+    }
+
+    private static void show(Screen screen) {
+        try {
+            Object h = holder();
+            if (setter == null)
+                for (var m : h.getClass().getMethods())
+                    if (m.getParameterCount() == 1 && m.getParameterTypes()[0] == Screen.class && m.getName().toLowerCase().contains("screen")) { setter = m; break; }
+            setter.invoke(h, screen);
+        } catch (Throwable t) { com.mojang.logging.LogUtils.getLogger().error("[Parasitafilia render] no pude abrir el panel", t); }
+    }
+
+    private static Screen current() {
+        try {
+            Object h = holder();
+            if (getter == null && field == null) {
+                for (var m : h.getClass().getMethods())
+                    if (m.getParameterCount() == 0 && m.getReturnType() == Screen.class) { getter = m; break; }
+                if (getter == null) for (var f : h.getClass().getFields()) if (f.getType() == Screen.class) { field = f; break; }
+            }
+            return (Screen) (getter != null ? getter.invoke(h) : field != null ? field.get(h) : null);
+        } catch (Throwable t) { return null; }
+    }
 
     @Override protected void init() {
         int mask = ClientBridge.symMask, avail = ClientBridge.symEarned - ClientBridge.symSpent;

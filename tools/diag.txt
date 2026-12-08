@@ -15,3 +15,5 @@ RenderTypes|eyes|entityTranslucent
 Screen|init|addRenderableWidget|isPauseScreen
 StringWidget|public
 ClientPacketDistributor|send
+Minecraft|Screen|screen
+Gui|Screen|screen
