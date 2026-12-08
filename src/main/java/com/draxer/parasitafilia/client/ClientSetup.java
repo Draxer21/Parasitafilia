@@ -65,6 +65,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ParasiteEntities.ACIDO.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ParasiteEntities.ESFERA.get(), ctx -> new ThrownItemRenderer<>(ctx, 3.5f, true));
         DragonInfectadoRenderer.register(event);
+        com.draxer.parasitafilia.ClientBridge.openPanel = SimbionteScreen::open;
+        com.draxer.parasitafilia.ClientBridge.refreshPanel = SimbionteScreen::refresh;
         event.registerEntityRenderer(ParasiteEntities.BOMBA.get(), ThrownItemRenderer::new);
         ParasiteEntities.INFECTED.forEach((id, holder) -> {
             if (id.equals("creeper")) {

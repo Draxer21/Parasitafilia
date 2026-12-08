@@ -979,3 +979,65 @@ for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
     path = f'{A}/lang/{f}.json'
     data = json.load(open(path, encoding='utf-8')); data.update(L90['en' if f == 'en_us' else 'es']); w(path, data)
 print('0.9.0 datos ok')
+
+# ===================== 0.9.2 =====================
+SYM = {
+    'es': {
+        'parasitafilia.symbiont.panel': 'Simbionte', 'parasitafilia.symbiont.points': 'Puntos libres: %s  (ganados: %s)',
+        'parasitafilia.symbiont.status': 'Simbionte: %s puntos libres (%s ganados):',
+        'parasitafilia.symbiont.can_unlock': 'Ya puedes desbloquear: %s (abre el Órgano simbionte)',
+        'parasitafilia.symbiont.unlock': 'Nueva habilidad de simbionte: %s',
+        'parasitafilia.symbiont.locked': 'Elige una habilidad activa en el panel (clic derecho con el Órgano).',
+        'parasitafilia.symbiont.branch.depredador': 'Depredador', 'parasitafilia.symbiont.branch.colmena': 'Colmena', 'parasitafilia.symbiont.branch.adaptacion': 'Adaptación',
+        'parasitafilia.symbiont.node.garras': 'Garras+', 'parasitafilia.symbiont.node.acido': 'Ácido', 'parasitafilia.symbiont.node.frenesi': 'Frenesí',
+        'parasitafilia.symbiont.node.llamada': 'Llamada', 'parasitafilia.symbiont.node.camuflaje': 'Camuflaje', 'parasitafilia.symbiont.node.mente': 'Mente colmena',
+        'parasitafilia.symbiont.node.salto': 'Salto', 'parasitafilia.symbiont.node.piel': 'Piel de quitina', 'parasitafilia.symbiont.node.regeneracion': 'Regeneración+',
+        'parasitafilia.symbiont.desc.garras': 'Las garras pegan +10 en vez de +6 y cada golpe te cura 1,5.',
+        'parasitafilia.symbiont.desc.acido': 'Activa: escupe ácido que daña, envenena y contagia.',
+        'parasitafilia.symbiont.desc.frenesi': 'Al devorar a algo: Fuerza II y Velocidad II durante 8 s.',
+        'parasitafilia.symbiont.desc.llamada': 'Activa: llama a tres Rastreros que atacan a tu último objetivo (30 s de espera).',
+        'parasitafilia.symbiont.desc.camuflaje': 'Agachado sobre la colmena te vuelves invisible.',
+        'parasitafilia.symbiont.desc.mente': 'Los parásitos a 16 bloques atacan lo que golpeas; ves a los parásitos al doble de distancia.',
+        'parasitafilia.symbiont.desc.salto': 'Salto potenciado permanente.',
+        'parasitafilia.symbiont.desc.piel': '+4 de armadura y +2 de dureza permanentes.',
+        'parasitafilia.symbiont.desc.regeneracion': 'Regeneras siempre; sobre la colmena, al doble.',
+        'parasitafilia.symbiont.tip.active': 'Habilidad activa: se usa con el Órgano agachado.',
+        'parasitafilia.symbiont.tip.select': 'Clic para usarla con el Órgano agachado.',
+        'parasitafilia.symbiont.tip.locked': 'Necesitas el nodo anterior y %s puntos.',
+        'parasitafilia.symbiont.innate': 'Innatas',
+        'parasitafilia.symbiont.innate.0': 'Los parásitos te ignoran', 'parasitafilia.symbiont.innate.1': 'Inmune al contagio',
+        'parasitafilia.symbiont.innate.2': 'Garras: puños +6 y contagian', 'parasitafilia.symbiont.innate.3': 'Visión de la colmena; regeneras sobre biomasa',
+        'parasitafilia.symbiont.innate.4': 'Los aldeanos no comercian', 'parasitafilia.symbiont.innate.5': 'Los gólems de hierro te atacan',
+    },
+    'en': {
+        'parasitafilia.symbiont.panel': 'Symbiont', 'parasitafilia.symbiont.points': 'Free points: %s  (earned: %s)',
+        'parasitafilia.symbiont.status': 'Symbiont: %s free points (%s earned):',
+        'parasitafilia.symbiont.can_unlock': 'You can now unlock: %s (use the Symbiont Organ)',
+        'parasitafilia.symbiont.unlock': 'New symbiont skill: %s',
+        'parasitafilia.symbiont.locked': 'Pick an active skill in the panel (right-click the Organ).',
+        'parasitafilia.symbiont.branch.depredador': 'Predator', 'parasitafilia.symbiont.branch.colmena': 'Hive', 'parasitafilia.symbiont.branch.adaptacion': 'Adaptation',
+        'parasitafilia.symbiont.node.garras': 'Claws+', 'parasitafilia.symbiont.node.acido': 'Acid', 'parasitafilia.symbiont.node.frenesi': 'Frenzy',
+        'parasitafilia.symbiont.node.llamada': 'Call', 'parasitafilia.symbiont.node.camuflaje': 'Camouflage', 'parasitafilia.symbiont.node.mente': 'Hive Mind',
+        'parasitafilia.symbiont.node.salto': 'Leap', 'parasitafilia.symbiont.node.piel': 'Chitin Skin', 'parasitafilia.symbiont.node.regeneracion': 'Regeneration+',
+        'parasitafilia.symbiont.desc.garras': 'Claws deal +10 instead of +6 and each hit heals 1.5.',
+        'parasitafilia.symbiont.desc.acido': 'Active: spit acid that hurts, poisons and infects.',
+        'parasitafilia.symbiont.desc.frenesi': 'After devouring something: Strength II and Speed II for 8 s.',
+        'parasitafilia.symbiont.desc.llamada': 'Active: call three Crawlers that attack your last target (30 s cooldown).',
+        'parasitafilia.symbiont.desc.camuflaje': 'Sneaking on the hive makes you invisible.',
+        'parasitafilia.symbiont.desc.mente': 'Parasites within 16 blocks attack what you hit; you see parasites twice as far.',
+        'parasitafilia.symbiont.desc.salto': 'Permanent jump boost.',
+        'parasitafilia.symbiont.desc.piel': '+4 armor and +2 toughness, permanently.',
+        'parasitafilia.symbiont.desc.regeneracion': 'You always regenerate; twice as fast on the hive.',
+        'parasitafilia.symbiont.tip.active': 'Active skill: used with the Organ while sneaking.',
+        'parasitafilia.symbiont.tip.select': 'Click to use it with the Organ while sneaking.',
+        'parasitafilia.symbiont.tip.locked': 'Needs the previous node and %s points.',
+        'parasitafilia.symbiont.innate': 'Innate',
+        'parasitafilia.symbiont.innate.0': 'Parasites ignore you', 'parasitafilia.symbiont.innate.1': 'Immune to contagion',
+        'parasitafilia.symbiont.innate.2': 'Claws: fists +6 and infect', 'parasitafilia.symbiont.innate.3': 'Hive vision; regenerate on biomass',
+        'parasitafilia.symbiont.innate.4': 'Villagers will not trade', 'parasitafilia.symbiont.innate.5': 'Iron golems attack you',
+    },
+}
+for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data.update(SYM['en' if f == 'en_us' else 'es']); w(path, data)
+print('0.9.2 datos ok')

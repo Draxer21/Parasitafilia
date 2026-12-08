@@ -94,7 +94,7 @@ public final class Galeria {
             double aim = portraits[i].length > 3 ? Y + h * (double) portraits[i][3] : Y + h * 0.5;
             double eyeY = portraits[i].length > 3 ? aim + 1.0 - 1.62 : Y + Math.max(1.0, h * 0.75);
             double pitch = Math.toDegrees(Math.atan2(eyeY + 1.62 - aim, dist));
-            if (type == net.minecraft.world.entity.EntityTypes.ENDER_DRAGON) { STATIONS.add(new double[]{x + 14.5, Y + 7, zp - 15.5, 45, 14, 0}); STATIONS.add(new double[]{x + 18.5, Y + 4, zp + 0.5, 90, 8, 0}); }   // desde arriba y de costado
+            if (type == net.minecraft.world.entity.EntityTypes.ENDER_DRAGON) { STATIONS.add(new double[]{x + 12.5, Y + 6, zp - 16.5, 38, 20, 0}); STATIONS.add(new double[]{x + 18.5, Y + 4, zp + 0.5, 90, 8, 0}); }   // desde arriba y de costado
             else STATIONS.add(new double[]{x + 0.5, eyeY, zp + 0.5 - dist, 0, pitch, 0});
         }
         // Muerte con restos: una fila de infectados y tres revientan frente a la cámara

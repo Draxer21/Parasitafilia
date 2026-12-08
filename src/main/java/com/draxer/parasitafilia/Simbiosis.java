@@ -53,6 +53,7 @@ public final class Simbiosis {
     public static boolean cure(Player player) {
         if (!is(player)) return false;
         set(player, false);
+        SimbionteArbol.reset(player);
         player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 6000, 1));
         player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 1200, 1));
         player.sendSystemMessage(Component.translatable("parasitafilia.symbiosis.cured").withStyle(ChatFormatting.AQUA));
@@ -67,7 +68,7 @@ public final class Simbiosis {
         if (BiomasaBlock.isHiveBlock(level.getBlockState(player.blockPosition().below())))
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, false, false));
         // Visión de la colmena
-        for (var p : level.getEntitiesOfClass(Parasite.class, player.getBoundingBox().inflate(24)))
+        for (var p : level.getEntitiesOfClass(Parasite.class, player.getBoundingBox().inflate(SimbionteArbol.has(player, SimbionteArbol.MENTE) ? 48 : 24)))
             p.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0, false, false));
         // Los gólems de hierro lo reconocen como amenaza
         if (player.tickCount % 60 == 0 && !player.isCreative())
@@ -80,7 +81,9 @@ public final class Simbiosis {
     public static void claws(LivingIncomingDamageEvent event) {
         if (!(event.getSource().getEntity() instanceof Player player) || event.getSource().getDirectEntity() != player || !is(player)) return;
         if (!player.getMainHandItem().isEmpty()) return;
-        event.setAmount(event.getAmount() + 6);
+        boolean plus = SimbionteArbol.has(player, SimbionteArbol.GARRAS);
+        event.setAmount(event.getAmount() + (plus ? 10 : 6));
+        if (plus) player.heal(1.5f);
         LivingEntity target = event.getEntity();
         if (!(target instanceof Parasite)) Parasitafilia.infect(target, player, 300, 0);
     }

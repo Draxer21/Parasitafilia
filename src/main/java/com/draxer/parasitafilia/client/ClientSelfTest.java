@@ -43,6 +43,19 @@ public final class ClientSelfTest {
                 LOG.error("[Parasitafilia clienttest] no se pudo capturar", t);
             }
         }
+        // Al final, el panel del simbionte con un árbol a medio comprar
+        if (ticks == 160 + 80 * 37 + 20) {
+            com.draxer.parasitafilia.ClientBridge.symbiont = true;
+            com.draxer.parasitafilia.ClientBridge.symEarned = 48;
+            com.draxer.parasitafilia.ClientBridge.symSpent = 31;
+            com.draxer.parasitafilia.ClientBridge.symMask = (1 << 0) | (1 << 1) | (1 << 6) | (1 << 7);
+            com.draxer.parasitafilia.ClientBridge.symActive = 1;
+            SimbionteScreen.open();
+        }
+        if (ticks == 160 + 80 * 37 + 70) {
+            try { net.minecraft.client.Screenshot.grab(mc, false); LOG.info("[Parasitafilia clienttest] captura del panel"); }
+            catch (Throwable t) { LOG.error("[Parasitafilia clienttest] no se pudo capturar el panel", t); }
+        }
         if (ticks == 160 + 80 * 38 + 40) {
             LOG.info("[Parasitafilia clienttest] FIN");
             mc.stop();

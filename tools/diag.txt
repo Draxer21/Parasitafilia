@@ -12,3 +12,6 @@ DynamicTexture|public
 NativeImage|getPixel|setPixel|read
 TextureManager|register
 RenderTypes|eyes|entityTranslucent
+Screen|init|addRenderableWidget|isPauseScreen
+StringWidget|public
+ClientPacketDistributor|send

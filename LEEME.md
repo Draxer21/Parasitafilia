@@ -57,6 +57,19 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.9.2: árbol de habilidades del simbionte
+- El **Órgano simbionte** abre con clic derecho el panel del simbionte. **Agachado + clic derecho** usa la habilidad activa que elijas en el panel (Ácido o Llamada).
+- Los puntos se siguen ganando igual: +2 por devorar (matar algo que no sea un parásito) y +1 cada 30 s descansando sobre la colmena. Ahora **se gastan** en tres ramas, y cada nodo pide el anterior de su rama:
+
+| Rama | Nodo 1 | Nodo 2 | Nodo 3 |
+|---|---|---|---|
+| Depredador | Garras+ (5): garras +10 y te curan 1,5 por golpe | Ácido (10, activa) | Frenesí (20): al devorar, Fuerza II y Velocidad II 8 s |
+| Colmena | Llamada (8, activa): tres Rastreros | Camuflaje (15): invisible agachado sobre la colmena | Mente colmena (25): los parásitos a 16 bloques atacan lo que golpeas; visión al doble |
+| Adaptación | Salto (4) | Piel de quitina (12): +4 armadura y +2 dureza | Regeneración+ (22): regeneras siempre, al doble sobre la colmena |
+
+- El panel también muestra las ventajas y costes innatos de la simbiosis. Al curarte (Vacuna III) el árbol se reinicia, pero los puntos ganados se conservan.
+- Antes las habilidades se desbloqueaban solas por puntos. Ahora hay que comprarlas, pero conservas todos tus puntos.
+
 ## Novedades 0.9.1
 - Hydra: las tres cabezas salen juntas del pecho. Al frente del torso hay una masa de carne que late, y de ella nacen los dos cuellos nuevos, a cada lado del cuello original y con un collar de carne. Las cabezas nuevas tienen el mismo tamaño que la central.
 

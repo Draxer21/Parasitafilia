@@ -40,12 +40,36 @@ public final class Red {
     }
     private static final Map<UUID, Integer> LAST_DRAGON = new HashMap<>();
 
+    /** Estado del árbol del simbionte (servidor → cliente); open abre el panel. */
+    public record Simbionte(boolean symbiont, int earned, int spent, int mask, int active, boolean open) implements CustomPacketPayload {
+        public static final Type<Simbionte> TYPE = new Type<>(Parasitafilia.id("simbionte"));
+        public static final StreamCodec<ByteBuf, Simbionte> CODEC = StreamCodec.composite(
+            ByteBufCodecs.BOOL, Simbionte::symbiont, ByteBufCodecs.VAR_INT, Simbionte::earned, ByteBufCodecs.VAR_INT, Simbionte::spent,
+            ByteBufCodecs.VAR_INT, Simbionte::mask, ByteBufCodecs.INT, Simbionte::active, ByteBufCodecs.BOOL, Simbionte::open, Simbionte::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Acción en el panel (cliente → servidor): 0 desbloquear nodo, 1 elegir habilidad activa. */
+    public record SimbionteAccion(int kind, int node) implements CustomPacketPayload {
+        public static final Type<SimbionteAccion> TYPE = new Type<>(Parasitafilia.id("simbionte_accion"));
+        public static final StreamCodec<ByteBuf, SimbionteAccion> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, SimbionteAccion::kind, ByteBufCodecs.VAR_INT, SimbionteAccion::node, SimbionteAccion::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     static void register(IEventBus bus) { bus.addListener(Red::payloads); }
 
     private static void payloads(RegisterPayloadHandlersEvent event) {
         var reg = event.registrar("1").optional();
         reg.playToClient(Estado.TYPE, Estado.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.apply(p)));
         reg.playToClient(Contagio.TYPE, Contagio.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.STAGES.put(p.entityId(), p.stage())));
+        reg.playToClient(Simbionte.TYPE, Simbionte.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.symbiont(p)));
+        reg.playToServer(SimbionteAccion.TYPE, SimbionteAccion.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (!(ctx.player() instanceof ServerPlayer sp)) return;
+            if (p.kind() == 0) SimbionteArbol.unlock(sp, p.node());
+            else if (p.kind() == 1) SimbionteArbol.select(sp, p.node());
+            SimbionteArbol.sync(sp, false);
+        }));
         reg.playToClient(Dragon.TYPE, Dragon.CODEC, (p, ctx) -> ctx.enqueueWork(() -> { ClientBridge.dragonInfected = p.infected(); ClientBridge.hydra = p.hydra(); }));
     }
 

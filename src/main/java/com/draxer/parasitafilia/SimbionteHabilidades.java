@@ -19,53 +19,89 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Árbol de habilidades del simbionte. Gana puntos devorando (matando no-parásitos) y descansando en la colmena.
- * 5: Salto (salto potenciado)  ·  15: Escupir ácido (Órgano simbionte)
- * 35: Camuflaje (agachado sobre la colmena = invisible)  ·  70: Llamada (Órgano + agacharse: invoca aliados)
+ * Puntos y efectos del simbionte. Los puntos se ganan devorando (matando no-parásitos, +2) y descansando sobre la
+ * colmena (+1 cada 30 s); se gastan en el árbol ({@link SimbionteArbol}), que se abre con el Órgano simbionte.
  */
 public final class SimbionteHabilidades {
-    public static final int[] LEVELS = {5, 15, 35, 70};
     private static final String KEY = "parasitafilia_simbionte_pts";
 
     public static int points(Player p) { return p.getPersistentData().getIntOr(KEY, 0); }
-    public static int level(Player p) {
-        int pts = points(p), l = 0;
-        while (l < LEVELS.length && pts >= LEVELS[l]) l++;
-        return l;
-    }
 
     static void addPoints(Player p, int n) {
-        int before = level(p);
+        int before = SimbionteArbol.available(p);
         p.getPersistentData().putInt(KEY, points(p) + n);
-        int after = level(p);
-        if (after > before) p.sendSystemMessage(Component.translatable("parasitafilia.symbiont.unlock",
-            Component.translatable("parasitafilia.symbiont.skill." + after)).withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
+        // Aviso cuando alcanza para algo nuevo
+        int mask = SimbionteArbol.mask(p), now = SimbionteArbol.available(p);
+        for (int i = 0; i < SimbionteArbol.COUNT; i++)
+            if (!SimbionteArbol.canUnlock(mask, before, i) && SimbionteArbol.canUnlock(mask, now, i)) {
+                p.sendOverlayMessage(Component.translatable("parasitafilia.symbiont.can_unlock",
+                    Component.translatable("parasitafilia.symbiont.node." + SimbionteArbol.KEYS[i])).withStyle(ChatFormatting.LIGHT_PURPLE));
+                break;
+            }
+        if (p instanceof ServerPlayer sp) SimbionteArbol.sync(sp, false);
     }
 
     public static MutableComponent status(Player p) {
         if (!Simbiosis.is(p)) return Component.translatable("parasitafilia.symbiont.not");
-        MutableComponent out = Component.translatable("parasitafilia.symbiont.status", level(p), points(p)).copy().withStyle(ChatFormatting.DARK_PURPLE);
-        for (int i = 1; i <= LEVELS.length; i++)
-            out.append(Component.literal("\n " + (level(p) >= i ? "✔ " : "✘ ") + LEVELS[i - 1] + ": "))
-                .append(Component.translatable("parasitafilia.symbiont.skill." + i));
+        MutableComponent out = Component.translatable("parasitafilia.symbiont.status", SimbionteArbol.available(p), points(p)).copy().withStyle(ChatFormatting.DARK_PURPLE);
+        for (int i = 0; i < SimbionteArbol.COUNT; i++)
+            out.append(Component.literal("\n " + (SimbionteArbol.has(p, i) ? "\u25CF " : "\u00B7 ") + SimbionteArbol.COST[i] + ": "))
+                .append(Component.translatable("parasitafilia.symbiont.node." + SimbionteArbol.KEYS[i]));
         return out;
     }
 
     @SubscribeEvent
     public static void devour(LivingDeathEvent event) {
-        if (event.getSource().getEntity() instanceof Player p && Simbiosis.is(p) && !(event.getEntity() instanceof Parasite))
+        if (event.getSource().getEntity() instanceof Player p && Simbiosis.is(p) && !(event.getEntity() instanceof Parasite)) {
             addPoints(p, 2);
+            if (SimbionteArbol.has(p, SimbionteArbol.FRENESI)) {
+                p.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 160, 1));
+                p.addEffect(new MobEffectInstance(MobEffects.SPEED, 160, 1));
+            }
+        }
+    }
+
+    /** Mente colmena: lo que el simbionte golpea, los parásitos cercanos lo atacan. */
+    @SubscribeEvent
+    public static void hiveMind(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!(event.getSource().getEntity() instanceof Player p) || !SimbionteArbol.has(p, SimbionteArbol.MENTE)) return;
+        var victim = event.getEntity();
+        if (victim instanceof Parasite || victim == p || !(p.level() instanceof ServerLevel level)) return;
+        for (var par : level.getEntitiesOfClass(Parasite.class, p.getBoundingBox().inflate(16), x -> x.getTarget() == null || x.getTarget() == p))
+            par.setTarget(victim);
     }
 
     @SubscribeEvent
     public static void tick(PlayerTickEvent.Post event) {
         Player p = event.getEntity();
-        if (!(p.level() instanceof ServerLevel level) || !Simbiosis.is(p)) return;
+        if (!(p.level() instanceof ServerLevel level)) return;
+        var armorKey = Parasitafilia.id("simbionte_piel");
+        if (!Simbiosis.is(p)) {
+            if (p.tickCount % 100 == 0) {
+                var a = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+                if (a != null) a.removeModifier(armorKey);
+                var t = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
+                if (t != null) t.removeModifier(armorKey);
+            }
+            return;
+        }
         boolean onHive = BiomasaBlock.isHiveBlock(level.getBlockState(p.blockPosition().below()));
         if (p.tickCount % 600 == 0 && onHive) addPoints(p, 1);
-        int lvl = level(p);
-        if (p.tickCount % 20 == 0 && lvl >= 1) p.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 40, 1, false, false));
-        if (lvl >= 3 && p.isShiftKeyDown() && onHive) p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, false, false));
+        if (p.tickCount % 20 == 0) {
+            if (SimbionteArbol.has(p, SimbionteArbol.SALTO)) p.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 40, 1, false, false));
+            if (SimbionteArbol.has(p, SimbionteArbol.REGENERACION) && p.getHealth() < p.getMaxHealth())
+                p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, onHive ? 1 : 0, false, false));
+            boolean skin = SimbionteArbol.has(p, SimbionteArbol.PIEL);
+            for (var attr : java.util.List.of(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS)) {
+                var inst = p.getAttribute(attr);
+                if (inst == null) continue;
+                if (skin && !inst.hasModifier(armorKey))
+                    inst.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(armorKey,
+                        attr == net.minecraft.world.entity.ai.attributes.Attributes.ARMOR ? 4 : 2, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+                if (!skin) inst.removeModifier(armorKey);
+            }
+        }
+        if (SimbionteArbol.has(p, SimbionteArbol.CAMUFLAJE) && p.isShiftKeyDown() && onHive) p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, false, false));
         if (p.tickCount % 100 == 0 && p instanceof ServerPlayer sp && !hasOrgan(p)) p.getInventory().add(new ItemStack(Parasitafilia.ORGANO.get()));
     }
 
@@ -74,23 +110,24 @@ public final class SimbionteHabilidades {
         return false;
     }
 
-    /** Órgano simbionte: escupe ácido (nivel 2) o, agachado, llama a parásitos aliados (nivel 4). */
+    /** Órgano simbionte: clic derecho abre el árbol; agachado, usa la habilidad activa elegida (Ácido o Llamada). */
     public static final class Organo extends Item {
         public Organo(Properties p) { super(p); }
 
         @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
             var stack = player.getItemInHand(hand);
-            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
             if (!Simbiosis.is(player)) return InteractionResult.FAIL;
-            int lvl = level(player);
-            if (player.isShiftKeyDown() && lvl >= 4) {
+            if (!player.isShiftKeyDown()) { SimbionteArbol.sync(sp, true); return InteractionResult.SUCCESS; }
+            int active = SimbionteArbol.active(player);
+            if (active == SimbionteArbol.LLAMADA && SimbionteArbol.has(player, SimbionteArbol.LLAMADA)) {
                 var foe = player.getLastHurtMob();
                 for (int i = 0; i < 3; i++) {
                     var ally = ParasiteEntities.RASTRERO.get().spawn(server, player.blockPosition(), EntitySpawnReason.MOB_SUMMONED);
                     if (ally != null && foe != null && !(foe instanceof Parasite)) ally.setTarget(foe);
                 }
                 player.getCooldowns().addCooldown(stack, 600);
-            } else if (lvl >= 2) {
+            } else if (active == SimbionteArbol.ACIDO && SimbionteArbol.has(player, SimbionteArbol.ACIDO)) {
                 var spit = new AcidoProyectil(player, server, new ItemStack(Parasitafilia.GLANDULA_ACIDA.get()));
                 spit.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 1.6f, 1);
                 server.addFreshEntity(spit);
