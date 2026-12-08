@@ -39,7 +39,7 @@ jobs:
           grep -E "Done \(" servidor.log && echo "SERVIDOR_OK" || (tail -40 servidor.log; exit 1)
           grep -q "selftest\] FIN" servidor.log || (echo "La prueba no termino"; tail -60 servidor.log; exit 1)
       - name: Prueba visual del cliente
-        if: always()
+        if: success()
         continue-on-error: true
         timeout-minutes: 40
         run: |
