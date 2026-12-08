@@ -102,6 +102,11 @@ public final class Config {
         .comment("Dimensiones donde los parásitos no aparecen ni convierten (p. ej. \"minecraft:the_end\").")
         .defineListAllowEmpty("dimensiones.bloqueadas", List.of(), () -> "minecraft:the_end", o -> o instanceof String);
 
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> EXTRA_DIMENSIONS = B
+        .comment("La infección solo existe en el mundo normal, en la dimensión de la colmena y en el End (solo después de que un",
+            "enderman infectado lo cruce). Agrega aquí otras dimensiones donde también deba existir (p. ej. \"minecraft:the_nether\").")
+        .defineListAllowEmpty("dimensiones.extra_permitidas", List.of(), () -> "minecraft:the_nether", o -> o instanceof String);
+
     public static final ModConfigSpec SPEC = B.build();
 
     /** Lee una opción con valor por defecto si la config aún no cargó. */
@@ -109,8 +114,17 @@ public final class Config {
         try { return SPEC.isLoaded() ? value.get() : fallback; } catch (Throwable t) { return fallback; }
     }
 
+    /**
+     * ¿La infección está prohibida en esta dimensión? Solo se permite en el mundo normal, la dimensión colmena,
+     * el End una vez que llegó la colmena, y las dimensiones extra de la config (y nunca en las bloqueadas).
+     */
     public static boolean dimensionBlocked(net.minecraft.world.level.Level level) {
-        return get(NO_DIMENSIONS, List.<String>of()).contains(level.dimension().identifier().toString());
+        var key = level.dimension();
+        String id = key.identifier().toString();
+        if (get(NO_DIMENSIONS, List.<String>of()).contains(id)) return true;
+        if (key.equals(net.minecraft.world.level.Level.OVERWORLD) || key.equals(Colmena.DIMENSION)) return false;
+        if (key.equals(net.minecraft.world.level.Level.END)) return !EndInfeccion.infected(level.getServer());
+        return !get(EXTRA_DIMENSIONS, List.<String>of()).contains(id);
     }
 
     private Config() {}

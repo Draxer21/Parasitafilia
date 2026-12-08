@@ -158,7 +158,7 @@ public final class Parasitafilia {
     /** Aplica o refuerza el Contagio en una víctima. */
     public static void infect(net.minecraft.world.entity.LivingEntity victim, net.minecraft.world.entity.Entity source, int ticks, int amplifier) {
         if (victim instanceof Parasite) return;
-        if (Regulador.dormant(victim.level())) return;
+        if (Config.dimensionBlocked(victim.level()) || Regulador.dormant(victim.level())) return;
         double scale = Regulador.contagion(victim.level());
         if (scale <= 0) return;
         ticks = (int) Math.round(ticks * scale);

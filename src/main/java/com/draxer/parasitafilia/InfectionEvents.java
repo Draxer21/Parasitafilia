@@ -137,6 +137,12 @@ public final class InfectionEvents {
     /** Los parásitos nuevos aparecen más fuertes en fases altas. */
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
+        // Fuera de las dimensiones permitidas no puede existir ningún parásito (tampoco los que ya estaban guardados)
+        if ((event.getEntity() instanceof Parasite || event.getEntity() instanceof EsferaInfeccion)
+                && event.getLevel() instanceof ServerLevel blocked && Config.dimensionBlocked(blocked)) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.loadedFromDisk() || !(event.getEntity() instanceof Parasite parasite) || !(event.getLevel() instanceof ServerLevel level)) return;
         if (parasite.mutations() == 0 && Config.get(Config.MUTATIONS, true) && !(parasite instanceof Nodo)) {
             int mask = Mutation.roll(parasite.getRandom(), Evolution.phaseAt(level, parasite.blockPosition()), parasite instanceof InfectedBoss || parasite instanceof Reina);

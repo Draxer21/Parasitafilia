@@ -303,6 +303,19 @@ public final class SelfTest {
                         orb.discard();
                     }
                 } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en el End", t); }
+                // Dimensiones: solo el mundo normal, la colmena y el End una vez infectado
+                try {
+                    var srv = level.getServer();
+                    LOG.info("[Parasitafilia selftest] dimensiones: mundo {} nether {} end {} (end infectado {}) colmena {}",
+                        !Config.dimensionBlocked(level), !Config.dimensionBlocked(srv.getLevel(net.minecraft.world.level.Level.NETHER)),
+                        !Config.dimensionBlocked(srv.getLevel(net.minecraft.world.level.Level.END)), EndInfeccion.infected(srv),
+                        srv.getLevel(Colmena.DIMENSION) == null ? "sin cargar" : !Config.dimensionBlocked(srv.getLevel(Colmena.DIMENSION)));
+                    var nether = srv.getLevel(net.minecraft.world.level.Level.NETHER);
+                    var rast = ParasiteEntities.RASTRERO.get().create(nether, EntitySpawnReason.COMMAND);
+                    boolean added = false;
+                    if (rast != null) { rast.snapTo(0, 80, 0, 0, 0); added = nether.addFreshEntity(rast); if (added) rast.discard(); }
+                    LOG.info("[Parasitafilia selftest] dimensiones: un rastrero en el nether {}", added ? "ENTRO (mal)" : "rechazado");
+                } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en dimensiones", t); }
                 // Regulador: en pausa nada se contagia; con contagio x2 dura el doble; la zona segura rodea el spawn
                 try {
                     var reg = Regulador.get(level.getServer());

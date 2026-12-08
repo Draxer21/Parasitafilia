@@ -57,6 +57,14 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.9.5: la infección solo existe donde debe
+- La infección (parásitos, contagio, biomasa, evolución, hordas) solo existe en:
+  - el mundo normal;
+  - la dimensión de la colmena;
+  - el End, solo después de que un enderman infectado lo cruce.
+- En cualquier otra dimensión (el Nether o las de otros mods, como la de las Red Ants del port de OreSpawn) los parásitos no aparecen. Los que ya estaban ahí guardados desaparecen al cargarse, y nadie se contagia.
+- Si quieres la infección en otra dimensión, agrégala en la config: `dimensiones.extra_permitidas`.
+
 ## Novedades 0.9.4: Regulador de la colmena
 - **Regulador de la colmena:** ítem con un panel para ajustar la infección de **este mundo** mientras juegas.
   - El dueño de la partida (o un operador) lo recibe al entrar por primera vez. También se fabrica con libro, brújula, redstone y carne podrida.

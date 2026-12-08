@@ -36,7 +36,7 @@ public final class Mundo {
         if (ticks % 100 == 0) teams(server);
         if (ticks % 100 == 0) Clima.tickBloodMoon(server.overworld());
         if (ticks % 20 == 0) Asedios.tickSieges(server);
-        if (ticks % 600 == 0 && Config.get(Config.HORDES, true)) for (ServerLevel level : server.getAllLevels()) Hordas.tick(level, ticks);
+        if (ticks % 600 == 0 && Config.get(Config.HORDES, true)) for (ServerLevel level : server.getAllLevels()) if (!Config.dimensionBlocked(level)) Hordas.tick(level, ticks);
         if (ticks % 1200 == 0) for (ServerLevel level : server.getAllLevels()) Red.sampleTrends(level);
         if (ticks % 20 == 0) Focos.tick(server.overworld(), ticks);
         if (ticks % 5 == 0) for (ServerLevel level : server.getAllLevels()) Cicatrices.tick(level);
