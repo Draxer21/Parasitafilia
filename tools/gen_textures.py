@@ -900,6 +900,10 @@ PAL.update({
     'slime': [(60, 120, 50), (86, 160, 70), (110, 190, 90), (140, 214, 116), (176, 234, 150)],
     'wool': [(190, 186, 176), (210, 206, 196), (224, 220, 212), (236, 234, 226), (246, 244, 238)],
     'spidereye': [(120, 0, 0), (170, 10, 10), (210, 20, 20), (240, 40, 30), (255, 90, 70)],
+    'hydra': [(60, 0, 100), (90, 10, 150), (120, 20, 190), (150, 40, 220), (185, 80, 245)],
+    'hydrared': [(110, 0, 10), (160, 8, 20), (205, 16, 30), (235, 40, 50), (255, 80, 80)],
+    'membrane2': [(120, 0, 30), (150, 10, 60), (175, 20, 90), (200, 40, 120), (225, 70, 150)],
+    'gold': [(150, 100, 0), (200, 145, 10), (235, 185, 30), (252, 215, 70), (255, 240, 150)],
 })
 
 def faces(u, v, w, h, d):
@@ -1135,3 +1139,37 @@ def dragon_layers():
     save(veins, f'{R}/entity/dragon_infectado_venas.png')
 dragon_layers()
 print('dragon ok')
+
+# ===================== 0.9.0 =====================
+def esfera(img):
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d < 6.5:
+                k = 1 - d / 6.5
+                c = (int(120 + 110 * k), int(10 + 40 * k * k), int(150 + 90 * k))
+                if (x * 7 + y * 3) % 11 == 0: c = (220, 20, 40)
+                put(img, x, y, c)
+            elif d < 7.4: put(img, x, y, (60, 0, 50))
+    put(img, 6, 6, (255, 230, 140)); put(img, 7, 6, (255, 255, 220))
+item('esfera_infeccion', esfera)
+
+def hydra_capa():
+    import random as _r
+    rnd = _r.Random(9090)
+    W = H = 256
+    img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    px = img.load()
+    for _ in range(80):
+        cx, cy, r = rnd.randrange(W), rnd.randrange(H), rnd.randint(2, 6)
+        for y in range(cy - r, cy + r + 1):
+            for x in range(cx - r, cx + r + 1):
+                if 0 <= x < W and 0 <= y < H and ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 < r * (0.75 + rnd.random() * 0.25):
+                    s = rnd.randint(0, 40)
+                    px[x, y] = (170 + s, 10, 60 + s, 220)
+    for _ in range(220):
+        x, y = rnd.randrange(W - 1), rnd.randrange(H - 1)
+        px[x, y] = (255, 205, 60, 255); px[x + 1, y] = (230, 160, 30, 255)
+    save(img, f'{R}/entity/hydra_capa.png')
+hydra_capa()
+print('0.9.0 texturas ok')

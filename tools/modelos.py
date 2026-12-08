@@ -315,6 +315,34 @@ def creeper_monstruo():
     return parts
 
 
+def hydra():
+    """Partes extra de la Hydra de la Colmena del End, en el espacio del modelo vanilla del dragón:
+    dos cuellos con cabeza a los lados del cuello original y dos pares de alas más, detrás de las originales."""
+    parts = []
+    for side, sx in (('l', 1), ('r', -1)):
+        parent = ''
+        base = P(f'neck_{side}0', parent, (sx * 10, 17, -6), (0.15, sx * 0.45, sx * 0.1), [C(-4, -4, -8, 8, 8, 8, 'hydra', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')])
+        parts.append(base)
+        prev = f'neck_{side}0'
+        for i in range(1, 5):
+            n = f'neck_{side}{i}'
+            parts.append(P(n, prev, (0, 0, -8), (0.06, 0, 0), [C(-4, -4, -8, 8, 8, 8, 'hydra' if i % 2 else 'hydrared', 'veins'), C(-1, -7, -6, 2, 3, 4, 'bone')]))
+            prev = n
+        h = f'head_{side}'
+        parts.append(P(h, prev, (0, 0, -8), (-0.1, 0, 0), [C(-6, -6, -12, 12, 10, 12, 'hydra', 'veins'), C(-4, -3, -24, 8, 4, 12, 'hydrared')]))
+        parts.append(P(f'jaw_{side}', h, (0, 4, -12), (0.15, 0, 0), [C(-4, 0, -12, 8, 3, 12, 'hydrared', 'teeth')]))
+        for ex in (-1, 1):
+            parts.append(P(f'eye_{side}{"a" if ex < 0 else "b"}', h, (ex * 6, -3, -9), (0, 0, 0), [C(-0.6 if ex < 0 else -0.4, -1, -1.5, 1, 2, 3, 'gold')]))
+            parts.append(P(f'horn_{side}{"a" if ex < 0 else "b"}', h, (ex * 4, -6, -2), (0.5, 0, ex * 0.3), [C(-1, -7, -1, 2, 7, 2, 'gold')]))
+    # Dos pares de alas más, un poco más chicas, a lo largo del lomo
+    for k, (z, length, depth) in enumerate(((22, 46, 42), (38, 36, 32))):
+        for side, sx in (('l', 1), ('r', -1)):
+            x0 = 0 if sx > 0 else -length
+            parts.append(P(f'wing{k}_{side}', '', (sx * 12, 8, z), (0, 0, 0),
+                           [C(x0, -3, -3, length, 6, 6, 'hydrared'), C(x0, 0, 2, length, 0.5, depth, 'membrane2', 'veins')]))
+    return parts
+
+
 MODELS = {
     'rastrero': (rastrero, (128, 64)),
     'bruto': (bruto, (128, 128)),
@@ -323,6 +351,7 @@ MODELS = {
     'reina': (reina, (256, 256)),
     'nodo': (nodo, (128, 128)),
     'creeper_monstruo': (creeper_monstruo, (256, 512)),
+    'hydra': (hydra, (256, 256)),
 }
 
 # Modelos que reusan la geometría de otro con otra paleta

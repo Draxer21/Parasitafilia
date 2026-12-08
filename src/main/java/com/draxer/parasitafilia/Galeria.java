@@ -48,6 +48,7 @@ public final class Galeria {
             try { server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd); } catch (Throwable ignored) {}
         BlockPos spawn = level.getRespawnData().pos();
         EndInfeccion.force(server);   // para ver al Dragón Infectado y la isla del End
+        EndInfeccion.setHydra(server);   // y ya mutado en la Hydra
         // Lejos de la zona de pruebas para que no se vean las barras de jefe de los infectados del suelo
         int x0 = spawn.getX() + 300, z0 = spawn.getZ() + 300;
         // Retratos: cada uno en su sitio, con la cámara cerca. {tipo, etapa evolutiva, distancia de cámara}

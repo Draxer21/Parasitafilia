@@ -500,5 +500,14 @@
   "parasitafilia.end.dragon": "Infected Dragon",
   "parasitafilia.end.enraged": "The hive awakens inside the dragon.",
   "parasitafilia.end.dead": "The Infected Dragon falls, but the flesh still covers the island.",
-  "parasitafilia.diary.end": "An infected enderman crossed into the End from near %s, %s. The dragon is not the same anymore."
+  "parasitafilia.diary.end": "An infected enderman crossed into the End from near %s, %s. The dragon is not the same anymore.",
+  "parasitafilia.hydra.name": "Hive Hydra of the End",
+  "parasitafilia.hydra.cocoon": "The dragon wraps itself in flesh... something is growing inside.",
+  "parasitafilia.hydra.born": "Three heads. Six wings. One hive.",
+  "parasitafilia.hydra.dead": "The Hydra falls. Its three heads keep shrieking for a while.",
+  "item.parasitafilia.esfera_infeccion": "Infection Orb",
+  "entity.parasitafilia.esfera_infeccion": "Infection Orb",
+  "enchantment.parasitafilia.purga": "Purge",
+  "enchantment.parasitafilia.cauterio": "Cauterize",
+  "enchantment.parasitafilia.asepsia": "Asepsis"
 }

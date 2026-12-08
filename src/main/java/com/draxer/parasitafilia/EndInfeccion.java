@@ -33,16 +33,31 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public final class EndInfeccion extends SavedData {
     public static final String TAG = "pf_dragon_infectado";
     public static final int RADIUS = 110;
-    private boolean infected;
+    /** Si nadie llega al End en este tiempo desde que llegó la colmena, el dragón muta solo. */
+    public static final long HYDRA_DELAY = 72000;
+    private boolean infected, hydra;
     private int arrived, pendingSpawn;
+    private long infectedAt;
 
     private EndInfeccion() {}
-    private EndInfeccion(boolean infected, int arrived, int pendingSpawn) { this.infected = infected; this.arrived = arrived; this.pendingSpawn = pendingSpawn; }
+    private EndInfeccion(boolean infected, int arrived, int pendingSpawn, boolean hydra, long infectedAt) {
+        this.infected = infected; this.arrived = arrived; this.pendingSpawn = pendingSpawn; this.hydra = hydra; this.infectedAt = infectedAt;
+    }
 
     public static final Codec<EndInfeccion> CODEC = RecordCodecBuilder.create(i -> i.group(
         Codec.BOOL.fieldOf("infected").forGetter(e -> e.infected),
         Codec.INT.fieldOf("arrived").forGetter(e -> e.arrived),
-        Codec.INT.fieldOf("pending").forGetter(e -> e.pendingSpawn)).apply(i, EndInfeccion::new));
+        Codec.INT.fieldOf("pending").forGetter(e -> e.pendingSpawn),
+        Codec.BOOL.optionalFieldOf("hydra", false).forGetter(e -> e.hydra),
+        Codec.LONG.optionalFieldOf("infected_at", 0L).forGetter(e -> e.infectedAt)).apply(i, EndInfeccion::new));
+
+    public static boolean hydra(MinecraftServer server) { return server != null && get(server).hydra; }
+    public static void setHydra(MinecraftServer server) { var d = get(server); d.hydra = true; d.setDirty(); }
+    /** Ya pasó demasiado tiempo: el dragón muta sin esperar a la pelea. */
+    public static boolean overdue(MinecraftServer server) {
+        var d = get(server);
+        return d.infected && server.overworld().getGameTime() - d.infectedAt > HYDRA_DELAY;
+    }
     public static final SavedDataType<EndInfeccion> TYPE = new SavedDataType<>(Parasitafilia.id("end_infeccion"), EndInfeccion::new, CODEC, null);
 
     public static EndInfeccion get(MinecraftServer server) { return server.overworld().getDataStorage().computeIfAbsent(TYPE); }
@@ -50,13 +65,14 @@ public final class EndInfeccion extends SavedData {
     public int arrived() { return arrived; }
 
     /** Solo para la galería y el autotest. */
-    public static void force(MinecraftServer server) { var d = get(server); d.infected = true; d.setDirty(); }
+    public static void force(MinecraftServer server) { var d = get(server); if (!d.infected) d.infectedAt = server.overworld().getGameTime(); d.infected = true; d.setDirty(); }
 
     /** Un enderman infectado cruza al End llevándose la colmena. */
     public static void cross(ServerLevel from, InfectedMob enderman) {
         var server = from.getServer();
         var data = get(server);
         boolean first = !data.infected;
+        if (first) data.infectedAt = server.overworld().getGameTime();
         data.infected = true;
         data.arrived++;
         data.pendingSpawn = Math.min(6, data.pendingSpawn + 1);
@@ -78,6 +94,7 @@ public final class EndInfeccion extends SavedData {
     public static void fromWithin(ServerLevel end, InfectedMob enderman) {
         var data = get(end.getServer());
         if (data.infected) return;
+        data.infectedAt = end.getServer().overworld().getGameTime();
         data.infected = true;
         data.arrived++;
         data.setDirty();
@@ -109,7 +126,9 @@ public final class EndInfeccion extends SavedData {
     }
 
     /** Pinta de rojo la barra de jefe y oscurece el cielo (por reflexión: la pelea del End no expone su barra). */
-    private static void bossBar(ServerLevel level) {
+    static void bossBar(ServerLevel level) { bossBar(level, "parasitafilia.end.dragon", net.minecraft.world.BossEvent.BossBarColor.RED); }
+
+    static void bossBar(ServerLevel level, String nameKey, net.minecraft.world.BossEvent.BossBarColor color) {
         try {
             Object fight = null;
             for (var m : ServerLevel.class.getMethods()) {
@@ -122,8 +141,8 @@ public final class EndInfeccion extends SavedData {
                 if (net.minecraft.server.level.ServerBossEvent.class.isAssignableFrom(f.getType())) {
                     f.setAccessible(true);
                     var ev = (net.minecraft.server.level.ServerBossEvent) f.get(fight);
-                    ev.setName(Component.translatable("parasitafilia.end.dragon").withStyle(ChatFormatting.DARK_RED));
-                    ev.setColor(net.minecraft.world.BossEvent.BossBarColor.RED);
+                    ev.setName(Component.translatable(nameKey).withStyle(ChatFormatting.DARK_RED));
+                    ev.setColor(color);
                     ev.setDarkenScreen(true);
                     ev.setCreateWorldFog(true);
                 }
@@ -136,6 +155,8 @@ public final class EndInfeccion extends SavedData {
         ServerLevel end = server.getLevel(Level.END);
         if (end == null) return;
         boolean players = !end.players().isEmpty();
+        for (var dragon : end.getEntities(net.minecraft.world.entity.EntityTypes.ENDER_DRAGON, e -> e.isAlive()))
+            if (isInfectedDragon(dragon)) Hydra.tick(end, dragon, ticks);
         if (players && ticks % 10 == 0) spreadIsland(end, Boolean.getBoolean("parasitafilia.selftest") ? 1500 : 70);
         if (ticks % 20 != 0) return;
         var data = get(server);
@@ -158,7 +179,7 @@ public final class EndInfeccion extends SavedData {
 
     private static void tickDragon(ServerLevel end, LivingEntity dragon, long sec) {
         if (dragon.isDeadOrDying()) return;
-        boolean enraged = dragon.getHealth() < dragon.getMaxHealth() * 0.4f;
+        boolean enraged = dragon.getHealth() < dragon.getMaxHealth() * 0.4f && !Hydra.isHydra(dragon);
         if (enraged && ENRAGED.add(dragon.getUUID())) {
             for (var p : end.players()) p.sendSystemMessage(Component.translatable("parasitafilia.end.enraged").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
             for (int i = 0; i < 4; i++) spawnNear(end, dragon.blockPosition(), "enderman");
@@ -171,7 +192,7 @@ public final class EndInfeccion extends SavedData {
         for (var p : end.players()) if (!p.isSpectator() && !p.isCreative() && p.distanceToSqr(dragon) < best) { best = p.distanceToSqr(dragon); target = p; }
         if (target == null) return;
         // Lluvia de esporas sobre el jugador
-        if (sec % (enraged ? 5 : 8) == 0) {
+        if (sec % (hydra ? 12 : enraged ? 5 : 8) == 0) {
             var cloud = new AreaEffectCloud(end, target.getX(), target.getY(), target.getZ());
             cloud.setRadius(3.5f);
             cloud.setDuration(160);
@@ -181,8 +202,9 @@ public final class EndInfeccion extends SavedData {
             end.addFreshEntity(cloud);
             end.playSound(null, target.blockPosition(), SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.HOSTILE, 3f, 0.5f);
         }
-        // Escupitajos de ácido
-        if (sec % (enraged ? 3 : 6) == 1 && Math.sqrt(best) < 90) {
+        boolean hydra = Hydra.isHydra(dragon);
+        // Escupitajos de ácido (la Hydra los cambia por sus tres cabezas)
+        if (!hydra && sec % (enraged ? 3 : 6) == 1 && Math.sqrt(best) < 90) {
             for (int i = 0; i < (enraged ? 5 : 3); i++) {
                 var acid = new AcidoProyectil(dragon, end, new ItemStack(Parasitafilia.CARNE_PARASITARIA.get()));
                 acid.setPos(dragon.getX(), dragon.getY(0.5), dragon.getZ());
@@ -192,7 +214,7 @@ public final class EndInfeccion extends SavedData {
             }
         }
         // Crías
-        if (sec % (enraged ? 10 : 16) == 2 && end.getEntitiesOfClass(Parasite.class, target.getBoundingBox().inflate(32)).size() < 14) {
+        if (sec % (hydra ? 20 : enraged ? 10 : 16) == 2 && end.getEntitiesOfClass(Parasite.class, target.getBoundingBox().inflate(32)).size() < 14) {
             for (int i = 0; i < 2; i++) spawnNear(end, target.blockPosition(), i == 0 ? null : "endermite");
         }
     }
@@ -235,7 +257,8 @@ public final class EndInfeccion extends SavedData {
     /** Al morir el Dragón Infectado. */
     public static void onDragonDeath(ServerLevel level, LivingEntity dragon) {
         if (!isInfectedDragon(dragon)) return;
-        for (int i = 0; i < 8; i++) dragon.spawnAtLocation(level, new ItemStack(Parasitafilia.NUCLEO_EVOLUTIVO.get(), 2));
-        for (var p : level.players()) p.sendSystemMessage(Component.translatable("parasitafilia.end.dead").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        boolean hydra = Hydra.isHydra(dragon);
+        for (int i = 0; i < (hydra ? 16 : 8); i++) dragon.spawnAtLocation(level, new ItemStack(Parasitafilia.NUCLEO_EVOLUTIVO.get(), 2));
+        for (var p : level.players()) p.sendSystemMessage(Component.translatable(hydra ? "parasitafilia.hydra.dead" : "parasitafilia.end.dead").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
     }
 }

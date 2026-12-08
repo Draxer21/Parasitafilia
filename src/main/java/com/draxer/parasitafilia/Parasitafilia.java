@@ -45,6 +45,7 @@ public final class Parasitafilia {
     public static final DeferredItem<Item> CARNE_PARASITARIA = ITEMS.registerSimpleItem("carne_parasitaria",
         p -> p.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.2f).build()));
     public static final DeferredItem<Item> GLANDULA_ACIDA = ITEMS.registerSimpleItem("glandula_acida");
+    public static final DeferredItem<Item> ESFERA_INFECCION = ITEMS.registerSimpleItem("esfera_infeccion");
     public static final DeferredItem<Item> QUITINA = ITEMS.registerSimpleItem("quitina");
     public static final DeferredItem<Item> NUCLEO_EVOLUTIVO = ITEMS.registerSimpleItem("nucleo_evolutivo");
     public static final DeferredItem<Item> VACUNA = ITEMS.registerItem("vacuna", VacunaItem::new, p -> p.stacksTo(16));
@@ -159,6 +160,8 @@ public final class Parasitafilia {
             ticks = adj[0];
             amplifier = adj[1];
         }
+        ticks = Encantos.asepsia(victim, ticks);
+        if (ticks < 0) return;
         var current = victim.getEffect(CONTAGIO);
         int cap = victim instanceof net.minecraft.world.entity.player.Player pl && Research.tier(pl) >= 4 ? 2 : 4;
         int amp = current == null ? amplifier : Math.min(cap, Math.max(amplifier, current.getAmplifier() + (victim.getRandom().nextInt(4) == 0 ? 1 : 0)));

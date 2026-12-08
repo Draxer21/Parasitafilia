@@ -500,5 +500,14 @@
   "parasitafilia.end.dragon": "Dragón Infectado",
   "parasitafilia.end.enraged": "La colmena despierta dentro del dragón.",
   "parasitafilia.end.dead": "El Dragón Infectado cae, pero la carne sigue cubriendo la isla.",
-  "parasitafilia.diary.end": "Un enderman infectado cruzó al End desde cerca de %s, %s. El dragón ya no es el mismo."
+  "parasitafilia.diary.end": "Un enderman infectado cruzó al End desde cerca de %s, %s. El dragón ya no es el mismo.",
+  "parasitafilia.hydra.name": "Hydra de la Colmena del End",
+  "parasitafilia.hydra.cocoon": "El dragón se envuelve en carne... algo está creciendo dentro.",
+  "parasitafilia.hydra.born": "Tres cabezas. Seis alas. Una sola colmena.",
+  "parasitafilia.hydra.dead": "La Hydra cae. Sus tres cabezas siguen chillando un buen rato.",
+  "item.parasitafilia.esfera_infeccion": "Esfera de infección",
+  "entity.parasitafilia.esfera_infeccion": "Esfera de infección",
+  "enchantment.parasitafilia.purga": "Purga",
+  "enchantment.parasitafilia.cauterio": "Cauterio",
+  "enchantment.parasitafilia.asepsia": "Asepsia"
 }

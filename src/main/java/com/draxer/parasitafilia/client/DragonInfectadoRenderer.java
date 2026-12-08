@@ -36,6 +36,11 @@ public final class DragonInfectadoRenderer extends EntityRenderer {
     /** Lo activa el renderizador de los infectados mientras dibuja el dragón de su jefe Dragón del End infectado. */
     public static boolean force;
     private final EntityRenderer vanilla;
+    private static final Identifier HYDRA_SKIN = Parasitafilia.id("textures/entity/hydra.png");
+    private static final Identifier HYDRA_OVERLAY = Parasitafilia.id("textures/entity/hydra_capa.png");
+    private static HydraModel hydraModel;
+    /** Texturas vanilla del dragón recoloreadas en tiempo de ejecución (morado y rojo; ojos dorados). */
+    private static final Map<Identifier, Identifier> RECOLORED = new java.util.HashMap<>();
 
     private DragonInfectadoRenderer(EntityRendererProvider.Context ctx, EntityRenderer vanilla) {
         super(ctx);
@@ -82,27 +87,41 @@ public final class DragonInfectadoRenderer extends EntityRenderer {
             vanilla.submit(state, pose, collector, camera);
             return;
         }
+        boolean hydra = ClientBridge.hydra && !force;
+        if (hydra) readFlap(state);
         int[] models = {0};
         float pulse = 0.55f + 0.45f * (float) Math.abs(Math.sin(state.ageInTicks * 0.08));
-        vanilla.submit(state, pose, (SubmitNodeCollector) wrap(collector, SubmitNodeCollector.class, models, pulse), camera);
+        vanilla.submit(state, pose, (SubmitNodeCollector) wrap(collector, SubmitNodeCollector.class, models, pulse, hydra), camera);
         if (traced >= 0 && traced++ == 20) LOG.info("[Parasitafilia render] dragon infectado: modelos {} llamadas {}", models[0], CALLS);
     }
 
     /** Proxy que reenvía todo y repite el primer modelo (el cuerpo del dragón) con nuestras capas. */
-    private static Object wrap(Object real, Class<?> iface, int[] models, float pulse) {
+    private static Object wrap(Object real, Class<?> iface, int[] models, float pulse, boolean hydra) {
         InvocationHandler h = (proxy, m, args) -> {
             if (traced >= 0 && traced < 21 && CALLS.size() < 30) CALLS.add(m.getName() + (args == null ? 0 : args.length));
+            boolean model = m.getName().startsWith("submitModel") && args != null;
+            // La Hydra: el cuerpo y los ojos vanilla se dibujan con sus texturas recoloreadas
+            if (model && hydra && args.length == 8 && args[3] instanceof Identifier tex) {
+                try { args = args.clone(); args[3] = recolored(tex); }
+                catch (Throwable t) { if (!reported) { reported = true; LOG.warn("[Parasitafilia render] recolor de la Hydra falló", t); } }
+            }
             Object out = invoke(real, m, args);
-            if (m.getName().startsWith("submitModel") && args != null && models[0]++ == 0) {
+            if (model && models[0]++ == 0) {
                 try {
-                    overlay(real, m, args, RenderTypes.entityTranslucent(SKIN), 0xFFFFFFFF);
-                    overlay(real, m, args, RenderTypes.entityTranslucent(VEINS), ((int) (pulse * 255) << 24) | 0xFFFFFF);
+                    if (hydra) {
+                        overlay(real, m, args, RenderTypes.entityTranslucent(HYDRA_OVERLAY), 0xFFFFFFFF);
+                        overlay(real, m, args, RenderTypes.entityTranslucent(VEINS), ((int) (pulse * 255) << 24) | 0xFFFFFF);
+                        submitHydra(real, m, args);
+                    } else {
+                        overlay(real, m, args, RenderTypes.entityTranslucent(SKIN), 0xFFFFFFFF);
+                        overlay(real, m, args, RenderTypes.entityTranslucent(VEINS), ((int) (pulse * 255) << 24) | 0xFFFFFF);
+                    }
                 } catch (Throwable t) {
                     if (!reported) { reported = true; LOG.warn("[Parasitafilia render] capa del dragón infectado falló", t); }
                 }
             }
             if (out != null && m.getReturnType().isInterface() && m.getReturnType().isInstance(out) && m.getReturnType().getName().contains("SubmitNodeCollector"))
-                return wrap(out, m.getReturnType(), models, pulse);
+                return wrap(out, m.getReturnType(), models, pulse, hydra);
             return out;
         };
         return Proxy.newProxyInstance(iface.getClassLoader(), new Class<?>[]{iface}, h);
@@ -117,6 +136,50 @@ public final class DragonInfectadoRenderer extends EntityRenderer {
         if (full == null || args.length != 8) { if (CALLS.size() < 30) CALLS.add("sin-forma-10"); return; }
         Object[] call = {args[0], args[1], args[2], renderType, args[4], args[5], tint, null, args[6], args[7]};
         invoke(real, full, call);
+    }
+
+    /** Cabezas laterales y alas extra, con la misma pose y estado que el cuerpo del dragón. */
+    private static void submitHydra(Object real, Method m, Object[] args) throws Throwable {
+        if (hydraModel == null) hydraModel = new HydraModel(MeshesG.hydra());
+        Object[] call = {hydraModel, args[1], args[2], HYDRA_SKIN, args[4], args[5], args[6], args[7]};
+        invoke(real, m, call);
+    }
+
+    private static void readFlap(EntityRenderState state) {
+        try {
+            for (var f : state.getClass().getFields())
+                if (f.getType() == float.class && f.getName().toLowerCase().contains("flap")) { HydraModel.flap = f.getFloat(state); return; }
+        } catch (Throwable ignored) {}
+        HydraModel.flap = -1;
+    }
+
+    /** Lee la textura vanilla, la pasa a morado/rojo intensos (o los ojos a dorado) y la registra como textura dinámica. */
+    private static Identifier recolored(Identifier original) throws Throwable {
+        var done = RECOLORED.get(original);
+        if (done != null) return done;
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        boolean eyes = original.getPath().contains("eyes");
+        var target = Parasitafilia.id("dynamic/hydra_" + original.getPath().replace('/', '_').replace(".png", ""));
+        var res = mc.getResourceManager().getResource(original);
+        if (res.isEmpty()) { RECOLORED.put(original, original); return original; }
+        com.mojang.blaze3d.platform.NativeImage img;
+        try (var in = res.get().open()) { img = com.mojang.blaze3d.platform.NativeImage.read(in); }
+        for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) {
+            int c = img.getPixel(x, y);
+            int a = c >>> 24;
+            if (a == 0) continue;
+            int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+            float l = (r * 0.3f + g * 0.59f + b * 0.11f) / 255f;
+            int nr, ng, nb;
+            if (eyes) { nr = 255; ng = (int) (170 + 70 * l); nb = (int) (30 * l); }
+            else if (l > 0.42f) { float k = 0.55f + l * 0.6f; nr = (int) Math.min(255, 235 * k); ng = (int) (18 * k); nb = (int) (40 * k); }
+            else { float k = 0.45f + l * 1.6f; nr = (int) Math.min(255, 120 * k); ng = (int) (14 * k); nb = (int) Math.min(255, 200 * k); }
+            img.setPixel(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
+        }
+        mc.getTextureManager().register(target, new net.minecraft.client.renderer.texture.DynamicTexture(() -> "parasitafilia hydra", img));
+        RECOLORED.put(original, target);
+        LOG.info("[Parasitafilia render] textura de la Hydra creada desde {}", original);
+        return target;
     }
 
     private static Object invoke(Object target, Method m, Object[] args) throws Throwable {

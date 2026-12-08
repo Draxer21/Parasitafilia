@@ -33,12 +33,12 @@ public final class Red {
     }
 
     /** Si la colmena llegó al End (el dragón se dibuja infectado). */
-    public record Dragon(boolean infected) implements CustomPacketPayload {
+    public record Dragon(boolean infected, boolean hydra) implements CustomPacketPayload {
         public static final Type<Dragon> TYPE = new Type<>(Parasitafilia.id("dragon"));
-        public static final StreamCodec<ByteBuf, Dragon> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Dragon::infected, Dragon::new);
+        public static final StreamCodec<ByteBuf, Dragon> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Dragon::infected, ByteBufCodecs.BOOL, Dragon::hydra, Dragon::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
-    private static final Map<UUID, Boolean> LAST_DRAGON = new HashMap<>();
+    private static final Map<UUID, Integer> LAST_DRAGON = new HashMap<>();
 
     static void register(IEventBus bus) { bus.addListener(Red::payloads); }
 
@@ -46,7 +46,7 @@ public final class Red {
         var reg = event.registrar("1").optional();
         reg.playToClient(Estado.TYPE, Estado.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.apply(p)));
         reg.playToClient(Contagio.TYPE, Contagio.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.STAGES.put(p.entityId(), p.stage())));
-        reg.playToClient(Dragon.TYPE, Dragon.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.dragonInfected = p.infected()));
+        reg.playToClient(Dragon.TYPE, Dragon.CODEC, (p, ctx) -> ctx.enqueueWork(() -> { ClientBridge.dragonInfected = p.infected(); ClientBridge.hydra = p.hydra(); }));
     }
 
     // ---- Lado servidor ----
@@ -74,8 +74,10 @@ public final class Red {
         }
         PacketDistributor.sendToPlayer(player, new Estado(phase, trend, size, bloodMoon, acidRain));
         boolean dragon = EndInfeccion.infected(level.getServer());
-        Boolean lastDragon = LAST_DRAGON.put(player.getUUID(), dragon);
-        if (lastDragon == null || lastDragon != dragon || level.getGameTime() % 200 < 20) PacketDistributor.sendToPlayer(player, new Dragon(dragon));
+        boolean hydra = EndInfeccion.hydra(level.getServer());
+        int code = (dragon ? 1 : 0) | (hydra ? 2 : 0);
+        Integer lastDragon = LAST_DRAGON.put(player.getUUID(), code);
+        if (lastDragon == null || lastDragon != code || level.getGameTime() % 200 < 20) PacketDistributor.sendToPlayer(player, new Dragon(dragon, hydra));
         // Aviso al cambiar de zona
         long[] last = LAST_ZONE.get(player.getUUID());
         long dim = level.dimension().identifier().hashCode();

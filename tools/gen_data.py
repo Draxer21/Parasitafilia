@@ -931,3 +931,48 @@ for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
     path = f'{A}/lang/{f}.json'
     data = json.load(open(path, encoding='utf-8')); data.update(L87['en' if f == 'en_us' else 'es']); w(path, data)
 print('0.8.7 datos ok')
+
+# ===================== 0.9.0 =====================
+it = 'esfera_infeccion'
+w(f'{A}/items/{it}.json', {'model': {'type': 'minecraft:model', 'model': f'{M}:item/{it}'}})
+w(f'{A}/models/item/{it}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/{it}'}})
+ENCH = {
+    'purga': {'supported_items': '#minecraft:enchantable/sharp_weapon', 'primary_items': '#minecraft:enchantable/sword',
+              'exclusive_set': '#minecraft:exclusive_set/damage', 'weight': 5, 'max_level': 5,
+              'min_cost': {'base': 5, 'per_level_above_first': 8}, 'max_cost': {'base': 25, 'per_level_above_first': 8},
+              'anvil_cost': 2, 'slots': ['mainhand']},
+    'cauterio': {'supported_items': '#minecraft:enchantable/fire_aspect', 'weight': 2, 'max_level': 2,
+                 'min_cost': {'base': 10, 'per_level_above_first': 20}, 'max_cost': {'base': 60, 'per_level_above_first': 20},
+                 'anvil_cost': 4, 'slots': ['mainhand']},
+    'asepsia': {'supported_items': '#minecraft:enchantable/armor', 'weight': 5, 'max_level': 4,
+                'min_cost': {'base': 3, 'per_level_above_first': 7}, 'max_cost': {'base': 23, 'per_level_above_first': 7},
+                'anvil_cost': 2, 'slots': ['armor']},
+}
+for name, e in ENCH.items():
+    w(f'{D}/enchantment/{name}.json', {'description': {'translate': f'enchantment.{M}.{name}'}, **e})
+TAGS = 'src/main/resources/data/minecraft/tags'
+for tag in ('in_enchanting_table', 'non_treasure', 'tradeable'):
+    w(f'{TAGS}/enchantment/{tag}.json', {'replace': False, 'values': [f'{M}:{n}' for n in ENCH]})
+w(f'{TAGS}/enchantment/exclusive_set/damage.json', {'replace': False, 'values': [f'{M}:purga']})
+# El equipo de quitina entra en las etiquetas vanilla para poder encantarse en la mesa y el yunque
+for tag, items in {'swords': ['espada_quitina'], 'axes': ['hacha_quitina'], 'head_armor': ['casco_quitina', 'visor_colmena'],
+                   'chest_armor': ['peto_quitina'], 'leg_armor': ['grebas_quitina'], 'foot_armor': ['botas_quitina']}.items():
+    w(f'{TAGS}/item/{tag}.json', {'replace': False, 'values': [f'{M}:{i}' for i in items]})
+L90 = {
+    'es': {'parasitafilia.hydra.name': 'Hydra de la Colmena del End',
+           'parasitafilia.hydra.cocoon': 'El dragón se envuelve en carne... algo está creciendo dentro.',
+           'parasitafilia.hydra.born': 'Tres cabezas. Seis alas. Una sola colmena.',
+           'parasitafilia.hydra.dead': 'La Hydra cae. Sus tres cabezas siguen chillando un buen rato.',
+           'item.parasitafilia.esfera_infeccion': 'Esfera de infección', 'entity.parasitafilia.esfera_infeccion': 'Esfera de infección',
+           'enchantment.parasitafilia.purga': 'Purga', 'enchantment.parasitafilia.cauterio': 'Cauterio', 'enchantment.parasitafilia.asepsia': 'Asepsia'},
+    'en': {'parasitafilia.hydra.name': 'Hive Hydra of the End',
+           'parasitafilia.hydra.cocoon': 'The dragon wraps itself in flesh... something is growing inside.',
+           'parasitafilia.hydra.born': 'Three heads. Six wings. One hive.',
+           'parasitafilia.hydra.dead': 'The Hydra falls. Its three heads keep shrieking for a while.',
+           'item.parasitafilia.esfera_infeccion': 'Infection Orb', 'entity.parasitafilia.esfera_infeccion': 'Infection Orb',
+           'enchantment.parasitafilia.purga': 'Purge', 'enchantment.parasitafilia.cauterio': 'Cauterize', 'enchantment.parasitafilia.asepsia': 'Asepsis'},
+}
+for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data.update(L90['en' if f == 'en_us' else 'es']); w(path, data)
+print('0.9.0 datos ok')

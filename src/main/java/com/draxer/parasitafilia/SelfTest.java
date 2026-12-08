@@ -286,7 +286,40 @@ public final class SelfTest {
                         before, EndInfeccion.infected(srv), EndInfeccion.get(srv).arrived(), conv, hp0,
                         dragon == null ? -1 : dragon.getMaxHealth(), dragon != null && EndInfeccion.isInfectedDragon(dragon),
                         dragon == null ? "" : dragon.getName().getString());
+                    if (dragon != null) {
+                        Hydra.mutate(end, dragon);
+                        var m = Hydra.mouths(dragon);
+                        LOG.info("[Parasitafilia selftest] hydra: {} vida {} nombre '{}' bocas {} / {} / {}", Hydra.isHydra(dragon), dragon.getMaxHealth(),
+                            dragon.getName().getString(), m[0], m[1], m[2]);
+                        var orb = new EsferaInfeccion(dragon, end, dragon);
+                        orb.setPos(m[2].x, m[2].y, m[2].z);
+                        var ball = new net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball(end, dragon, new net.minecraft.world.phys.Vec3(0, -1, 0), 2);
+                        LOG.info("[Parasitafilia selftest] hydra proyectiles: esfera {} bola {}", end.addFreshEntity(orb), ball != null);
+                        orb.discard();
+                    }
                 } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en el End", t); }
+                // Encantamientos: un zombi con espada de diamante golpea a un Bruto, con y sin Purga V
+                try {
+                    var reg = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+                    var purga = reg.get(Encantos.PURGA);
+                    LOG.info("[Parasitafilia selftest] encantos registrados: purga {} cauterio {} asepsia {}", purga.isPresent(),
+                        reg.get(Encantos.CAUTERIO).isPresent(), reg.get(Encantos.ASEPSIA).isPresent());
+                    BlockPos ep = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fspot.offset(-40, 0, 20));
+                    float[] dealt = new float[2];
+                    for (int k = 0; k < 2; k++) {
+                        var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.spawn(level, ep.offset(k * 6, 0, 0), EntitySpawnReason.COMMAND);
+                        var victim = ParasiteEntities.BRUTO.get().spawn(level, ep.offset(k * 6, 0, 3), EntitySpawnReason.COMMAND);
+                        if (z == null || victim == null) continue;
+                        var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+                        if (k == 1 && purga.isPresent()) sword.enchant(purga.get(), 5);
+                        z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, sword);
+                        float before = victim.getHealth();
+                        victim.hurtServer(level, level.damageSources().mobAttack(z), 7);
+                        dealt[k] = before - victim.getHealth();
+                        z.discard(); victim.discard();
+                    }
+                    LOG.info("[Parasitafilia selftest] purga: sin encantar {} de daño, con Purga V {} de daño", dealt[0], dealt[1]);
+                } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en encantos", t); }
                 var marea = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(Focos.waterTier(4));
                 LOG.info("[Parasitafilia selftest] biomas de marea cargados: {}; tono a 0/60/150 bloques al día 8: {}/{}/{}", marea.isPresent(),
                     Focos.tierAt(0, 8 * 24000), Focos.tierAt(60, 8 * 24000), Focos.tierAt(150, 8 * 24000));

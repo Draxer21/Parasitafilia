@@ -77,6 +77,7 @@ public final class Mundo {
     @SubscribeEvent
     public static void dragonHit(LivingIncomingDamageEvent event) {
         EndInfeccion.onDragonHit(event.getEntity(), event.getSource());
+        Encantos.onHurt(event);
     }
 
     @SubscribeEvent

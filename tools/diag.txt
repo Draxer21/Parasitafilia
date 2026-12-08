@@ -7,3 +7,7 @@ EnderDragonRenderer|public|submit
 EndDragonFight|Boss|Dragon
 EnderDragonRenderState|public
 ServerLevel|Dragon|Fight
+LargeFireball|public
+DynamicTexture|public
+NativeImage|getPixel|setPixel|read
+TextureManager|register

@@ -25,4 +25,4 @@ while IFS='|' read -r cls filter; do
   done
 done < tools/diag.txt
 echo "=== JSON vanilla"
-for f in data/minecraft/dimension_type/overworld.json data/minecraft/worldgen/biome/crimson_forest.json data/minecraft/dimension_type/the_nether.json; do echo "## $f"; unzip -p "$JAR" "$f" | head -c 2500; echo; done
+for f in data/minecraft/enchantment/smite.json data/minecraft/enchantment/fire_aspect.json data/minecraft/tags/item/enchantable/sharp_weapon.json data/minecraft/tags/item/enchantable/fire_aspect.json data/minecraft/tags/item/enchantable/armor.json; do echo "## $f"; unzip -p "$JAR" "$f" | head -c 2500; echo; done

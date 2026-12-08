@@ -483,7 +483,7 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
     private void burst(ServerLevel level) {
         level.explode(this, getX(), getY(), getZ(), 2.5f + Math.min(5, creeperTier()) * 1.5f, Level.ExplosionInteraction.MOB);
         // Dentro de la infección, el creeper estalla en carne que se reforma en algo peor
-        if (sourceId().equals("creeper") && Focos.infectedHere(level, blockPosition())) {
+        if (sourceId().equals("creeper") && !isOnFire() && Focos.infectedHere(level, blockPosition())) {
             level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Parasitafilia.BIOMASA.get().defaultBlockState()),
                 getX(), getY(0.5), getZ(), 200, 2, 2, 2, 0.4);
             Reforma.from(level, this);

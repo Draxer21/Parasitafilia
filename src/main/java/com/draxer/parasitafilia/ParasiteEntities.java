@@ -68,6 +68,9 @@ public final class ParasiteEntities {
         EntityType.Builder.<BombaProyectil>of(BombaProyectil::new, MobCategory.MISC).sized(0.3f, 0.3f)
             .clientTrackingRange(6).updateInterval(10).build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<EsferaInfeccion>> ESFERA = TYPES.register("esfera_infeccion", key ->
+        EntityType.Builder.<EsferaInfeccion>of(EsferaInfeccion::new, MobCategory.MISC).sized(1.0f, 1.0f)
+            .clientTrackingRange(10).updateInterval(2).build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
     public static final DeferredHolder<EntityType<?>, EntityType<AcidoProyectil>> ACIDO = TYPES.register("acido", key ->
         EntityType.Builder.<AcidoProyectil>of(AcidoProyectil::new, MobCategory.MISC).sized(0.3f, 0.3f)
             .clientTrackingRange(6).updateInterval(10).build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
