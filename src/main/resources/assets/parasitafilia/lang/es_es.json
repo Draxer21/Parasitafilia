@@ -572,5 +572,10 @@
   "parasitafilia.regulador.desc.aldeas": "No nacen focos ni aparecen parásitos dentro de las aldeas.",
   "parasitafilia.regulador.preset.tranquila": "Tranquila",
   "parasitafilia.regulador.preset.normal": "Normal",
-  "parasitafilia.regulador.preset.apocalipsis": "Apocalipsis"
+  "parasitafilia.regulador.preset.apocalipsis": "Apocalipsis",
+  "parasitafilia.perf.title": "Costo de Parasitafilia (promedio de 5 s; un tick tiene 50 ms)",
+  "parasitafilia.perf.parasites": "Parásitos: %s ms (%s cargados, %s en reposo)",
+  "parasitafilia.perf.blocks": "Biomasa: %s ms",
+  "parasitafilia.perf.systems": "Zonas, focos y eventos: %s ms",
+  "parasitafilia.perf.total": "Total del mod: %s ms de los %s ms del tick (%s %%)"
 }

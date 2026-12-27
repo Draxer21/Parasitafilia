@@ -38,6 +38,16 @@ jobs:
           grep -E "selftest" servidor.log || true
           grep -E "Done \(" servidor.log && echo "SERVIDOR_OK" || (tail -40 servidor.log; exit 1)
           grep -q "selftest\] FIN" servidor.log || (echo "La prueba no termino"; tail -60 servidor.log; exit 1)
+      - name: Banco de rendimiento
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          mv run/world /tmp/mundo_prueba
+          ./gradlew runServer -PpfBench > banco.log 2>&1 &
+          for i in $(seq 1 160); do grep -q "banco\] FIN" banco.log && break; sleep 5; done
+          pkill -f devlaunch || true; pkill -f runServer || true; sleep 3
+          grep -E "banco\]" banco.log || tail -60 banco.log
+          rm -rf run/world; mv /tmp/mundo_prueba run/world
       - name: Prueba visual del cliente
         if: success()
         continue-on-error: true

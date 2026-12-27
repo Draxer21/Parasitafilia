@@ -43,12 +43,38 @@ public abstract class Parasite extends Monster {
     public static final int[] EVO_XP = {0, 8, 20};
     private int evoXp, abilityCooldown = 100;
     private boolean nearPlayer = true;
+    /** En reposo: sin jugadores a 64 bloques ni nada que hacer, no piensa ni se mueve hasta que algo lo despierte. */
+    private boolean resting;
+    private int awakeUntil;
+    static boolean benchNear, restEnabled = true;   // solo los cambia el banco de rendimiento
     private java.util.@org.jspecify.annotations.Nullable UUID cocoon;
     private boolean aiLocked;
 
     protected Parasite(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         xpReward = 8;
+    }
+
+    public boolean isResting() { return resting && getNavigation().isDone(); }
+    /** Los jefes y los que trabajan solos (Recolector) nunca reposan. */
+    protected boolean canRest() { return !hasIntro(); }
+
+    @Override public void tick() {
+        if (!(level() instanceof ServerLevel)) { super.tick(); return; }
+        long start = System.nanoTime();
+        super.tick();
+        Rendimiento.add(Rendimiento.PARASITOS, start);
+    }
+
+    /** En reposo se salta la IA y el movimiento vanilla (objetivos, caminos y física de andar), que es casi todo su costo. */
+    @Override public boolean isEffectiveAi() { return super.isEffectiveAi() && !(resting && getNavigation().isDone()); }
+
+    private void updateRest(ServerLevel level) {
+        nearPlayer = benchNear || level.getNearestPlayer(this, 64) != null;
+        boolean rest = restEnabled && !nearPlayer && canRest() && getTarget() == null && tickCount > awakeUntil && getNavigation().isDone()
+            && onGround() && !isInWater() && !isOnFire() && !isPassenger() && !isVehicle();
+        if (rest && !resting) setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        resting = rest;
     }
 
     @Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
@@ -391,6 +417,7 @@ public abstract class Parasite extends Monster {
     @Override public void setTarget(@org.jspecify.annotations.Nullable LivingEntity target) {
         if (target != null && (isFusing() || birthTicks() > 0 || riseTicks() > 0)) return;
         LivingEntity previous = getTarget();
+        if (target != null) resting = false;
         super.setTarget(target);
         if (target instanceof Player player && previous != target && level() instanceof ServerLevel level
             && tickCount - lastAlert > 100 && (Evolution.phaseAt(level, blockPosition()) >= 4 || Clima.bloodMoon(level))) {
@@ -403,7 +430,7 @@ public abstract class Parasite extends Monster {
         }
     }
 
-    void setTargetQuietly(@org.jspecify.annotations.Nullable LivingEntity target) { super.setTarget(target); }
+    void setTargetQuietly(@org.jspecify.annotations.Nullable LivingEntity target) { if (target != null) resting = false; super.setTarget(target); }
 
     // ---- Adaptación y bonificaciones de daño ----
     @Override public boolean hurtServer(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
@@ -414,6 +441,8 @@ public abstract class Parasite extends Monster {
             amount *= 1 - 0.2f * adapt;
         }
         if (source.getEntity() instanceof Player player) amount *= Research.damageMultiplier(player);
+        resting = false;                 // un golpe, aunque venga de lejos, lo despierta 10 s
+        awakeUntil = tickCount + 200;
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && type != null && source.getEntity() instanceof Player) Evolution.get(level).recordDamage(level.getServer(), type, amount);
         return hurt;
@@ -435,7 +464,7 @@ public abstract class Parasite extends Monster {
         if (tickFusion(level)) return;
         // Comer biomasa va antes del reposo: un herido se cura aunque no haya nadie cerca
         if (tickFeeding(level, wantsToFeed(level))) return;
-        if (tickCount % 40 == 0) nearPlayer = level.getNearestPlayer(this, 64) != null;
+        if ((tickCount + getId()) % 40 == 0) updateRest(level);
         if (hasIntro() && tickCount % 20 == 0)
             for (var pl : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, getBoundingBox().inflate(40), pl -> !pl.isSpectator()))
                 Avisos.bossIntro(pl, this);

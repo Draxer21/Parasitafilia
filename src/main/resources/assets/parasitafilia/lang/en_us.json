@@ -572,5 +572,10 @@
   "parasitafilia.regulador.desc.aldeas": "No foci are born and no parasites spawn inside villages.",
   "parasitafilia.regulador.preset.tranquila": "Calm",
   "parasitafilia.regulador.preset.normal": "Normal",
-  "parasitafilia.regulador.preset.apocalipsis": "Apocalypse"
+  "parasitafilia.regulador.preset.apocalipsis": "Apocalypse",
+  "parasitafilia.perf.title": "Parasitafilia cost (5 s average; a tick has 50 ms)",
+  "parasitafilia.perf.parasites": "Parasites: %s ms (%s loaded, %s resting)",
+  "parasitafilia.perf.blocks": "Biomass: %s ms",
+  "parasitafilia.perf.systems": "Zones, foci and events: %s ms",
+  "parasitafilia.perf.total": "Mod total: %s ms of the %s ms tick (%s %%)"
 }

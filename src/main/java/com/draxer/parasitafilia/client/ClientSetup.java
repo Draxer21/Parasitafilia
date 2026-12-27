@@ -65,6 +65,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ParasiteEntities.ACIDO.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ParasiteEntities.ESFERA.get(), ctx -> new ThrownItemRenderer<>(ctx, 3.5f, true));
         DragonInfectadoRenderer.register(event);
+        com.draxer.parasitafilia.ClientBridge.chunks = Trozos::burst;
         com.draxer.parasitafilia.ClientBridge.openPanel = SimbionteScreen::open;
         com.draxer.parasitafilia.ClientBridge.refreshPanel = SimbionteScreen::refresh;
         com.draxer.parasitafilia.ClientBridge.openRegulador = ReguladorScreen::open;

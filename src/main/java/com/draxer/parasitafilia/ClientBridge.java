@@ -7,6 +7,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ClientBridge {
     public static volatile int phase, trend, size;
     public static volatile boolean bloodMoon, acidRain;
+    /** Lo pone el lado cliente: hace saltar trozos de carne. */
+    public interface Chunks { void burst(double x, double y, double z, int count); }
+    public static Chunks chunks = (x, y, z, n) -> {};
     /** La colmena llegó al End: el dragón se dibuja infectado. */
     public static volatile boolean dragonInfected;
     /** El dragón mutó en la Hydra de la Colmena del End. */

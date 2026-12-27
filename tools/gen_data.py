@@ -1123,3 +1123,17 @@ for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
     path = f'{A}/lang/{f}.json'
     data = json.load(open(path, encoding='utf-8')); data.update(R94['en' if f == 'en_us' else 'es']); w(path, data)
 print('0.9.4 datos ok')
+
+# ===================== 0.9.6 =====================
+P96 = {
+    'es': {'parasitafilia.perf.title': 'Costo de Parasitafilia (promedio de 5 s; un tick tiene 50 ms)',
+           'parasitafilia.perf.parasites': 'Parásitos: %s ms (%s cargados, %s en reposo)', 'parasitafilia.perf.blocks': 'Biomasa: %s ms',
+           'parasitafilia.perf.systems': 'Zonas, focos y eventos: %s ms', 'parasitafilia.perf.total': 'Total del mod: %s ms de los %s ms del tick (%s %%)'},
+    'en': {'parasitafilia.perf.title': 'Parasitafilia cost (5 s average; a tick has 50 ms)',
+           'parasitafilia.perf.parasites': 'Parasites: %s ms (%s loaded, %s resting)', 'parasitafilia.perf.blocks': 'Biomass: %s ms',
+           'parasitafilia.perf.systems': 'Zones, foci and events: %s ms', 'parasitafilia.perf.total': 'Mod total: %s ms of the %s ms tick (%s %%)'},
+}
+for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
+    path = f'{A}/lang/{f}.json'
+    data = json.load(open(path, encoding='utf-8')); data.update(P96['en' if f == 'en_us' else 'es']); w(path, data)
+print('0.9.6 datos ok')

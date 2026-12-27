@@ -97,6 +97,12 @@ public final class Comandos {
                 src.sendSuccess(() -> map(src.getLevel(), here(src)), false);
                 return 1;
             }))
+            .then(Commands.literal("rendimiento").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(ctx -> {
+                    var src = ctx.getSource();
+                    src.sendSuccess(() -> Rendimiento.report(src.getServer()), false);
+                    return 1;
+                }))
             .then(Commands.literal("focos").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(ctx -> {
                     var src = ctx.getSource();

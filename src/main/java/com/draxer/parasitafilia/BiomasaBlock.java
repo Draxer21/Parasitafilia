@@ -34,6 +34,12 @@ public final class BiomasaBlock extends Block {
     }
 
     @Override protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        long start = System.nanoTime();
+        spread(level, pos, random);
+        Rendimiento.add(Rendimiento.BLOQUES, start);
+    }
+
+    private static void spread(ServerLevel level, BlockPos pos, RandomSource random) {
         int phase = Evolution.phaseAt(level, pos);
         if (phase < 2 || !Config.get(Config.BIOMASS, true) || Config.dimensionBlocked(level)) return;
         if (Regulador.dormant(level) || random.nextDouble() > Config.get(Config.BIOMASS_SPEED, 1.0) * Regulador.expansion(level)) return;

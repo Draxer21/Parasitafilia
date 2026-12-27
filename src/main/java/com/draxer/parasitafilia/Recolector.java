@@ -29,6 +29,7 @@ public class Recolector extends Parasite {
     private BlockPos chest;
     private int searchCooldown;
 
+    @Override protected boolean canRest() { return false; }
     public Recolector(EntityType<? extends Monster> type, Level level) { super(type, level); xpReward = 8; }
 
     @Override public int requiredPhase() { return 2; }

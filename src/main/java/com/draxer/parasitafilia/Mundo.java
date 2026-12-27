@@ -29,7 +29,12 @@ public final class Mundo {
 
     @SubscribeEvent
     public static void serverTick(ServerTickEvent.Post event) {
-        MinecraftServer server = event.getServer();
+        long start = System.nanoTime();
+        systems(event.getServer());
+        Rendimiento.add(Rendimiento.SISTEMAS, start);
+    }
+
+    private static void systems(MinecraftServer server) {
         ticks++;
         if (ticks % 600 == 0 && Evolution.zonesEnabled())
             for (ServerLevel level : server.getAllLevels()) if (!Config.dimensionBlocked(level)) Zones.get(level).spread(level);

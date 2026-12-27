@@ -146,6 +146,8 @@ public final class Parasitafilia {
         NeoForge.EVENT_BUS.register(Logros.class);
         NeoForge.EVENT_BUS.register(Comandos.class);
         NeoForge.EVENT_BUS.register(Mundo.class);
+        NeoForge.EVENT_BUS.register(Rendimiento.class);
+        NeoForge.EVENT_BUS.register(Banco.class);
         NeoForge.EVENT_BUS.register(Asedios.class);
         NeoForge.EVENT_BUS.register(SimbionteHabilidades.class);
         NeoForge.EVENT_BUS.register(Regulador.class);

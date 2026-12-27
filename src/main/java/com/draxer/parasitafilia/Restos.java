@@ -8,8 +8,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -45,13 +43,8 @@ public final class Restos {
         if (!(event.getEntity() instanceof Parasite p) || p instanceof CapulloFusion || !(p.level() instanceof ServerLevel level)) return;
         var r = level.getRandom();
         int chunks = Math.max(3, Math.min(12, (int) (p.getBbWidth() * p.getBbHeight() * 3)));
-        for (int i = 0; i < chunks; i++) {
-            var it = new ItemEntity(level, p.getX(), p.getY(0.6), p.getZ(), new ItemStack(Parasitafilia.CARNE_PARASITARIA.get()));
-            it.setDeltaMovement((r.nextDouble() - 0.5) * 0.5, 0.25 + r.nextDouble() * 0.35, (r.nextDouble() - 0.5) * 0.5);
-            it.setNeverPickUp();
-            it.lifespan = 100 + r.nextInt(80);
-            level.addFreshEntity(it);
-        }
+        // Los trozos son solo visuales: los crea cada cliente que ve la muerte, el servidor no simula nada
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(p, new Red.Trozos(p.getX(), p.getY(0.6), p.getZ(), chunks));
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Parasitafilia.BIOMASA.get().defaultBlockState()),
             p.getX(), p.getY(0.5), p.getZ(), 30 + chunks * 4, p.getBbWidth() / 2, p.getBbHeight() / 3, p.getBbWidth() / 2, 0.2);
         level.playSound(null, p.blockPosition(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 1.2f, 0.6f);

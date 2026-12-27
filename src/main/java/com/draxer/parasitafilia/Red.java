@@ -74,11 +74,20 @@ public final class Red {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Muerte de un parásito: el cliente hace saltar los trozos de carne. */
+    public record Trozos(double x, double y, double z, int count) implements CustomPacketPayload {
+        public static final Type<Trozos> TYPE = new Type<>(Parasitafilia.id("trozos"));
+        public static final StreamCodec<ByteBuf, Trozos> CODEC = StreamCodec.composite(ByteBufCodecs.DOUBLE, Trozos::x, ByteBufCodecs.DOUBLE, Trozos::y,
+            ByteBufCodecs.DOUBLE, Trozos::z, ByteBufCodecs.VAR_INT, Trozos::count, Trozos::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     static void register(IEventBus bus) { bus.addListener(Red::payloads); }
 
     private static void payloads(RegisterPayloadHandlersEvent event) {
         var reg = event.registrar("1").optional();
         reg.playToClient(Estado.TYPE, Estado.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.apply(p)));
+        reg.playToClient(Trozos.TYPE, Trozos.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.chunks.burst(p.x(), p.y(), p.z(), Math.min(12, p.count()))));
         reg.playToClient(Contagio.TYPE, Contagio.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.STAGES.put(p.entityId(), p.stage())));
         reg.playToClient(Regulador.TYPE, Regulador.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientBridge.regulador(p)));
         reg.playToServer(ReguladorCambio.TYPE, ReguladorCambio.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
