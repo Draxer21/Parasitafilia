@@ -129,6 +129,11 @@ public final class Banco {
         for (var e : TICK.entrySet())
             LOG.info("[Parasitafilia banco] RESULTADO | {} | tick mediana {} ms | p95 {} ms | medido del mod {} ms", e.getKey(),
                 pct(e.getValue(), 0.5), pct(e.getValue(), 0.95), pct(OWN.get(e.getKey()), 0.5));
+        var kinds = new java.util.TreeMap<String, Integer>();
+        for (ServerLevel l : event.getServer().getAllLevels())
+            for (Entity e : l.getAllEntities()) if (e instanceof Parasite p)
+                kinds.merge(l.dimension().identifier().getPath() + ":" + e.getType().toShortString() + " y" + (e.blockPosition().getY() / 40 * 40) + (e.distanceToSqr(center.getCenter()) < 110 * 110 ? " cerca" : " lejos"), 1, Integer::sum);
+        LOG.info("[Parasitafilia banco] parasitos sobrantes: {}", kinds);
         LOG.info("[Parasitafilia banco] comando: {}", Rendimiento.report(event.getServer()).getString().replace("\n", " / "));
         LOG.info("[Parasitafilia banco] FIN");
     }

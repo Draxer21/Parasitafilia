@@ -25,6 +25,8 @@ public final class Trozos {
     public static void burst(double x, double y, double z, int count) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
+        if (Boolean.getBoolean("parasitafilia.clienttest"))
+            com.mojang.logging.LogUtils.getLogger().info("[Parasitafilia clienttest] trozos visuales: {} en {} {} {}", count, (int) x, (int) y, (int) z);
         var r = level.getRandom();
         for (int i = 0; i < count; i++) {
             if (ALIVE.size() >= MAX) ALIVE.poll().entity.discard();

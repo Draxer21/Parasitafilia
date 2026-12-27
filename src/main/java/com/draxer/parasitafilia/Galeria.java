@@ -166,10 +166,9 @@ public final class Galeria {
         // La galería se queda quieta aunque los infectados evolucionen (evolucionar libera su IA)
         if (ticks % 10 == 0 && viewer.level() instanceof ServerLevel sl)
             for (var e : sl.getEntitiesOfClass(Mob.class, viewer.getBoundingBox().inflate(120), m -> m.isInvulnerable())) e.setNoAi(true);
-        if (ticks >= 100 && (ticks - 100) % 80 == 0 && ticks > 0 && station < STATIONS.size()) {
-            double[] s = STATIONS.get(station++);
-            if (s[5] == 2) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Parasitafilia.ESPADA_QUITINA.get()));
-            if (s[5] == 3) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Parasitafilia.HACHA_QUITINA.get()));
+        // La estación de muerte: mueren con la cámara ya delante, 15 ticks antes de la captura
+        if (station > 0 && (ticks - 100) % 80 == 45) {
+            double[] s = STATIONS.get(station - 1);
             if (s[5] == 4) {
                 var victims = viewer.level().getEntitiesOfClass(Parasite.class, new net.minecraft.world.phys.AABB(s[0] - 6, Y - 1, s[2] + 5, s[0] + 6, Y + 5, s[2] + 12));
                 for (int k = 0; k < Math.min(3, victims.size()); k++) {
@@ -178,6 +177,11 @@ public final class Galeria {
                     v.hurtServer((ServerLevel) v.level(), v.damageSources().genericKill(), Float.MAX_VALUE);
                 }
             }
+        }
+        if (ticks >= 100 && (ticks - 100) % 80 == 0 && ticks > 0 && station < STATIONS.size()) {
+            double[] s = STATIONS.get(station++);
+            if (s[5] == 2) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Parasitafilia.ESPADA_QUITINA.get()));
+            if (s[5] == 3) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Parasitafilia.HACHA_QUITINA.get()));
             if (s[5] == 1) viewer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(Parasitafilia.VISOR.get()));
             viewer.getAbilities().flying = true;
             viewer.onUpdateAbilities();
