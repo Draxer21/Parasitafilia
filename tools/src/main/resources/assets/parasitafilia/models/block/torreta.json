@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_column",
-  "textures": {
-    "end": "parasitafilia:block/torreta_top",
-    "side": "parasitafilia:block/torreta_side"
-  }
-}

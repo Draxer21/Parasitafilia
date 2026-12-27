@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "parasitafilia:item/huevo_infectado_base",
-    "layer1": "parasitafilia:item/infeccion_huevo"
-  }
-}
