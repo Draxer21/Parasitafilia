@@ -134,6 +134,13 @@ public final class Banco {
             for (Entity e : l.getAllEntities()) if (e instanceof Parasite p)
                 kinds.merge(l.dimension().identifier().getPath() + ":" + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath() + " y" + (e.blockPosition().getY() / 40 * 40) + (e.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(center)) < 110 * 110 ? " cerca" : " lejos"), 1, Integer::sum);
         LOG.info("[Parasitafilia banco] parasitos sobrantes: {}", kinds);
+        for (Entity e : level.getAllEntities()) if (e instanceof Nodo n) {
+            int born = 0;
+            for (int i = 0; i < 40; i++) if (n.breed(level, 3, 1)) born++;
+            LOG.info("[Parasitafilia banco] nodo en y={}: de 40 intentos nacen {} (tope 7), alturas {}", n.getBlockY(), born,
+                level.getEntitiesOfClass(Parasite.class, n.getBoundingBox().inflate(32), p -> p != n).stream().map(p -> p.getBlockY()).toList());
+            break;
+        }
         LOG.info("[Parasitafilia banco] comando: {}", Rendimiento.report(event.getServer()).getString().replace("\n", " / "));
         LOG.info("[Parasitafilia banco] FIN");
     }

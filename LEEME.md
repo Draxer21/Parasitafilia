@@ -57,6 +57,13 @@ con criaturas, nombres, modelos, texturas y sonidos propios.
   salto (5), escupir ácido con el **Órgano simbionte** (15), camuflaje (35), llamada de aliados (70). Se cura con la Vacuna III.
 - **Libro guía** al entrar y **14 logros**.
 
+## Novedades 0.9.6: rendimiento
+- **`/parasitafilia rendimiento`** (op): muestra cuántos ms por tick cuesta el mod (parásitos, biomasa, sistemas) y qué parte del tick es suya. Sirve para saber si la lentitud viene de aquí o de otro mod.
+- **Reposo real:** los parásitos sin jugadores a 64 bloques, sin objetivo y quietos dejan de pensar y de moverse. Despiertan al acercarse alguien, al recibir daño o al tener un objetivo. Los jefes y el Recolector no reposan.
+- **Trozos de carne solo visuales:** los crea cada cliente (máximo 150 a la vez); el servidor ya no simula objetos por cada muerte.
+- **Arreglo importante: nodos enterrados.** Los nodos de las colmenas generadas ponían crías en la superficie sin límite, sin jugadores cerca y también en pausa o en días de gracia. Ahora nacen junto al nodo, con tope, solo con un jugador a 96 bloques y con la infección activa.
+- Banco de pruebas en CI (`./gradlew runServer -PpfBench`): compara 100 parásitos con 100 zombis vanilla, entre otros.
+
 ## Novedades 0.9.5: la infección solo existe donde debe
 - La infección (parásitos, contagio, biomasa, evolución, hordas) solo existe en:
   - el mundo normal;

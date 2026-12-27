@@ -69,6 +69,7 @@ public class Nodo extends Parasite {
             if (random.nextInt(4) == 0) level().addParticle(ParticleTypes.SPORE_BLOSSOM_AIR, getRandomX(1), getRandomY(), getRandomZ(1), 0, 0.05, 0);
             return;
         }
+        if (Regulador.dormant(level)) return;   // en pausa o en días de gracia el nodo duerme
         age++;
         int lvl = nodeLevel();
         int phase = Evolution.phaseAt(level, blockPosition());
@@ -105,13 +106,33 @@ public class Nodo extends Parasite {
         level.playSound(null, blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, getSoundSource(), 3, 0.4f);
     }
 
+    /** Pare una cría junto a él (en su propia cueva, no en la superficie), solo con un jugador cerca y la infección activa. */
     private void spawnMinion(ServerLevel level, int phase, int lvl) {
-        if (level.getEntitiesOfClass(Parasite.class, getBoundingBox().inflate(16), p -> !(p instanceof Nodo)).size() >= 5 + lvl * 2) return;
-        double a = random.nextDouble() * Math.PI * 2;
-        BlockPos column = blockPosition().offset((int) (Math.cos(a) * 4), 0, (int) (Math.sin(a) * 4));
-        BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-        var mob = HiveEvents.waveType(level, Math.min(phase, 2 + lvl)).spawn(level, pos, EntitySpawnReason.MOB_SUMMONED);
+        if (level.getNearestPlayer(this, 96) == null) return;
+        breed(level, phase, lvl);
+    }
+
+    boolean breed(ServerLevel level, int phase, int lvl) {
+        if (level.getEntitiesOfClass(Parasite.class, getBoundingBox().inflate(32), p -> !(p instanceof Nodo)).size() >= 5 + lvl * 2) return false;
+        var type = HiveEvents.waveType(level, Math.min(phase, 2 + lvl));
+        BlockPos pos = birthSpot(level, type);
+        if (pos == null) return false;
+        var mob = type.spawn(level, pos, EntitySpawnReason.MOB_SUMMONED);
         if (mob != null && getTarget() != null) mob.setTarget(getTarget());
+        return mob != null;
+    }
+
+    /** Un hueco con suelo firme a pocos bloques del nodo donde quepa la cría, o null. */
+    private BlockPos birthSpot(ServerLevel level, net.minecraft.world.entity.EntityType<?> type) {
+        for (int i = 0; i < 16; i++) {
+            BlockPos p = blockPosition().offset(random.nextInt(11) - 5, 0, random.nextInt(11) - 5);
+            for (int dy = 3; dy >= -4; dy--) {
+                BlockPos q = p.above(dy);
+                if (level.getBlockState(q.below()).isFaceSturdy(level, q.below(), net.minecraft.core.Direction.UP)
+                    && level.noCollision(type.getSpawnAABB(q.getX() + 0.5, q.getY(), q.getZ() + 0.5))) return q;
+            }
+        }
+        return null;
     }
 
     @Override public net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
