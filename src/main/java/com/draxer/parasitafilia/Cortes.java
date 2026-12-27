@@ -82,7 +82,7 @@ public final class Cortes {
     @SubscribeEvent
     public static void hurt(LivingDamageEvent.Post event) {
         var victim = event.getEntity();
-        if (!(victim.level() instanceof ServerLevel level) || event.getNewDamage() <= 0) return;
+        if (!(victim.level() instanceof ServerLevel level) || event.getHealthDamage() <= 0) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker) || event.getSource().getDirectEntity() != attacker) return;
         if (!Config.get(Config.DISMEMBER, true) || !canCut(victim)) return;
         boolean infected = victim instanceof Parasite;
@@ -90,7 +90,7 @@ public final class Cortes {
         int sharp = sharpness(attacker, attacker.getMainHandItem());
         if (sharp == 0) return;
         boolean dead = victim.getHealth() <= 0;
-        double share = event.getNewDamage() / Math.max(1, victim.getMaxHealth());
+        double share = event.getHealthDamage() / Math.max(1, victim.getMaxHealth());
         double chance;
         if (dead) chance = sharp == 2 ? 0.85 : 0.55;
         else {
