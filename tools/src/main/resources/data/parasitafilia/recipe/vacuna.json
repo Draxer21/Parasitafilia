@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "NBN",
+    " I "
+  ],
+  "key": {
+    "G": "parasitafilia:glandula_acida",
+    "N": "minecraft:nether_wart",
+    "B": "minecraft:glass_bottle",
+    "I": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "parasitafilia:vacuna",
+    "count": 2
+  }
+}

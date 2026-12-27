@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "GNG",
+    "IBI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "N": "parasitafilia:nucleo_evolutivo",
+    "B": "minecraft:beacon"
+  },
+  "result": {
+    "id": "parasitafilia:purificador",
+    "count": 1
+  }
+}

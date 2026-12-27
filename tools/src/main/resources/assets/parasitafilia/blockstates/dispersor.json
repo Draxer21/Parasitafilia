@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "activo=true,carga=0": {
+      "model": "parasitafilia:block/dispersor_on"
+    },
+    "activo=true,carga=1": {
+      "model": "parasitafilia:block/dispersor_on"
+    },
+    "activo=true,carga=2": {
+      "model": "parasitafilia:block/dispersor_on"
+    },
+    "activo=true,carga=3": {
+      "model": "parasitafilia:block/dispersor_on"
+    },
+    "activo=true,carga=4": {
+      "model": "parasitafilia:block/dispersor_on"
+    },
+    "activo=true,carga=5": {
+      "model": "parasitafilia:block/dispersor_on"
+    },
+    "activo=true,carga=6": {
+      "model": "parasitafilia:block/dispersor_on"
+    },
+    "activo=true,carga=7": {
+      "model": "parasitafilia:block/dispersor_on"
+    },
+    "activo=true,carga=8": {
+      "model": "parasitafilia:block/dispersor_on"
+    },
+    "activo=false,carga=0": {
+      "model": "parasitafilia:block/dispersor"
+    },
+    "activo=false,carga=1": {
+      "model": "parasitafilia:block/dispersor"
+    },
+    "activo=false,carga=2": {
+      "model": "parasitafilia:block/dispersor"
+    },
+    "activo=false,carga=3": {
+      "model": "parasitafilia:block/dispersor"
+    },
+    "activo=false,carga=4": {
+      "model": "parasitafilia:block/dispersor"
+    },
+    "activo=false,carga=5": {
+      "model": "parasitafilia:block/dispersor"
+    },
+    "activo=false,carga=6": {
+      "model": "parasitafilia:block/dispersor"
+    },
+    "activo=false,carga=7": {
+      "model": "parasitafilia:block/dispersor"
+    },
+    "activo=false,carga=8": {
+      "model": "parasitafilia:block/dispersor"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "GQG",
+    " G "
+  ],
+  "key": {
+    "W": "#minecraft:planks",
+    "G": "minecraft:glass",
+    "Q": "parasitafilia:quitina"
+  },
+  "result": {
+    "id": "parasitafilia:frasco_captura",
+    "count": 2
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BGB",
+    "PPP",
+    "P P"
+  ],
+  "key": {
+    "B": "minecraft:glass_bottle",
+    "G": "minecraft:brewing_stand",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "parasitafilia:laboratorio",
+    "count": 1
+  }
+}

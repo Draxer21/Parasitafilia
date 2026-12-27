@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "parasitafilia:carne_parasitaria"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.raiz.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.raiz.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "minecraft:block/black_concrete"
+  },
+  "criteria": {
+    "k": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "parasitafilia:carne_parasitaria"
+          }
+        ]
+      }
+    }
+  }
+}

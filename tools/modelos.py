@@ -382,7 +382,7 @@ PIECES = {
     'fill': C(-3, -4, -1.5, 6, 7, 3, 'flesh', 'veins'),
     'belly': C(-3, -1, -0.5, 6, 2, 1, 'cavity', 'teeth'),
     'cavity': C(-2, -2, -0.2, 4, 4, 0.4, 'cavity', 'veins'),
-    'munon': C(-2, -0.6, -2, 4, 2.2, 4, 'cavity', 'veins'),
+    'munon': C(-2, -0.6, -2, 4, 2.2, 4, 'flesh', 'veins'),
     'hueso': C(-0.7, -0.5, -0.7, 1.4, 3.6, 1.4, 'bone'),
 }
 PIECES_SIZE = (64, 64)

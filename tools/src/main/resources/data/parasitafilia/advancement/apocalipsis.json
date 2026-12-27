@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "parasitafilia:biomasa"
+    },
+    "title": {
+      "translate": "advancements.parasitafilia.apocalipsis.title"
+    },
+    "description": {
+      "translate": "advancements.parasitafilia.apocalipsis.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "parasitafilia:raiz"
+}

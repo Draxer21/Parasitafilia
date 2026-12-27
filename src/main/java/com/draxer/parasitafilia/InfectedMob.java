@@ -468,8 +468,9 @@ public class InfectedMob extends Parasite implements RangedAttackMob {
 
     /** Fusión: tres o más infectados juntos se funden en un Fusionado. */
     private void tryFuse(ServerLevel level) {
+        if (isNoAi()) return;
         var others = level.getEntitiesOfClass(InfectedMob.class, getBoundingBox().inflate(4),
-            m -> m != this && m.isAlive() && !(m instanceof InfectedBoss) && !m.has(TANK) && !m.isFusing() && m.birthTicks() == 0);
+            m -> m != this && m.isAlive() && !m.isNoAi() && !(m instanceof InfectedBoss) && !m.has(TANK) && !m.isFusing() && m.birthTicks() == 0);
         if (others.size() < 2) return;
         var parts = new java.util.ArrayList<Parasite>();
         parts.add(this);

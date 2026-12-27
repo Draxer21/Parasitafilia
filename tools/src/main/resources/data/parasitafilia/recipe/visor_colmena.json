@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "QNQ",
+    "T T"
+  ],
+  "key": {
+    "Q": "parasitafilia:quitina",
+    "N": "parasitafilia:nucleo_evolutivo",
+    "T": "minecraft:tinted_glass"
+  },
+  "result": {
+    "id": "parasitafilia:visor_colmena",
+    "count": 1
+  }
+}

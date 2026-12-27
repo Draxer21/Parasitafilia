@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ILI",
+    "LNL",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:iron_block",
+    "L": "minecraft:lapis_block",
+    "N": "parasitafilia:nucleo_evolutivo",
+    "C": "minecraft:campfire"
+  },
+  "result": {
+    "id": "parasitafilia:purificador",
+    "count": 1
+  }
+}

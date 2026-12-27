@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 16
+  },
+  "gives": {
+    "id": "parasitafilia:espada_quitina"
+  },
+  "max_uses": 3.0,
+  "reputation_discount": 0.05,
+  "xp": 15.0
+}

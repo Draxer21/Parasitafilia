@@ -250,6 +250,15 @@ Se consiguen en la mesa de encantamientos, con aldeanos y en el yunque. El equip
 - **La azada limpia la colmena:** rompe biomasa, tendones, ojos y sacos casi al instante, y con clic derecho raspa la biomasa en 3×3 y la deja como tierra (gasta durabilidad por cada bloque extra). La pala también sirve como herramienta correcta.
 - Arreglo: las etiquetas de herramientas estaban mal ubicadas, así que ningún bloque del mod usaba su herramienta. Ahora el pico sirve para sensor, purificador, torreta, muro, trampa y dispersor, el hacha para el laboratorio, y los aldeanos ya pueden tomar el laboratorio como puesto de trabajo.
 
+## Novedades 0.9.7
+
+- **Desmembramiento:** un tajo de espada o hacha puede arrancar la cabeza, un brazo o una pierna a zombis, esqueletos y aldeanos (y sus variantes), sanos o infectados. Se corta la parte a la que apuntas.
+- **Probabilidad:** al matar, 85 % con hacha y 55 % con espada. En vida es menor y sube con el daño y los golpes críticos; un mob sano solo pierde un miembro si el golpe quita un 25 % o más de su vida.
+- **Consecuencias:** cada brazo −25 % de daño, sin el derecho suelta el arma (casi siempre rota), cada pierna −40 % de velocidad. Los sanos se desangran 8 s. Solo un infectado sigue peleando sin cabeza, casi a ciegas. Un cuerpo mutilado que se infecta conserva sus cortes.
+- **Armas de otros mods:** etiquetas de ítem `parasitafilia:corta`, `corta_fuerte` y `no_corta`. Un arma con durabilidad sin etiqueta corta como espada si el atacante hace 7 o más de daño.
+- **Servidores:** los miembros que vuelan existen solo en el cliente (máximo 40, 20 s); el servidor guarda un número por mob.
+- **Config:** sección `desmembramiento` (`activado`, `mobs_normales`, `probabilidad`).
+
 ## Comandos
 - `/parasitafilia fase` — fase, puntos y colmena de tu zona · `fase <0-5>` (op, tu zona) · `fase global <0-5>` (op)
 - `/parasitafilia puntos <n>` (op) · `mapa` · `zonas` · `adaptacion [reiniciar]` · `investigacion` · `bestiario` · `simbionte` · `guia`

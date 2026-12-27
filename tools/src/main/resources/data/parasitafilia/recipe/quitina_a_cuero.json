@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "parasitafilia:quitina",
+    "parasitafilia:quitina",
+    "parasitafilia:carne_parasitaria"
+  ],
+  "result": {
+    "id": "minecraft:leather"
+  }
+}

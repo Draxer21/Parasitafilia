@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "combustible=0": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=1": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=2": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=3": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=4": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=5": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=6": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=7": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=8": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=9": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=10": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=11": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=12": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=13": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=14": {
+      "model": "parasitafilia:block/torreta"
+    },
+    "combustible=15": {
+      "model": "parasitafilia:block/torreta"
+    }
+  }
+}

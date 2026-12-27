@@ -24,6 +24,7 @@ public final class Galeria {
     private static final Logger LOG = LogUtils.getLogger();
     public static final int Y = 200, SPACING = 3, PER_STATION = 6, BOSS_SPACING = 26;
     private static final List<double[]> STATIONS = new ArrayList<>();
+    private static final List<int[]> CUTS = new ArrayList<>();
     private static ServerPlayer viewer;
     private static int ticks = -1, station;
 
@@ -111,9 +112,9 @@ public final class Galeria {
         List<EntityType<?>> cutTypes = new ArrayList<>();
         for (Object[] c : cut) cutTypes.add((EntityType<?>) c[0]);
         row(level, cutTypes, x0, zc, 2, 16);
-        for (int i = 0; i < cut.length; i++)
-            for (var v : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(new BlockPos(x0 + i * 2, Y, zc))))
-                Cortes.setMask(v, (int) cut[i][1]);
+        // Techo para que el sol no los queme; las máscaras se ponen después, cuando el chunk ya los registró
+        for (BlockPos q : BlockPos.betweenClosed(x0 - 3, Y + 5, zc - 1, x0 + 19, Y + 5, zc + 1)) level.setBlock(q, Blocks.SMOOTH_STONE.defaultBlockState(), 2);
+        for (int i = 0; i < cut.length; i++) CUTS.add(new int[]{x0 + i * 2, zc, (int) cut[i][1]});
         STATIONS.add(new double[]{x0 + 3.5, Y + 0.4, zc - 4.2, 0, 8, 0});
         STATIONS.add(new double[]{x0 + 9.5, Y + 0.4, zc - 3.6, 0, 8, 0});
         STATIONS.add(new double[]{x0 + 13.5, Y + 0.6, zc - 3.6, 0, 14, 6});
@@ -179,6 +180,12 @@ public final class Galeria {
         // La galería se queda quieta aunque los infectados evolucionen (evolucionar libera su IA)
         if (ticks % 10 == 0 && viewer.level() instanceof ServerLevel sl)
             for (var e : sl.getEntitiesOfClass(Mob.class, viewer.getBoundingBox().inflate(120), m -> m.isInvulnerable())) e.setNoAi(true);
+        if (ticks == 60)
+            for (int[] c : CUTS) {
+                var found = ((ServerLevel) viewer.level()).getServer().overworld().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(new BlockPos(c[0], Y, c[1])));
+                for (var v : found) { v.clearFire(); if (c[2] != 0) Cortes.setMask(v, c[2]); }
+                LOG.info("[Parasitafilia galeria] corte {} puesto a {} mobs", c[2], found.size());
+            }
         // La estación de muerte: mueren con la cámara ya delante, 15 ticks antes de la captura
         if (station > 0 && (ticks - 100) % 80 == 45) {
             double[] s = STATIONS.get(station - 1);
