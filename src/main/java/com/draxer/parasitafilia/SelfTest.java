@@ -322,22 +322,22 @@ public final class SelfTest {
                     var hitter = net.minecraft.world.entity.EntityTypes.VINDICATOR.spawn(level, cp, EntitySpawnReason.COMMAND);
                     for (var item : new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.DIAMOND_AXE, net.minecraft.world.item.Items.DIAMOND_SWORD, net.minecraft.world.item.Items.DIAMOND_PICKAXE}) {
                         hitter.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(item));
-                        int dead = 0, alive = 0;
+                        int cutDead = 0, cutAlive = 0;
                         for (int k = 0; k < 200; k++) {
                             var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
                             z.setBaby(false); z.snapTo(cp.getX(), cp.getY(), cp.getZ(), 0, 0);
                             z.hurtServer(level, level.damageSources().mobAttack(hitter), 500);
-                            if (Cortes.mask(z) != 0) dead++;
+                            if (Cortes.mask(z) != 0) cutDead++;
                             z.discard();
                             var i = ParasiteEntities.INFECTED.get("zombie").get().create(level, EntitySpawnReason.COMMAND);
                             i.snapTo(cp.getX(), cp.getY(), cp.getZ(), 0, 0);
                             i.setHealth(i.getMaxHealth());
                             i.hurtServer(level, level.damageSources().mobAttack(hitter), 8);
-                            if (Cortes.mask(i) != 0) alive++;
+                            if (Cortes.mask(i) != 0) cutAlive++;
                             i.discard();
                         }
                         LOG.info("[Parasitafilia selftest] cortes con {}: {} de 200 zombis muertos, {} de 200 infectados vivos",
-                            net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath(), dead, alive);
+                            net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath(), cutDead, cutAlive);
                     }
                     hitter.discard();
                     var maimed = net.minecraft.world.entity.EntityTypes.ZOMBIE.spawn(level, cp, EntitySpawnReason.COMMAND);

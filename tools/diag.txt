@@ -1,12 +1,3 @@
-Model|setupAnim|root
-EntityModel|setupAnim
-ModelPart|public
-RegisterRenderStateModifiersEvent|public
-AttachmentType$Builder|public
-AttachmentType|public
-LivingDamageEvent$Post|public
-OrderedSubmitNodeCollector|submitModelPart
-ContextKey|public
-Entity|discard|baby|sendData|getData|hasData
-EntityType$Builder|public
-LivingEntityRenderer|getModel|getTexture
+LivingDamageEvent.Post|public
+DamageContainer|public
+AttachmentType.Builder|public
