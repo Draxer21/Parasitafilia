@@ -132,7 +132,7 @@ public final class Banco {
         var kinds = new java.util.TreeMap<String, Integer>();
         for (ServerLevel l : event.getServer().getAllLevels())
             for (Entity e : l.getAllEntities()) if (e instanceof Parasite p)
-                kinds.merge(l.dimension().identifier().getPath() + ":" + e.getType().toShortString() + " y" + (e.blockPosition().getY() / 40 * 40) + (e.distanceToSqr(center.getCenter()) < 110 * 110 ? " cerca" : " lejos"), 1, Integer::sum);
+                kinds.merge(l.dimension().identifier().getPath() + ":" + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath() + " y" + (e.blockPosition().getY() / 40 * 40) + (e.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(center)) < 110 * 110 ? " cerca" : " lejos"), 1, Integer::sum);
         LOG.info("[Parasitafilia banco] parasitos sobrantes: {}", kinds);
         LOG.info("[Parasitafilia banco] comando: {}", Rendimiento.report(event.getServer()).getString().replace("\n", " / "));
         LOG.info("[Parasitafilia banco] FIN");
