@@ -41,7 +41,7 @@ final class Deformaciones {
     }
 
     @SuppressWarnings("unchecked")
-    private static Map<String, ModelPart> children(ModelPart p) {
+    static Map<String, ModelPart> children(ModelPart p) {
         try {
             if (childrenField == null) { childrenField = ModelPart.class.getDeclaredField("children"); childrenField.setAccessible(true); }
             return (Map<String, ModelPart>) childrenField.get(p);
@@ -49,7 +49,7 @@ final class Deformaciones {
     }
 
     /** Camino desde la raíz hasta la pieza con ese nombre (búsqueda en anchura), o null. */
-    private static List<ModelPart> path(ModelPart root, String name) {
+    static List<ModelPart> path(ModelPart root, String name) {
         record Node(ModelPart part, List<ModelPart> path) {}
         var queue = new java.util.ArrayDeque<Node>();
         queue.add(new Node(root, List.of()));
@@ -65,7 +65,19 @@ final class Deformaciones {
     }
 
     /** Caja (en píxeles, relativa al pivote) de los cubos de una pieza. */
-    private static float[] bounds(ModelPart part) {
+    @SuppressWarnings("unchecked")
+    static List<ModelPart.Cube> cubes(ModelPart part) {
+        try {
+            if (cubesField == null) { cubesField = ModelPart.class.getDeclaredField("cubes"); cubesField.setAccessible(true); }
+            return (List<ModelPart.Cube>) cubesField.get(part);
+        } catch (Throwable t) { return List.of(); }
+    }
+
+    static void stump(PoseStack pose, SubmitNodeCollector collector, int light, int overlay, String piece) {
+        collector.submitModelPart(piece(piece), pose, RenderTypes.entityCutout(TEXTURE), light, overlay, null);
+    }
+
+    static float[] bounds(ModelPart part) {
         float[] b = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
         try {
             if (cubesField == null) { cubesField = ModelPart.class.getDeclaredField("cubes"); cubesField.setAccessible(true); }
@@ -83,6 +95,7 @@ final class Deformaciones {
     private static boolean anchor(Ctx c, String partName, Face face, float u, float v) {
         var p = path(c.root, partName);
         if (p == null) return false;
+        for (var part : p) if (!part.visible) return false;   // miembro cortado: sus deformaciones se van con él
         c.root.translateAndRotate(c.pose);
         for (var part : p) part.translateAndRotate(c.pose);
         float[] b = bounds(p.get(p.size() - 1));

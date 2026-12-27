@@ -7,6 +7,15 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class Config {
     private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
 
+    public static final ModConfigSpec.BooleanValue DISMEMBER = B
+        .comment("Desmembramiento: espadas y hachas pueden cortar cabeza, brazos o piernas a zombis, esqueletos y aldeanos.")
+        .define("desmembramiento.activado", true);
+    public static final ModConfigSpec.BooleanValue DISMEMBER_NORMAL = B
+        .comment("También a los mobs normales (si es false, solo a los infectados).")
+        .define("desmembramiento.mobs_normales", true);
+    public static final ModConfigSpec.DoubleValue DISMEMBER_CHANCE = B
+        .comment("Multiplicador de la probabilidad de cortar (1.0 = normal).")
+        .defineInRange("desmembramiento.probabilidad", 1.0, 0.0, 5.0);
     public static final ModConfigSpec.DoubleValue EVOLUTION_SPEED = B
         .comment("Multiplicador de los puntos de evolución que ganan los parásitos (1.0 = normal).")
         .defineInRange("evolucion.velocidad", 1.0, 0.0, 20.0);

@@ -135,6 +135,7 @@ public final class Parasitafilia {
         ParasiteSounds.register(bus);
         Cazador.register(bus);
         Red.register(bus);
+        Cortes.register(bus);
         EFFECTS.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
@@ -147,6 +148,7 @@ public final class Parasitafilia {
         NeoForge.EVENT_BUS.register(Comandos.class);
         NeoForge.EVENT_BUS.register(Mundo.class);
         NeoForge.EVENT_BUS.register(Rendimiento.class);
+        NeoForge.EVENT_BUS.register(Cortes.class);
         NeoForge.EVENT_BUS.register(Banco.class);
         NeoForge.EVENT_BUS.register(Asedios.class);
         NeoForge.EVENT_BUS.register(SimbionteHabilidades.class);

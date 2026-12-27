@@ -126,6 +126,8 @@ public final class InfectionEvents {
                 mob.setCustomName(victim.getCustomName());
                 mob.setPersistenceRequired();
             }
+            // El cuerpo se levanta con lo que le quedó
+            if (mob instanceof InfectedMob && Cortes.mask(victim) != 0) Cortes.setMask(mob, Cortes.mask(victim));
             level.addFreshEntity(mob);
             if (!(mob instanceof InfectedBoss)) mob.startRising();
         }

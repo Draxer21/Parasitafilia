@@ -3,10 +3,12 @@ loaderVersion="[1,)"
 license="All Rights Reserved"
 [[mods]]
 modId="parasitafilia"
-version="0.9.6"
+version="0.9.7"
 displayName="Parasitafilia"
 authors="Draxer"
 description='''Parásitos que infectan, asimilan y evolucionan por fases.'''
+[[mixins]]
+config="parasitafilia.mixins.json"
 [[dependencies.parasitafilia]]
 modId="neoforge"
 type="required"

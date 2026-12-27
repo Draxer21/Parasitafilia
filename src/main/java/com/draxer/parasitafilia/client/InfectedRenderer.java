@@ -41,6 +41,7 @@ public final class InfectedRenderer extends EntityRenderer<InfectedMob, Infected
             EntityRenderState inner = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(dummy, partialTick);
             inner.setRenderData(ClientSetup.INFECTED, Boolean.TRUE);
             inner.setRenderData(ClientSetup.SOURCE, mob.sourceId());
+            inner.setRenderData(CortesCliente.CUTS, com.draxer.parasitafilia.Cortes.mask(mob));
             inner.setRenderData(ClientSetup.EVO, mob.evoStage());
             inner.setRenderData(ClientSetup.SEED, mob.getId());
             inner.setRenderData(ClientSetup.LOOK, ClientSetup.lookAt(mob, partialTick));

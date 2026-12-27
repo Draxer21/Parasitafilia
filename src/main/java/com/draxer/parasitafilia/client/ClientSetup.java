@@ -65,6 +65,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ParasiteEntities.ACIDO.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ParasiteEntities.ESFERA.get(), ctx -> new ThrownItemRenderer<>(ctx, 3.5f, true));
         DragonInfectadoRenderer.register(event);
+        event.registerEntityRenderer(ParasiteEntities.MIEMBRO.get(), CortesCliente.Renderer::new);
+        com.draxer.parasitafilia.ClientBridge.cut = CortesCliente::cut;
         com.draxer.parasitafilia.ClientBridge.chunks = Trozos::burst;
         com.draxer.parasitafilia.ClientBridge.openPanel = SimbionteScreen::open;
         com.draxer.parasitafilia.ClientBridge.refreshPanel = SimbionteScreen::refresh;
@@ -82,6 +84,16 @@ public final class ClientSetup {
     }
 
     /** Añade la capa de infección a los renderizadores vanilla de los mobs con versión infectada. */
+    /** Lo que le falta a cada mob vanilla viaja en su estado de dibujo. */
+    @SubscribeEvent
+    public static void cuts(net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent event) {
+        event.registerEntityModifier(new com.google.common.reflect.TypeToken<LivingEntityRenderer<? extends net.minecraft.world.entity.LivingEntity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState, ?>>() {},
+            (entity, state) -> {
+                int mask = com.draxer.parasitafilia.Cortes.mask(entity);
+                if (mask != 0) state.setRenderData(CortesCliente.CUTS, mask);
+            });
+    }
+
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.AddLayers event) {
         for (EntityType<?> type : event.getEntityTypes()) {

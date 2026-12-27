@@ -34,7 +34,7 @@ public final class ClientSelfTest {
             LOG.info("[Parasitafilia clienttest] infectados visibles: {}, con doble: {}", targets.size(), targets.stream().filter(m -> m.renderDummy != null).count());
         }
         // El servidor nos lleva por la galería: una estación cada 80 ticks desde el tick 100; capturamos 60 ticks después
-        if (ticks >= 160 && (ticks - 160) % 80 == 0 && shots < 38) {
+        if (ticks >= 160 && (ticks - 160) % 80 == 0 && shots < 41) {
             int n = shots++;
             try {
                 net.minecraft.client.Screenshot.grab(mc, false);
@@ -44,7 +44,7 @@ public final class ClientSelfTest {
             }
         }
         // Al final, el panel del simbionte con un árbol a medio comprar
-        if (ticks == 160 + 80 * 37 + 20) {
+        if (ticks == 160 + 80 * 40 + 20) {
             com.draxer.parasitafilia.ClientBridge.symbiont = true;
             com.draxer.parasitafilia.ClientBridge.symEarned = 48;
             com.draxer.parasitafilia.ClientBridge.symSpent = 31;
@@ -52,18 +52,18 @@ public final class ClientSelfTest {
             com.draxer.parasitafilia.ClientBridge.symActive = 1;
             SimbionteScreen.open();
         }
-        if (ticks == 160 + 80 * 37 + 70) {
+        if (ticks == 160 + 80 * 40 + 70) {
             try { net.minecraft.client.Screenshot.grab(mc, false); LOG.info("[Parasitafilia clienttest] captura del panel"); }
             catch (Throwable t) { LOG.error("[Parasitafilia clienttest] no se pudo capturar el panel", t); }
             com.draxer.parasitafilia.ClientBridge.regCanEdit = true;
             com.draxer.parasitafilia.ClientBridge.regDay = 1;
             ReguladorScreen.open();
         }
-        if (ticks == 160 + 80 * 37 + 110) {
+        if (ticks == 160 + 80 * 40 + 110) {
             try { net.minecraft.client.Screenshot.grab(mc, false); LOG.info("[Parasitafilia clienttest] captura del regulador"); }
             catch (Throwable t) { LOG.error("[Parasitafilia clienttest] no se pudo capturar el regulador", t); }
         }
-        if (ticks == 160 + 80 * 38 + 40) {
+        if (ticks == 160 + 80 * 41 + 40) {
             LOG.info("[Parasitafilia clienttest] FIN");
             mc.stop();
         }

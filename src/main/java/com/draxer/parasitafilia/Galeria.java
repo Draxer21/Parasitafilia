@@ -104,6 +104,19 @@ public final class Galeria {
         row(level, victims, x0, zd, SPACING, victims.size() * SPACING);
         STATIONS.add(new double[]{x0 + 6, Y + 2.5, zd - 7, 0, 25, 4});
         STATIONS.add(new double[]{x0 + 6, Y + 2.5, zd - 7, 0, 25, 0});
+        // Desmembrados: normales e infectados, y uno al que le vuelan los miembros frente a la cámara
+        int zc = z0 + 80;
+        Object[][] cut = {{net.minecraft.world.entity.EntityTypes.ZOMBIE, 2}, {inf("zombie"), 4}, {net.minecraft.world.entity.EntityTypes.SKELETON, 1},
+            {inf("skeleton"), 2 | 8}, {net.minecraft.world.entity.EntityTypes.VILLAGER, 16}, {inf("villager"), 6}, {net.minecraft.world.entity.EntityTypes.ZOMBIE, 0}, {inf("zombie"), 0}};
+        List<EntityType<?>> cutTypes = new ArrayList<>();
+        for (Object[] c : cut) cutTypes.add((EntityType<?>) c[0]);
+        row(level, cutTypes, x0, zc, 2, 16);
+        for (int i = 0; i < cut.length; i++)
+            for (var v : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(new BlockPos(x0 + i * 2, Y, zc))))
+                Cortes.setMask(v, (int) cut[i][1]);
+        STATIONS.add(new double[]{x0 + 3.5, Y + 0.4, zc - 4.2, 0, 8, 0});
+        STATIONS.add(new double[]{x0 + 9.5, Y + 0.4, zc - 3.6, 0, 8, 0});
+        STATIONS.add(new double[]{x0 + 13.5, Y + 0.6, zc - 3.6, 0, 14, 6});
         // Con el visor de colmena puesto, frente a los retratos de los asimilados
         STATIONS.add(new double[]{x0 + 7 * 14 + 0.5, Y + 2.5, zp - 9, 0, 12, 1});
         // El End infectado: la isla central cubriéndose de biomasa y el dragón
@@ -169,6 +182,11 @@ public final class Galeria {
         // La estación de muerte: mueren con la cámara ya delante, 15 ticks antes de la captura
         if (station > 0 && (ticks - 100) % 80 == 45) {
             double[] s = STATIONS.get(station - 1);
+            if (s[5] == 6) {
+                int[] limbs = {Cortes.BRAZO_D, Cortes.CABEZA, Cortes.PIERNA_I};
+                for (var v : viewer.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(s[0] - 2, Y - 1, s[2] + 2, s[0] + 2.4, Y + 3, s[2] + 6)))
+                    for (int limb : limbs) Cortes.cut((ServerLevel) v.level(), v, limb, null);
+            }
             if (s[5] == 4) {
                 var victims = viewer.level().getEntitiesOfClass(Parasite.class, new net.minecraft.world.phys.AABB(s[0] - 6, Y - 1, s[2] + 5, s[0] + 6, Y + 5, s[2] + 12));
                 for (int k = 0; k < Math.min(3, victims.size()); k++) {

@@ -9,6 +9,8 @@ public final class ClientBridge {
     public static volatile boolean bloodMoon, acidRain;
     /** Lo pone el lado cliente: hace saltar trozos de carne. */
     public interface Chunks { void burst(double x, double y, double z, int count); }
+    public interface Cut { void cut(int entityId, int limb, double px, double pz); }
+    public static Cut cut = (id, limb, x, z) -> {};
     public static Chunks chunks = (x, y, z, n) -> {};
     /** La colmena llegó al End: el dragón se dibuja infectado. */
     public static volatile boolean dragonInfected;

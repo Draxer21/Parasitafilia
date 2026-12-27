@@ -1137,3 +1137,10 @@ for f in ('es_cl', 'es_es', 'es_mx', 'en_us'):
     path = f'{A}/lang/{f}.json'
     data = json.load(open(path, encoding='utf-8')); data.update(P96['en' if f == 'en_us' else 'es']); w(path, data)
 print('0.9.6 datos ok')
+
+# ===================== 0.9.7 =====================
+# Armas que cortan: ampliables por datapack (p. ej. las de otros mods)
+w(f'{D}/tags/item/corta.json', {'replace': False, 'values': ['#minecraft:swords']})
+w(f'{D}/tags/item/corta_fuerte.json', {'replace': False, 'values': ['#minecraft:axes']})
+w(f'{D}/tags/item/no_corta.json', {'replace': False, 'values': ['#minecraft:pickaxes', '#minecraft:shovels', '#minecraft:hoes', 'minecraft:mace', 'minecraft:trident']})
+print('0.9.7 datos ok')

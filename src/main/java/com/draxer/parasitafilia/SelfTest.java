@@ -316,6 +316,42 @@ public final class SelfTest {
                     if (rast != null) { rast.snapTo(0, 80, 0, 0, 0); added = nether.addFreshEntity(rast); if (added) rast.discard(); }
                     LOG.info("[Parasitafilia selftest] dimensiones: un rastrero en el nether {}", added ? "ENTRO (mal)" : "rechazado");
                 } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en dimensiones", t); }
+                // Desmembramiento: 200 golpes mortales y 200 golpes a infectados vivos, por arma
+                try {
+                    BlockPos cp = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fspot.offset(20, 0, -20));
+                    var hitter = net.minecraft.world.entity.EntityTypes.VINDICATOR.spawn(level, cp, EntitySpawnReason.COMMAND);
+                    for (var item : new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.DIAMOND_AXE, net.minecraft.world.item.Items.DIAMOND_SWORD, net.minecraft.world.item.Items.DIAMOND_PICKAXE}) {
+                        hitter.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(item));
+                        int dead = 0, alive = 0;
+                        for (int k = 0; k < 200; k++) {
+                            var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+                            z.setBaby(false); z.snapTo(cp.getX(), cp.getY(), cp.getZ(), 0, 0);
+                            z.hurtServer(level, level.damageSources().mobAttack(hitter), 500);
+                            if (Cortes.mask(z) != 0) dead++;
+                            z.discard();
+                            var i = ParasiteEntities.INFECTED.get("zombie").get().create(level, EntitySpawnReason.COMMAND);
+                            i.snapTo(cp.getX(), cp.getY(), cp.getZ(), 0, 0);
+                            i.setHealth(i.getMaxHealth());
+                            i.hurtServer(level, level.damageSources().mobAttack(hitter), 8);
+                            if (Cortes.mask(i) != 0) alive++;
+                            i.discard();
+                        }
+                        LOG.info("[Parasitafilia selftest] cortes con {}: {} de 200 zombis muertos, {} de 200 infectados vivos",
+                            net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath(), dead, alive);
+                    }
+                    hitter.discard();
+                    var maimed = net.minecraft.world.entity.EntityTypes.ZOMBIE.spawn(level, cp, EntitySpawnReason.COMMAND);
+                    maimed.setBaby(false);
+                    double sp0 = maimed.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+                    Cortes.cut(level, maimed, Cortes.PIERNA_D, null);
+                    double sp1 = maimed.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+                    maimed.addEffect(new MobEffectInstance(Parasitafilia.CONTAGIO, 600, 0));
+                    maimed.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+                    var risen = level.getEntitiesOfClass(InfectedMob.class, new net.minecraft.world.phys.AABB(cp).inflate(4));
+                    LOG.info("[Parasitafilia selftest] cortes: velocidad sin pierna {} -> {}, al infectarse conserva el corte {}", String.format("%.3f", sp0), String.format("%.3f", sp1),
+                        risen.isEmpty() ? "no se levanto" : Cortes.mask(risen.get(0)) == Cortes.PIERNA_D);
+                    risen.forEach(net.minecraft.world.entity.Entity::discard);
+                } catch (Throwable t) { LOG.error("[Parasitafilia selftest] error en cortes", t); }
                 // Regulador: en pausa nada se contagia; con contagio x2 dura el doble; la zona segura rodea el spawn
                 try {
                     var reg = Regulador.get(level.getServer());
